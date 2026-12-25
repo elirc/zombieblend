@@ -13,6 +13,10 @@ The demon dogs and bosses are made in sets, each with its own art style. New set
 
 ![The Waxworks dogs and bosses](art/sheets/01-waxworks.png)
 
+### Clockwork Toybox More Bosses
+
+![The Clockwork Toybox More Bosses dogs and bosses](art/sheets/02-clockwork-toybox-more-bosses.png)
+
 ### Clockwork Toybox
 
 ![The Clockwork Toybox dogs and bosses](art/sheets/02-clockwork-toybox.png)
