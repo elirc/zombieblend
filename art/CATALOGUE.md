@@ -1,6 +1,6 @@
 # Blender assets
 
-76 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
+77 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
 
 | Folder | Model | KB | Saved | Preview | Older versions |
 |---|---|---|---|---|---|
@@ -16,8 +16,9 @@
 | bosses/02-clockwork-toybox/old-sunup | [old-sunup](bosses/02-clockwork-toybox/old-sunup/glb/old-sunup.glb) | 2094 | 2026-12-25 08:54 | [picture](bosses/02-clockwork-toybox/old-sunup/previews/hero.png) | 2 |
 | bosses/02-clockwork-toybox/the-brass-rider | [the-brass-rider](bosses/02-clockwork-toybox/the-brass-rider/glb/the-brass-rider.glb) | 2612 | 2026-12-24 23:21 | [picture](bosses/02-clockwork-toybox/the-brass-rider/previews/hero.png) | 6 |
 | bosses/02-clockwork-toybox/the-drum-major | [the-drum-major](bosses/02-clockwork-toybox/the-drum-major/glb/the-drum-major.glb) | 2397 | 2026-12-24 23:55 | [picture](bosses/02-clockwork-toybox/the-drum-major/previews/hero.png) | 4 |
-| bosses/02-clockwork-toybox/the-main-attraction | [the-main-attraction](bosses/02-clockwork-toybox/the-main-attraction/glb/the-main-attraction.glb) | 2337 | 2026-12-25 08:58 | [picture](bosses/02-clockwork-toybox/the-main-attraction/previews/hero.png) | 1 |
+| bosses/02-clockwork-toybox/the-main-attraction | [the-main-attraction](bosses/02-clockwork-toybox/the-main-attraction/glb/the-main-attraction.glb) | 2337 | 2026-12-25 09:02 | [picture](bosses/02-clockwork-toybox/the-main-attraction/previews/hero.png) | 2 |
 | bosses/03-drowned-pier/captain-undertow | [captain-undertow](bosses/03-drowned-pier/captain-undertow/glb/captain-undertow.glb) | 2330 | 2026-12-25 03:42 | [picture](bosses/03-drowned-pier/captain-undertow/previews/hero.png) | 3 |
+| bosses/03-drowned-pier/penny-turnstile | [penny-turnstile](bosses/03-drowned-pier/penny-turnstile/glb/penny-turnstile.glb) | 2603 | 2026-12-25 09:04 | [picture](bosses/03-drowned-pier/penny-turnstile/previews/hero.png) | 0 |
 | bosses/03-drowned-pier/the-capsized-belle | [the-capsized-belle](bosses/03-drowned-pier/the-capsized-belle/glb/the-capsized-belle.glb) | 2261 | 2026-12-25 02:34 | [picture](bosses/03-drowned-pier/the-capsized-belle/previews/hero.png) | 5 |
 | bosses/03-drowned-pier/the-lamprey-queen | [the-lamprey-queen](bosses/03-drowned-pier/the-lamprey-queen/glb/the-lamprey-queen.glb) | 2497 | 2026-12-25 05:10 | [picture](bosses/03-drowned-pier/the-lamprey-queen/previews/hero.png) | 4 |
 | bosses/03-drowned-pier/the-pier-king | [the-pier-king](bosses/03-drowned-pier/the-pier-king/glb/the-pier-king.glb) | 2627 | 2026-12-25 03:10 | [picture](bosses/03-drowned-pier/the-pier-king/previews/hero.png) | 4 |
@@ -27,7 +28,7 @@
 | bosses/04-ink-show/the-walking-mural | [the-walking-mural](bosses/04-ink-show/the-walking-mural/glb/the-walking-mural.glb) | 1984 | 2026-12-25 08:42 | [picture](bosses/04-ink-show/the-walking-mural/previews/hero.png) | 7 |
 | bosses/05-frostbite-menagerie/old-two-step | [old-two-step](bosses/05-frostbite-menagerie/old-two-step/glb/old-two-step.glb) | 3232 | 2026-12-25 08:38 | [picture](bosses/05-frostbite-menagerie/old-two-step/previews/hero.png) | 4 |
 | bosses/05-frostbite-menagerie/the-bearkeeper | [the-bearkeeper](bosses/05-frostbite-menagerie/the-bearkeeper/glb/the-bearkeeper.glb) | 2680 | 2026-12-25 08:56 | [picture](bosses/05-frostbite-menagerie/the-bearkeeper/previews/hero.png) | 0 |
-| bosses/05-frostbite-menagerie/the-sleigh-engine | [the-sleigh-engine](bosses/05-frostbite-menagerie/the-sleigh-engine/glb/the-sleigh-engine.glb) | 2291 | 2026-12-25 08:56 | [picture](bosses/05-frostbite-menagerie/the-sleigh-engine/previews/hero.png) | 1 |
+| bosses/05-frostbite-menagerie/the-sleigh-engine | [the-sleigh-engine](bosses/05-frostbite-menagerie/the-sleigh-engine/glb/the-sleigh-engine.glb) | 2507 | 2026-12-25 09:05 | [picture](bosses/05-frostbite-menagerie/the-sleigh-engine/previews/hero.png) | 2 |
 | bosses/humanoid | [boss_ottokar](bosses/humanoid/glb/boss_ottokar.glb) | 2274 | 2026-12-24 15:55 | [picture](bosses/humanoid/previews/boss_ottokar_hero.png) | 1 |
 | bosses/machine | [grand_cacophony](bosses/machine/glb/grand_cacophony.glb) | 1927 | 2026-12-24 15:14 | [picture](bosses/machine/previews/grand_cacophony_hero.png) | 0 |
 | hounds | [hound_cinderjowl](hounds/glb/hound_cinderjowl.glb) | 752 | 2026-12-24 14:55 | [picture](hounds/previews/hound_cinderjowl_hero.png) | 0 |
