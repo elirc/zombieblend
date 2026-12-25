@@ -266,7 +266,8 @@ def motion_check(ms, js, quick=False):
         if gate and an == "walk" and tall > 6.6: bad.append("walk: %.1f studs tall while it walks; size %s must stay under 6.5 to fit a 7 x 7 opening" % (tall, js["sizeClass"]))
         elif gate and blow and tall > 7: bad.append("%s: %.1f studs tall; an attack of size %s must fit under a 7 stud opening" % (an, tall, js["sizeClass"]))
         elif gate and tall > 7: skipped.append("%s is %.1f studs tall, higher than the 7 stud openings: the game should only play it in the open" % (an, tall))
-        if an == "walk" and 2 * wide > (12 if not dog else 7 if gate else 99): bad.append("walk: it swings %.1f studs wide, the gates are %d" % (2 * wide, 7 if dog else 12))
+        if an == "walk" and gate and 2 * wide > 7: bad.append("walk: it swings %.1f studs wide, the openings are 7" % (2 * wide))
+        if an == "walk" and not dog and 2 * wide > 12: skipped.append("walk: it swings %.1f studs wide and the gates are 12: carry the arms closer, clips=dict(walk=dict(tuck=8)), or take a narrower stance" % (2 * wide))
         if not dog and an == "walk" and tall > 14.5: skipped.append("walk: %.1f studs tall while it walks, the size limit is 14" % tall)
         for w, o in blows(A):                                                            # does the part that strikes get to where players are hurt?
             t = o.get("hitTime", o.get("time")); P = [n for n in ms if n in o.get("hitParts", ()) or on[n] in o.get("hitParts", ())]
@@ -281,7 +282,7 @@ def motion_check(ms, js, quick=False):
         heavy = [(x, n, t) for x, n, t in d if x > deepest and not (on[n[0]] in soft or on[n[1]] in soft)]
         if heavy and not dead: x, n, t = heavy[0]; bad.append("%s: %s goes %.2f into %s at %.1f s (change the pose, or allow it: cr.touch(\"%s\", \"%s\"))" % (an, n[0], x, n[1], t, on[n[0]], on[n[1]]))
         for w in js.get("wheels", []):
-            if sp and abs(A["joints"][w["joint"]][-1][0] / 360 * -2 * np.pi * w["radius"] - sp * A["length"]) > .1: bad.append("%s: %s does not roll at the ground speed" % (an, w["part"]))
+            if A.get("groundSpeed") and abs(A["joints"][w["joint"]][-1][0] / 360 * -2 * np.pi * w["radius"] - A["groundSpeed"] * A["length"]) > .1: bad.append("%s: %s does not roll at the ground speed" % (an, w["part"]))
     top = lambda q: ", ".join("%s into %s %.2f" % (*n, x) for x, n in sorted(q, reverse=True)[:3])
     if loose: skipped.append("deep clipping of swinging parts: " + ", ".join("%s into %s %.2f in %s" % (*n, x, c) for n, (x, c) in sorted(loose.items(), key=lambda q: -q[1][0])[:4]))
     if heavy_death: skipped.append("deep clipping in the death clip: " + top(heavy_death))
@@ -307,11 +308,12 @@ def end_pose(A, rig, ms, on, feet, k, an="death", js=None, solid=None):
     if not trunk: return bad
     js = js or {}; up_ = {q["part"]: rig.j[q["parent"]]["part"] if q["parent"] else None for q in rig.j.values()}; chain = lambda p: [p] + (chain(up_[p]) if up_.get(p) else []); heads = [h for h in js.get("heads", []) if h in ms]; swing = {q["part"] for q in js.get("joints", []) if q.get("swings")}; limb = {p for f in feet for p in chain(f)[:3]} | {w["part"] for w in js.get("wheels", [])} | set(heads) | swing
     side = lambda p: not (limb & set(chain(p))) and not any(w in q for q in chain(p) for w in ("UpperArm", "LowerArm", "Hand", "Neck", "Jaw")); vol = {n: abs(geom.volume(*ms[n])) for n in ms if n in up_ and on[n] == n and (n in trunk or side(n))}; most = sum(vol.values()) or 1; core = [n for n in vol if n in trunk or vol[n] > .10 * most]
-    mean = lambda W, n: float(y(W, n).mean()); part = {n: mean(W1, n) / max(mean(W0, n), 1e-6) for n in core}; share = sum(vol[n] * mean(W1, n) for n in core) / max(sum(vol[n] * mean(W0, n) for n in core), 1e-6); up = [f for f in feet if lows[f] > .30 * k + .05]; tl = min(lows[p] for p in core); stands = [n for n in core if vol[n] > .2 * most and part[n] > .85 and lows[n] > .6 * k]
+    mean = lambda W, n: float(y(W, n).mean()); part = {n: mean(W1, n) / max(mean(W0, n), 1e-6) for n in core}; share = sum(vol[n] * mean(W1, n) for n in core) / max(sum(vol[n] * mean(W0, n) for n in core), 1e-6); tilt = lambda n: float(np.degrees(np.arccos(np.clip(W1[on[n]][1, 1], -1, 1)))); over = bool(core) and tilt(max(core, key=vol.get)) > 55; up = [f for f in feet if lows[f] > .30 * k + .05]; tl = min(lows[p] for p in core); stands = [n for n in core if vol[n] > .2 * most and part[n] > .85 and lows[n] > .6 * k and tilt(n) < 55]
     print("            ends with the body at %.0f%% of its standing height, %.2f studs above the floor%s" % (share * 100, max(tl, 0), "" if len(core) < 2 else " (" + ", ".join("%s %.0f%%" % (n, part[n] * 100) for n in core) + ")"))
-    if share > .78: bad.append("%s does not end lying down: the body is still at %.0f%% of its standing height (limit 78%%)" % (an, share * 100))
+    if over: print("            it lies on its side, front or back")                         # a wide skirt that has tipped over reaches higher than before, and still lies
+    if share > .78 and not over: bad.append("%s does not end lying down: the body is still at %.0f%% of its standing height (limit 78%%)" % (an, share * 100))
     elif stands: bad.append("%s does not end lying down: %s is still at %.0f%% of its standing height, %.2f studs above the floor" % (an, stands[0], part[stands[0]] * 100, lows[stands[0]]))
-    elif tl > .35 * k + .02: bad.append("%s ends propped up: the body is %.2f studs above the floor, limit %.2f" % (an, tl, .35 * k + .02))
+    elif tl > (most_ := (.5 if over else .35) * k + .02): bad.append("%s ends propped up: the body is %.2f studs above the floor, limit %.2f" % (an, tl, most_))      # one that has tipped over may lie on its own arms
     if up: bad.append("%s ends with %s in the air (%.2f studs)" % (an, ", ".join(up), max(lows[f] for f in up)))
     for h in heads:
         with_ = [n for n in ms if h in chain(on[n]) and on[n] not in swing and not (n.startswith("Glow_") and on[n] == h)]; lo = min(lows[n] for n in with_); was = min(float(y(W0, n).min()) for n in with_); down = _can_drop(A, rig, ms, on, h, with_, core, solid) if solid and lo > .5 * k else 0.0

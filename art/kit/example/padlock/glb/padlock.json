@@ -8,7 +8,7 @@
  "blenderVersion": "5.3.1",
  "kit": {
   "version": "wave 3",
-  "fingerprint": "f45a508eba"
+  "fingerprint": "84cf48043f"
  },
  "units": "1 unit = 1 stud",
  "axes": "Blender: +Z up, faces +Y, left = -X. Roblox = (x, z, -y), so it faces -Z.",
@@ -83,10 +83,10 @@
    "weakSpot": false,
    "glow": false,
    "triangles": 706,
-   "min": [-0.9613, 1.6872, 2.1891],
+   "min": [-0.9613, 1.6872, 2.1898],
    "max": [0.9603, 4.8002, 4.584],
-   "centerRoblox": [-0.0005, 3.3865, -3.2437],
-   "sizeRoblox": [1.9216, 2.3949, 3.113]
+   "centerRoblox": [-0.0005, 3.3869, -3.2437],
+   "sizeRoblox": [1.9216, 2.3941, 3.113]
   },
   "Jaw": {
    "role": "body",

@@ -66,6 +66,10 @@ class Rig:
         for i, n in enumerate(N): self.add(n, N[i - 1] if i else parent, P[i], limits=dict(x=(-360, 360), y=(-360, 360), z=(-360, 360)), r=r, dangle=dict(rope=True, clear=False))
         self.ropes.append(dict(name=name, joints=N, end=[float(x) for x in b2r(P[-1])])); return self
 
+    def wheel(self, name, parent, at, radius, r=.2):
+        """A wheel that rolls with the body in every clip.  at: its hub; it turns about x and stands on the floor when at[2] = radius."""
+        self.add(name, parent, at, limits=dict(x=(-3600, 3600), y=(0, 0), z=(0, 0)), r=r, open=True); self.wheels.append(dict(joint=name, part=name, radius=float(radius))); return self
+
     def drop(self, name):
         """Remove a joint and everything below it."""
         for k in [q for q in self.order if self.j[q]["parent"] == name]: self.drop(k)

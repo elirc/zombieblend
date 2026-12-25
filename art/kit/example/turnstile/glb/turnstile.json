@@ -8,7 +8,7 @@
  "blenderVersion": "5.3.1",
  "kit": {
   "version": "wave 3",
-  "fingerprint": "7035e90c22"
+  "fingerprint": "84cf48043f"
  },
  "units": "1 unit = 1 stud",
  "axes": "Blender: +Z up, faces +Y, left = -X. Roblox = (x, z, -y), so it faces -Z.",

@@ -219,7 +219,7 @@ def bake(rig, name, length, times, body, feet=None, loop=False, settle=None, gua
         rp, rr, pose = spread(rig, body, t, length, loop); rp = rp.copy()
         for fn in getattr(rig, "layers", ()): fn(name, t, length, pose)
         k, target = fold(t) if fold else (0, {})
-        for w in rig.wheels: pose.setdefault(w["joint"], np.array([np.degrees(rp[2] / w["radius"]), 0, 0]))                                    # wheels roll with every lunge
+        for w in rig.wheels: pose.setdefault(w["joint"], np.array([np.degrees((rp[2] - meta.get("groundSpeed", 0) * t) / w["radius"]), 0, 0]))        # wheels roll with the walk and with every lunge
         up = float(np.ravel(body(t).get("Level", 1))[0]) if lvl else 1
         for j in lvl: e = up * to_euler(rig.solve(pose, (rp, rr))[rig.j[rig.j[j]["parent"]]["part"]][:3, :3].T); pose[j] = np.asarray(pose.get(j, Z3), float) + np.clip([e[0], 0, e[2]], [rig.j[j]["limits"][x][0] for x in "xyz"], [rig.j[j]["limits"][x][1] for x in "xyz"])
         if early: low = _low(rig, rig.solve(pose, (rp, rr)), wh + (low_parts if down else [])); rp[1] -= low if low < 8 else 0
@@ -555,6 +555,7 @@ def _walk_multi(rig, pace, stride, lift, bob, sway, neck, head, jaw, speed, duty
 
 def _glide(rig, pace, stride, lift, bob, sway, neck, head, jaw, speed, tuck=0):
     U = rig.H / 11; T = 3.2 * pace; nk = 4 if neck is None else neck; g = speed or 2.8 * stride * U ** .5 / pace
+    if rig.wheels: round_ = 2 * np.pi * rig.wheels[0]["radius"] / g; T = round_ * max(1, round(T / round_))      # whole turns, so that the loop closes
 
     def body(t):
         a = 2 * np.pi * t / T; return dict(pos=(.10 * U * sway * np.sin(a), .05 * U * bob * (1 + np.sin(2 * a)), 0), rot=(-1.5 + .8 * np.sin(2 * a), 5 * np.sin(a), 1.6 * sway * np.sin(a + .6)), Waist=(-5 + 2.5 * np.sin(2 * a + .8), -8 * np.sin(a), -4 * np.sin(a + .6)), Neck=(nk + 2 * np.sin(2 * a + 1.5), 6 * np.sin(a + .5), 4 * np.sin(a)), Head=(head, 0, 0), Jaw=(jaw, 0, 0),
