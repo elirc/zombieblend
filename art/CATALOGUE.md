@@ -1,13 +1,13 @@
 # Blender assets
 
-58 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
+59 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
 
 | Folder | Model | KB | Saved | Preview | Older versions |
 |---|---|---|---|---|---|
-| bosses/01-waxworks/mother-tallow | [mother-tallow](bosses/01-waxworks/mother-tallow/glb/mother-tallow.glb) | 2185 | 2026-12-24 17:08 | [picture](bosses/01-waxworks/mother-tallow/previews/hero.png) | 5 |
-| bosses/01-waxworks/the-candlewright | [the-candlewright](bosses/01-waxworks/the-candlewright/glb/the-candlewright.glb) | 2191 | 2026-12-24 17:13 | [picture](bosses/01-waxworks/the-candlewright/previews/hero.png) | 8 |
-| bosses/01-waxworks/the-chandelier-king | [the-chandelier-king](bosses/01-waxworks/the-chandelier-king/glb/the-chandelier-king.glb) | 2678 | 2026-12-24 18:18 | [picture](bosses/01-waxworks/the-chandelier-king/previews/hero.png) | 2 |
-| bosses/01-waxworks/the-unfinished | [the-unfinished](bosses/01-waxworks/the-unfinished/glb/the-unfinished.glb) | 2268 | 2026-12-24 17:39 | [picture](bosses/01-waxworks/the-unfinished/previews/hero.png) | 3 |
+| bosses/01-waxworks/mother-tallow | [mother-tallow](bosses/01-waxworks/mother-tallow/glb/mother-tallow.glb) | 2185 | 2026-12-24 17:08 | [picture](bosses/01-waxworks/mother-tallow/previews/hero.png) | 6 |
+| bosses/01-waxworks/the-candlewright | [the-candlewright](bosses/01-waxworks/the-candlewright/glb/the-candlewright.glb) | 2191 | 2026-12-24 17:13 | [picture](bosses/01-waxworks/the-candlewright/previews/hero.png) | 9 |
+| bosses/01-waxworks/the-chandelier-king | [the-chandelier-king](bosses/01-waxworks/the-chandelier-king/glb/the-chandelier-king.glb) | 2678 | 2026-12-24 18:18 | [picture](bosses/01-waxworks/the-chandelier-king/previews/hero.png) | 3 |
+| bosses/01-waxworks/the-unfinished | [the-unfinished](bosses/01-waxworks/the-unfinished/glb/the-unfinished.glb) | 2268 | 2026-12-24 17:39 | [picture](bosses/01-waxworks/the-unfinished/previews/hero.png) | 4 |
 | bosses/02-clockwork-toybox/jack-colossus | [jack-colossus](bosses/02-clockwork-toybox/jack-colossus/glb/jack-colossus.glb) | 2640 | 2026-12-24 23:53 | [picture](bosses/02-clockwork-toybox/jack-colossus/previews/hero.png) | 6 |
 | bosses/02-clockwork-toybox/old-crossbar | [old-crossbar](bosses/02-clockwork-toybox/old-crossbar/glb/old-crossbar.glb) | 2372 | 2026-12-24 22:26 | [picture](bosses/02-clockwork-toybox/old-crossbar/previews/hero.png) | 3 |
 | bosses/02-clockwork-toybox/the-brass-rider | [the-brass-rider](bosses/02-clockwork-toybox/the-brass-rider/glb/the-brass-rider.glb) | 2612 | 2026-12-24 23:21 | [picture](bosses/02-clockwork-toybox/the-brass-rider/previews/hero.png) | 6 |
@@ -21,18 +21,19 @@
 | hounds | [hound_cinderjowl](hounds/glb/hound_cinderjowl.glb) | 752 | 2026-12-24 14:55 | [picture](hounds/previews/hound_cinderjowl_hero.png) | 0 |
 | hounds | [hound_doublebill](hounds/glb/hound_doublebill.glb) | 801 | 2026-12-24 16:01 | [picture](hounds/previews/hound_doublebill_hero.png) | 0 |
 | hounds | [hound_stakejaw](hounds/glb/hound_stakejaw.glb) | 738 | 2026-12-24 14:56 | [picture](hounds/previews/hound_stakejaw_hero.png) | 0 |
-| hounds/01-waxworks/curtainhide | [curtainhide](hounds/01-waxworks/curtainhide/glb/curtainhide.glb) | 826 | 2026-12-24 17:54 | [picture](hounds/01-waxworks/curtainhide/previews/hero.png) | 4 |
-| hounds/01-waxworks/tallowmaw | [tallowmaw](hounds/01-waxworks/tallowmaw/glb/tallowmaw.glb) | 677 | 2026-12-24 17:07 | [picture](hounds/01-waxworks/tallowmaw/previews/hero.png) | 10 |
-| hounds/01-waxworks/twinwick | [twinwick](hounds/01-waxworks/twinwick/glb/twinwick.glb) | 741 | 2026-12-24 19:07 | [picture](hounds/01-waxworks/twinwick/previews/hero.png) | 8 |
-| hounds/01-waxworks/wickling | [wickling](hounds/01-waxworks/wickling/glb/wickling.glb) | 627 | 2026-12-24 17:05 | [picture](hounds/01-waxworks/wickling/previews/hero.png) | 4 |
+| hounds/01-waxworks/curtainhide | [curtainhide](hounds/01-waxworks/curtainhide/glb/curtainhide.glb) | 826 | 2026-12-24 17:54 | [picture](hounds/01-waxworks/curtainhide/previews/hero.png) | 5 |
+| hounds/01-waxworks/tallowmaw | [tallowmaw](hounds/01-waxworks/tallowmaw/glb/tallowmaw.glb) | 677 | 2026-12-24 17:07 | [picture](hounds/01-waxworks/tallowmaw/previews/hero.png) | 11 |
+| hounds/01-waxworks/twinwick | [twinwick](hounds/01-waxworks/twinwick/glb/twinwick.glb) | 741 | 2026-12-24 19:07 | [picture](hounds/01-waxworks/twinwick/previews/hero.png) | 9 |
+| hounds/01-waxworks/wickling | [wickling](hounds/01-waxworks/wickling/glb/wickling.glb) | 631 | 2026-12-25 04:19 | [picture](hounds/01-waxworks/wickling/previews/hero.png) | 6 |
 | hounds/02-clockwork-toybox/boltpup | [boltpup](hounds/02-clockwork-toybox/boltpup/glb/boltpup.glb) | 742 | 2026-12-24 22:54 | [picture](hounds/02-clockwork-toybox/boltpup/previews/hero.png) | 3 |
 | hounds/02-clockwork-toybox/keywound | [keywound](hounds/02-clockwork-toybox/keywound/glb/keywound.glb) | 721 | 2026-12-24 21:41 | [picture](hounds/02-clockwork-toybox/keywound/previews/hero.png) | 3 |
-| hounds/02-clockwork-toybox/pull-along | [pull-along](hounds/02-clockwork-toybox/pull-along/glb/pull-along.glb) | 812 | 2026-12-24 22:51 | [picture](hounds/02-clockwork-toybox/pull-along/previews/hero.png) | 5 |
-| hounds/02-clockwork-toybox/springjaw | [springjaw](hounds/02-clockwork-toybox/springjaw/glb/springjaw.glb) | 757 | 2026-12-24 21:57 | [picture](hounds/02-clockwork-toybox/springjaw/previews/hero.png) | 2 |
+| hounds/02-clockwork-toybox/pull-along | [pull-along](hounds/02-clockwork-toybox/pull-along/glb/pull-along.glb) | 812 | 2026-12-24 22:51 | [picture](hounds/02-clockwork-toybox/pull-along/previews/hero.png) | 6 |
+| hounds/02-clockwork-toybox/springjaw | [springjaw](hounds/02-clockwork-toybox/springjaw/glb/springjaw.glb) | 757 | 2026-12-24 21:57 | [picture](hounds/02-clockwork-toybox/springjaw/previews/hero.png) | 3 |
 | hounds/03-drowned-pier/barnacle-bruiser | [barnacle-bruiser](hounds/03-drowned-pier/barnacle-bruiser/glb/barnacle-bruiser.glb) | 1900 | 2026-12-25 03:06 | [picture](hounds/03-drowned-pier/barnacle-bruiser/previews/hero.png) | 9 |
-| hounds/03-drowned-pier/clamjaw | [clamjaw](hounds/03-drowned-pier/clamjaw/glb/clamjaw.glb) | 779 | 2026-12-25 03:57 | [picture](hounds/03-drowned-pier/clamjaw/previews/hero.png) | 6 |
+| hounds/03-drowned-pier/clamjaw | [clamjaw](hounds/03-drowned-pier/clamjaw/glb/clamjaw.glb) | 776 | 2026-12-25 04:06 | [picture](hounds/03-drowned-pier/clamjaw/previews/hero.png) | 8 |
 | hounds/03-drowned-pier/kelpback | [kelpback](hounds/03-drowned-pier/kelpback/glb/kelpback.glb) | 1990 | 2026-12-25 03:31 | [picture](hounds/03-drowned-pier/kelpback/previews/hero.png) | 5 |
 | hounds/03-drowned-pier/lanternlure | [lanternlure](hounds/03-drowned-pier/lanternlure/glb/lanternlure.glb) | 796 | 2026-12-25 02:57 | [picture](hounds/03-drowned-pier/lanternlure/previews/hero.png) | 2 |
+| hounds/04-ink-show/posterhound | [posterhound](hounds/04-ink-show/posterhound/glb/posterhound.glb) | 497 | 2026-12-25 04:17 | [picture](hounds/04-ink-show/posterhound/previews/hero.png) | 0 |
 | props | [arena_gate](props/glb/arena_gate.glb) | 467 | 2026-12-24 14:58 | [picture](props/previews/arena_gate.png) | 0 |
 | props | [barricade_frame](props/glb/barricade_frame.glb) | 120 | 2026-12-24 12:57 | [picture](props/previews/barricade_frame.png) | 0 |
 | props | [board_a](props/glb/board_a.glb) | 49 | 2026-12-24 12:57 | [picture](props/previews/board_a.png) | 0 |
