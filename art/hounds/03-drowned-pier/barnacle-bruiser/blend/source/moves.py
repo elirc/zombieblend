@@ -46,4 +46,9 @@ def butt(rig):
     A = fit(make, rig, "butt"); return mark_hit(rig, A, hit, ["Armor_LeftShell", "Armor_RightShell", "Head"])
 
 
+def ease_head(name, t, length, pose):
+    """In the death it turns its head a little less far, so that the hook of the left shell stays off its front leg."""
+    if name == "death": k = ease(t / length, .30, .55); pose["Neck"] = np.asarray(pose["Neck"], float) - [0, 9 * k, 0]; pose["Head"] = np.asarray(pose["Head"], float) - [0, 5 * k, 0]
+
+
 CLIPS = dict(walk=dict(sway=1.6, neck=-3, pace=1.4, stride=.9), bite=scoop, howl=dict(up=20, up_head=20, gape=44), butt=butt)

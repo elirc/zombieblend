@@ -151,3 +151,44 @@ def toes(rig, part, w=.52, long=.95, r=.20, n=4, high=.62, spread=.9):
         for x0, x1, y, rr in T: e = curve(q, [(x0 * .9, y * .32, high * .62), (x0 * 1.25, y * .62, high * .60), (x1, y * .92, rr * 1.25), (x1 * 1.02, y, rr * .80)], [rr * .9, rr * 1.12, rr * 1.14, rr * .85], 3); t = e if t is None else smin(t, e, .05)
         return smax(smin(d, t, .16), .012 - P[:, 2], .02)
     return f, sum((mesh.spike(o + v(x1 * 1.02, y + rr * .35, rr * 1.0), o + v(x1 * 1.12, y + rr * .5 + .34, .015), rr * .62, 4) for _, x1, y, rr in T), None)
+
+
+# ---------------------------------------------------------------- single barnacles as exact meshes: crisp at any size, about 40 triangles
+def _rings(c, n, r, h, prof, k, seed, bend=.10):
+    """Turned shape with uneven plates.  prof: [(height 0..1, radius 0..1) ...]"""
+    c, n = np.asarray(c, float), np.asarray(unit(np.asarray(n, F)), float); M = np.asarray(frame(n, (.2, 1, .3)), float); g = np.random.default_rng(seed + 100); wob = g.uniform(.90, 1.10, k); ph = g.uniform(0, 6.28); lean = g.uniform(-bend, bend, 2); R = []
+    for t, q in prof:
+        o = c + n * h * t + M @ (lean[0] * r * t * 2, lean[1] * r * t * 2, 0)
+        R.append([o] if q < 1e-6 else [o + M @ (r * q * w * math.cos(ph + 2 * math.pi * i / k), r * q * w * math.sin(ph + 2 * math.pi * i / k), 0) for i, w in enumerate(wob)])
+    return mesh.loft(R)
+
+
+def bud(c, n, r, h, seed=0, k=7):
+    """Barnacle that is shut: a wall of plates, and a beak that closes it to a point."""
+    return _rings(c, n, r, h, [(-.12, 1.04), (.66, .64), (.57, .50), (1, 0)], k, seed)
+
+
+def volcano(c, n, r, h, seed=0, k=6):
+    """Open barnacle with a sunken mouth."""
+    return _rings(c, n, r, h, [(-.15, 1.16), (.45, .82), (1, .50), (.55, .26)], k, seed)
+
+
+def _one(fs, P):
+    D = np.stack([length(P - (c + n * h * .35)) / r for c, n, r, h in fs], 1); i = D.argmin(1); C, A = np.stack([q[0] for q in fs])[i], np.stack([q[1] for q in fs])[i]; R, Hh = np.array([q[2] for q in fs], F)[i], np.array([q[3] for q in fs], F)[i]; q = P - C; a = (q * A).sum(1); return a / Hh, length(q - a[:, None] * A) / R
+
+
+def bud_paint(fs, seed=0, shell="#cbbf9f", rust="#94694a", tip="#f0e8d0"):
+    """Chalky ribbed plates with a pale rim; the shut beak inside it is as pale as the plates, so it never looks like a hole."""
+    Ms = np.stack([frame(n, (.2, 1, .3)) for _, n, _, _ in fs]).astype(F); Cs = np.stack([q[0] for q in fs]).astype(F)
+
+    def paint(P, N, c):
+        z, rho = _one(fs, P); i = np.stack([length(P - (q + n * h * .35)) / r for q, n, r, h in fs], 1).argmin(1); L = np.einsum("ij,ijk->ik", (P - Cs[i]).astype(F), Ms[i]); a = np.arctan2(L[:, 1], L[:, 0]) / (2 * np.pi) + i * .13
+        rib = np.abs(((a * 13) % 1) - .5) * 2; seam = np.abs(((a * 5 + .06 * np.sin(z * 9)) % 1) - .5) * 2; col = fillcol(P, shell) * (.74 + .30 * rib + .22 * fbm(P, 8.5, seed, 2))[:, None]; col = mix(col, hx(rust), step(.45, .70, fbm(P, 2.1, seed + 2, 2)) * .45); col = mix(col, hx("#4c4337"), step(.90, .97, seam) * step(.62, .5, z) * .8)
+        col = mix(col, hx("#5a5546"), step(.25, -.02, z) * .75); col = mix(col, hx(tip), step(.46, .60, z) * step(.53, .58, rho) * .85); beak = step(.55, .50, rho); b = hx("#d3c5a6") * (.86 + .36 * noise(P, 9, seed + 5))[:, None]; b = mix(b, hx("#a59679"), step(.82, .95, np.abs(((a * 2 + .1) % 1) - .5) * 2) * .7); b = mix(b, hx("#a59679"), step(.42, .50, rho) * .6); return mix(col, mix(b, hx("#efe6cc"), step(.82, .98, z) * .8), beak)
+    return paint
+
+
+def volcano_paint(fs, seed=0, shell="#c8bc9b", rust="#94694a"):
+    def paint(P, N, c):
+        z, rho = _one(fs, P); col = fillcol(P, shell) * (.66 + .56 * fbm(P, 8.5, seed, 2))[:, None]; col = mix(col, hx(rust), step(.45, .72, fbm(P, 2.1, seed + 2, 2)) * .5); col = mix(col, hx("#39443f"), step(.40, .02, z) * .75); col = mix(col, hx("#f0e8d0"), step(.80, .98, z) * .6); return mix(col, hx("#10161a"), step(.40, .30, rho) * step(.45, .55, z))
+    return paint
