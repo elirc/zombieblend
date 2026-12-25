@@ -70,18 +70,30 @@ def snake(P, N, c):
     col = np.where((body < .96)[:, None], R, col); col = np.where((dia < .86)[:, None] & (body < .96)[:, None], K, col); col = np.where((dia < .46)[:, None] & (body < .96)[:, None], C, col); return col.astype(F)
 
 
-def hand_paint(word, side):
-    """The word across the back of the hand, to be read by whoever stands in front of him."""
-    c = S[word]
-
+def hand_paint(side):
+    """Old bills pasted round the heel and the edges of the hand; dark on top, with the tendons cut out of the block."""
     def paint(P, N, _):
-        x, y = P[:, 0] * side, P[:, 1]; u = 1.15 - (x - 3.0) * side; w = 4.36 - y - .10 * np.abs(x - 3.0) ** 2; ok = (N[:, 2] > .30) & (u > .02) & (u < 2.28) & (w > .02) & (w < 1.28) & (P[:, 2] > .4); return np.where(ok[:, None], c(np.clip(u, 0, 2.29), np.clip(w, 0, 1.29)), C).astype(F)
+        x, y = P[:, 0] * side - 3.0, P[:, 1] - 3.30; a = np.arctan2(x, y); r = np.hypot(x, y); z = P[:, 2]; low = N[:, 2] < -.55
+        up = S["back"](1.4 + x, 4.35 - P[:, 1] + .30); out = S["heel"](4.0 + a * 1.24, z + .30 * np.clip(1.2 - r, 0, 1)); m = step(.50, .56, N[:, 2]) * step(1.12, 1.02, np.abs(x)) * step(-.55, -.45, y)
+        c = mix(out, up, m); edge = (np.abs(m - .5) < .42); c = np.where(edge[:, None], W, c); knuckle = (P[:, 1] > 4.02) & (N[:, 2] > .2); c = np.where(knuckle[:, None], C, c); return np.where(low[:, None], K, c).astype(F)
     return paint
 
 
-def finger_paint(P, N, _):
-    x = P[:, 0] - KNU[0]; i = np.clip(np.digitize(x - .04 * (P[:, 1] - KNU[1]) * np.sign(x), [-.58, 0, .57]), 0, 3); f = np.array(FING, F)[i]; dx = x - f[:, 0]; dy = P[:, 1] - KNU[1]; g = np.radians(f[:, 2]); ly = (-dx * np.sin(g) + dy * np.cos(g)) / f[:, 1]; lx = dx * np.cos(g) + dy * np.sin(g)
-    nail = (N[:, 2] > .15) & (ly > .74) & (ly < 1.04) & (np.abs(lx) < f[:, 3] * .62); wr = (N[:, 2] > .3) & (np.abs(lx) < f[:, 3] * .8) & ((np.abs(ly - .42) < .022) | (np.abs(ly - .52) < .022) | (np.abs(ly - .47) < .016)); return np.where((nail | wr)[:, None], K, C).astype(F)
+def finger_paint(word, side):
+    """One big letter on every finger, to be read by whoever stands in front of him; two bars across the first joint."""
+    order = {j: q for j, q in zip((3, 2, 1, 0) if side > 0 else (0, 1, 2, 3), word)}
+
+    def paint(P, N, _):
+        x = P[:, 0] * side - KNU[0]; i = np.clip(np.digitize(x - .04 * (P[:, 1] - KNU[1]) * np.sign(x), [-.58, 0, .57]), 0, 3); f = np.array(FING, F)[i]; dx = x - f[:, 0]; dy = P[:, 1] - KNU[1]; g = np.radians(f[:, 2]); ln = -dx * np.sin(g) + dy * np.cos(g); ly = ln / f[:, 1]; lx = dx * np.cos(g) + dy * np.sin(g); top = N[:, 2] > .12
+        col = np.tile(C, (len(P), 1)); u = .5 - lx * side / (f[:, 3] * 1.86); w = 1.2 * (1.06 - ly) / .54
+        for j, q in order.items(): k = (i == j) & top & (u > .01) & (u < .99) & (w > .01) & (w < 1.19); col[k] = S["letter" + q](u[k], w[k])
+        bar = (np.abs(ly - .455) < .028) | (np.abs(ly - .37) < .028); col = np.where((bar & top)[:, None], K, col); return np.where((N[:, 2] < -.4)[:, None], K, col).astype(F)
+    return paint
+
+
+def flap_paint(P, N, c):
+    """Print outside, bare paper inside."""
+    y = P[:, 1]; col = S["flap"](P[:, 0] + 2.6, P[:, 2] - 4.90); return np.where((N[:, 1] < .15)[:, None], col, W * .9).astype(F)
 
 
 def head_paint(P, N, _):

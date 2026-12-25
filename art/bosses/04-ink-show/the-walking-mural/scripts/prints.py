@@ -205,7 +205,9 @@ def sheets():
     # shins, the same on both sides: the merry-go-round
     c = wall(5.6, 4.4, 12, .2, .3); bill(c, 1.35, .30, 4.25, 4.10, C, 7); horse(c.at(1.50, .48)); S["shin"] = c
     # left forearm: the flyer
-    c = wall(5.6, 4.6, 15, .3, .3); bill(c, 1.45, .25, 4.15, 4.42, C, 9); flyer(c.at(1.62, .32)); S["foreL"] = c
+    c = wall(5.6, 4.6, 15, .42, .38, ground=K); bill(c, 1.30, .20, 4.30, 4.45, R, 9); o = np.array((2.80, 1.90)); c.disc(o, 1.10, K); c.disc(o, 1.02, C)
+    for i in range(18): t = np.pi * (i + .5) / 9; e = np.array((np.sin(t), np.cos(t))); n = np.array((e[1], -e[0])) * .08; c.poly([o + e * 1.18 - n, o + e * 1.18 + n, o + e * 1.48], C)
+    flyer(c.at(1.66, .22, 1.06)); S["foreL"] = c
     # flanks: u along the body from hip to neck (as read from outside), v from belly to spine
     c = wall(9.6, 7.2, 21, .22, .22); bill(c, 2.95, .10, 6.75, 4.15, C, 11); wheel(c.at(3.15, .30, .86)); S["flankR"] = c
     c = wall(9.6, 7.2, 27, .30, .25); S["flankL"] = c
@@ -217,8 +219,15 @@ def sheets():
         for i in range(11): c.star((.42 + i * .74, 2.38), .23, C)
         for i in range(14): c.poly([(.30 + i * .60, 3.08), (.52 + i * .60, 3.36), (.30 + i * .60, 3.64), (.08 + i * .60, 3.36)], C)
         S[k] = c
-    # one word on the back of each hand: u to the reader's right, v away from him
-    for k in ("SHOW", "TIME"): c = Canvas(2.3, 1.3, C); c.text(k, .13, .20, .92, K, fit=2.04, t=.42); S[k] = c
+    # one letter on every finger: u to the reader's right, v away from him
+    for q in "SHOWTIME": c = Canvas(1.0, 1.2, C); g = WIDE.get(q, 1.0); w_ = .66 if q == "I" else .92; c.text(q, .5 - w_ / 2 if q != "I" else .5 - .17, .08, 1.04, K, fit=w_ if q != "I" else .34, t=.40 if q not in "MW" else .30); S["letter" + q] = c
+    # round the hand: old bills, from the floor (v = 0) up; and the back of the hand, v towards the wrist
+    c = wall(8.0, 1.7, 44, .30, .42, (.95, 1.5), ground=K); c.poly([(0, 0), (8, 0), (8, .20), (0, .20)], K); [c.poly([(i * .40 + .02, .02), (i * .40 + .38, .02), (i * .40 + .20, .34)], C) for i in range(20)]; S["heel"] = c
+    c = Canvas(2.8, 2.6, K); [c.poly([(1.4 + .30 * x - .05, 2.6), (1.4 + .30 * x + .05, 2.6), (1.4 + 1.02 * x + .15, .35), (1.4 + 1.02 * x - .15, .35)], C) for x in (-.84, -.29, .29, .82)]; [c.poly([(1.4 + .30 * x - .03, 2.6), (1.4 + .30 * x + .03, 2.6), (1.4 + 1.02 * x + .09, .30), (1.4 + 1.02 * x - .09, .30)], R) for x in (-.56, 0, .56)]; S["back"] = c
+    # the flap over the rump: u to the right as seen from behind, v up
+    c = Canvas(5.2, 4.2, C); c.poly([(.34, .30), (4.86, .30), (4.86, 2.62), (.34, 2.62)], K); big_top(c.at(1.66, .34, .56))
+    for x, y, r in ((.78, 1.95, .24), (.95, 1.10, .15), (4.25, 2.05, .26), (4.05, 1.20, .14), (4.50, 1.45, .12), (.62, 1.45, .11)): c.star((x, y), r, C if r < .2 else R)
+    c.text("LAST SHOW", .40, 2.82, .78, R, fit=4.40, t=.38); c.line([(0, 3.74), (5.2, 3.74)], .10, K); c.poly([(0, 3.84), (5.2, 3.84), (5.2, 4.2), (0, 4.2)], R); S["flap"] = c
     S["face"] = face()
     return S
 
