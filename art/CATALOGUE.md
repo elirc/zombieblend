@@ -1,11 +1,12 @@
 # Blender assets
 
-67 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
+68 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
 
 | Folder | Model | KB | Saved | Preview | Older versions |
 |---|---|---|---|---|---|
 | bosses/01-waxworks/mother-tallow | [mother-tallow](bosses/01-waxworks/mother-tallow/glb/mother-tallow.glb) | 2179 | 2026-12-25 05:36 | [picture](bosses/01-waxworks/mother-tallow/previews/hero.png) | 8 |
 | bosses/01-waxworks/oxbow | [oxbow](bosses/01-waxworks/oxbow/glb/oxbow.glb) | 2054 | 2026-12-25 05:53 | [picture](bosses/01-waxworks/oxbow/previews/hero.png) | 4 |
+| bosses/01-waxworks/snuffwing | [snuffwing](bosses/01-waxworks/snuffwing/glb/snuffwing.glb) | 2270 | 2026-12-25 06:16 | [picture](bosses/01-waxworks/snuffwing/previews/hero.png) | 0 |
 | bosses/01-waxworks/the-candlewright | [the-candlewright](bosses/01-waxworks/the-candlewright/glb/the-candlewright.glb) | 2205 | 2026-12-25 05:20 | [picture](bosses/01-waxworks/the-candlewright/previews/hero.png) | 10 |
 | bosses/01-waxworks/the-chandelier-king | [the-chandelier-king](bosses/01-waxworks/the-chandelier-king/glb/the-chandelier-king.glb) | 2683 | 2026-12-25 05:14 | [picture](bosses/01-waxworks/the-chandelier-king/previews/hero.png) | 4 |
 | bosses/01-waxworks/the-unfinished | [the-unfinished](bosses/01-waxworks/the-unfinished/glb/the-unfinished.glb) | 2248 | 2026-12-25 05:30 | [picture](bosses/01-waxworks/the-unfinished/previews/hero.png) | 5 |
