@@ -4,7 +4,7 @@ A walking fairground organ that has come alive. It has a cracked clown mask with
 
 ## Look at these first
 
-All in `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\bosses\machine\previews\`:
+All in `art\bosses\machine\previews\`:
 
 1. `grand_cacophony_tq.png` (three-quarter view)
 2. `grand_cacophony_hero.png` (top of the slam wind-up, from a player's height)
@@ -15,7 +15,7 @@ There are also `_face`, `_front`, `_side` and `_back` stills, and contact sheets
 
 ## Files
 
-- Model: `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\bosses\machine\glb\grand_cacophony.glb`
+- Model: `art\bosses\machine\glb\grand_cacophony.glb`
 - Joints, limits, weak spots, clips and playback notes: `grand_cacophony.json` beside it
 - Editable scene: `blend\grand_cacophony.blend`. Texture: `textures\grand_cacophony.png` (also embedded in the GLB).
 - Scripts: `build_boss.py` builds, `render_boss.py` renders and checks for gaps, `verify_boss.py` checks the exported files without Blender.
