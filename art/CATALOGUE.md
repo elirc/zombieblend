@@ -1,6 +1,6 @@
 # Blender assets
 
-84 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
+85 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
 
 | Folder | Model | KB | Saved | Preview | Older versions |
 |---|---|---|---|---|---|
@@ -10,6 +10,7 @@
 | bosses/01-waxworks/taperback | [taperback](bosses/01-waxworks/taperback/glb/taperback.glb) | 2179 | 2026-12-25 08:52 | [picture](bosses/01-waxworks/taperback/previews/hero.png) | 2 |
 | bosses/01-waxworks/the-candlewright | [the-candlewright](bosses/01-waxworks/the-candlewright/glb/the-candlewright.glb) | 2205 | 2026-12-25 05:20 | [picture](bosses/01-waxworks/the-candlewright/previews/hero.png) | 10 |
 | bosses/01-waxworks/the-chandelier-king | [the-chandelier-king](bosses/01-waxworks/the-chandelier-king/glb/the-chandelier-king.glb) | 2683 | 2026-12-25 05:14 | [picture](bosses/01-waxworks/the-chandelier-king/previews/hero.png) | 4 |
+| bosses/01-waxworks/the-lying-likeness | [the-lying-likeness](bosses/01-waxworks/the-lying-likeness/glb/the-lying-likeness.glb) | 2082 | 2026-12-25 09:41 | [picture](bosses/01-waxworks/the-lying-likeness/previews/hero.png) | 0 |
 | bosses/01-waxworks/the-unfinished | [the-unfinished](bosses/01-waxworks/the-unfinished/glb/the-unfinished.glb) | 2248 | 2026-12-25 05:30 | [picture](bosses/01-waxworks/the-unfinished/previews/hero.png) | 5 |
 | bosses/02-clockwork-toybox/grim-lullaby | [grim-lullaby](bosses/02-clockwork-toybox/grim-lullaby/glb/grim-lullaby.glb) | 2195 | 2026-12-25 09:28 | [picture](bosses/02-clockwork-toybox/grim-lullaby/previews/hero.png) | 4 |
 | bosses/02-clockwork-toybox/hickory-clamp | [hickory-clamp](bosses/02-clockwork-toybox/hickory-clamp/glb/hickory-clamp.glb) | 2143 | 2026-12-25 09:28 | [picture](bosses/02-clockwork-toybox/hickory-clamp/previews/hero.png) | 3 |
@@ -20,7 +21,7 @@
 | bosses/02-clockwork-toybox/the-drum-major | [the-drum-major](bosses/02-clockwork-toybox/the-drum-major/glb/the-drum-major.glb) | 2397 | 2026-12-24 23:55 | [picture](bosses/02-clockwork-toybox/the-drum-major/previews/hero.png) | 4 |
 | bosses/02-clockwork-toybox/the-main-attraction | [the-main-attraction](bosses/02-clockwork-toybox/the-main-attraction/glb/the-main-attraction.glb) | 2304 | 2026-12-25 09:08 | [picture](bosses/02-clockwork-toybox/the-main-attraction/previews/hero.png) | 3 |
 | bosses/03-drowned-pier/captain-undertow | [captain-undertow](bosses/03-drowned-pier/captain-undertow/glb/captain-undertow.glb) | 2330 | 2026-12-25 03:42 | [picture](bosses/03-drowned-pier/captain-undertow/previews/hero.png) | 3 |
-| bosses/03-drowned-pier/isinglass | [isinglass](bosses/03-drowned-pier/isinglass/glb/isinglass.glb) | 2334 | 2026-12-25 09:38 | none | 0 |
+| bosses/03-drowned-pier/isinglass | [isinglass](bosses/03-drowned-pier/isinglass/glb/isinglass.glb) | 2334 | 2026-12-25 09:38 | [picture](bosses/03-drowned-pier/isinglass/previews/hero.png) | 0 |
 | bosses/03-drowned-pier/penny-turnstile | [penny-turnstile](bosses/03-drowned-pier/penny-turnstile/glb/penny-turnstile.glb) | 2663 | 2026-12-25 09:14 | [picture](bosses/03-drowned-pier/penny-turnstile/previews/hero.png) | 3 |
 | bosses/03-drowned-pier/skiffbill | [skiffbill](bosses/03-drowned-pier/skiffbill/glb/skiffbill.glb) | 2329 | 2026-12-25 09:22 | [picture](bosses/03-drowned-pier/skiffbill/previews/hero.png) | 2 |
 | bosses/03-drowned-pier/the-capsized-belle | [the-capsized-belle](bosses/03-drowned-pier/the-capsized-belle/glb/the-capsized-belle.glb) | 2261 | 2026-12-25 02:34 | [picture](bosses/03-drowned-pier/the-capsized-belle/previews/hero.png) | 5 |
@@ -31,7 +32,7 @@
 | bosses/04-ink-show/the-paper-ringmaster | [the-paper-ringmaster](bosses/04-ink-show/the-paper-ringmaster/glb/the-paper-ringmaster.glb) | 1928 | 2026-12-25 08:38 | [picture](bosses/04-ink-show/the-paper-ringmaster/previews/hero.png) | 4 |
 | bosses/04-ink-show/the-walking-mural | [the-walking-mural](bosses/04-ink-show/the-walking-mural/glb/the-walking-mural.glb) | 1984 | 2026-12-25 08:42 | [picture](bosses/04-ink-show/the-walking-mural/previews/hero.png) | 7 |
 | bosses/05-frostbite-menagerie/iceblock-ike | [iceblock-ike](bosses/05-frostbite-menagerie/iceblock-ike/glb/iceblock-ike.glb) | 2407 | 2026-12-25 09:37 | [picture](bosses/05-frostbite-menagerie/iceblock-ike/previews/hero.png) | 3 |
-| bosses/05-frostbite-menagerie/miss-coldcatch | [miss-coldcatch](bosses/05-frostbite-menagerie/miss-coldcatch/glb/miss-coldcatch.glb) | 2349 | 2026-12-25 09:36 | [picture](bosses/05-frostbite-menagerie/miss-coldcatch/previews/hero.png) | 0 |
+| bosses/05-frostbite-menagerie/miss-coldcatch | [miss-coldcatch](bosses/05-frostbite-menagerie/miss-coldcatch/glb/miss-coldcatch.glb) | 2354 | 2026-12-25 09:40 | [picture](bosses/05-frostbite-menagerie/miss-coldcatch/previews/hero.png) | 1 |
 | bosses/05-frostbite-menagerie/old-two-step | [old-two-step](bosses/05-frostbite-menagerie/old-two-step/glb/old-two-step.glb) | 3232 | 2026-12-25 08:38 | [picture](bosses/05-frostbite-menagerie/old-two-step/previews/hero.png) | 4 |
 | bosses/05-frostbite-menagerie/the-bearkeeper | [the-bearkeeper](bosses/05-frostbite-menagerie/the-bearkeeper/glb/the-bearkeeper.glb) | 2680 | 2026-12-25 08:56 | [picture](bosses/05-frostbite-menagerie/the-bearkeeper/previews/hero.png) | 2 |
 | bosses/05-frostbite-menagerie/the-sleigh-engine | [the-sleigh-engine](bosses/05-frostbite-menagerie/the-sleigh-engine/glb/the-sleigh-engine.glb) | 2507 | 2026-12-25 09:05 | [picture](bosses/05-frostbite-menagerie/the-sleigh-engine/previews/hero.png) | 3 |
