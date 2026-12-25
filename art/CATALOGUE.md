@@ -5,7 +5,7 @@
 | Folder | Model | KB | Saved | Preview | Older versions |
 |---|---|---|---|---|---|
 | bosses/01-waxworks/mother-tallow | [mother-tallow](bosses/01-waxworks/mother-tallow/glb/mother-tallow.glb) | 2179 | 2026-12-25 05:36 | [picture](bosses/01-waxworks/mother-tallow/previews/hero.png) | 8 |
-| bosses/01-waxworks/oxbow | [oxbow](bosses/01-waxworks/oxbow/glb/oxbow.glb) | 2067 | 2026-12-25 05:39 | [picture](bosses/01-waxworks/oxbow/previews/hero.png) | 3 |
+| bosses/01-waxworks/oxbow | [oxbow](bosses/01-waxworks/oxbow/glb/oxbow.glb) | 2054 | 2026-12-25 05:53 | [picture](bosses/01-waxworks/oxbow/previews/hero.png) | 4 |
 | bosses/01-waxworks/the-candlewright | [the-candlewright](bosses/01-waxworks/the-candlewright/glb/the-candlewright.glb) | 2205 | 2026-12-25 05:20 | [picture](bosses/01-waxworks/the-candlewright/previews/hero.png) | 10 |
 | bosses/01-waxworks/the-chandelier-king | [the-chandelier-king](bosses/01-waxworks/the-chandelier-king/glb/the-chandelier-king.glb) | 2683 | 2026-12-25 05:14 | [picture](bosses/01-waxworks/the-chandelier-king/previews/hero.png) | 4 |
 | bosses/01-waxworks/the-unfinished | [the-unfinished](bosses/01-waxworks/the-unfinished/glb/the-unfinished.glb) | 2248 | 2026-12-25 05:30 | [picture](bosses/01-waxworks/the-unfinished/previews/hero.png) | 5 |
@@ -17,7 +17,7 @@
 | bosses/03-drowned-pier/the-capsized-belle | [the-capsized-belle](bosses/03-drowned-pier/the-capsized-belle/glb/the-capsized-belle.glb) | 2261 | 2026-12-25 02:34 | [picture](bosses/03-drowned-pier/the-capsized-belle/previews/hero.png) | 5 |
 | bosses/03-drowned-pier/the-lamprey-queen | [the-lamprey-queen](bosses/03-drowned-pier/the-lamprey-queen/glb/the-lamprey-queen.glb) | 2497 | 2026-12-25 05:10 | [picture](bosses/03-drowned-pier/the-lamprey-queen/previews/hero.png) | 4 |
 | bosses/03-drowned-pier/the-pier-king | [the-pier-king](bosses/03-drowned-pier/the-pier-king/glb/the-pier-king.glb) | 2627 | 2026-12-25 03:10 | [picture](bosses/03-drowned-pier/the-pier-king/previews/hero.png) | 4 |
-| bosses/04-ink-show/handshadow | [handshadow](bosses/04-ink-show/handshadow/glb/handshadow.glb) | 2050 | 2026-12-25 05:46 | [picture](bosses/04-ink-show/handshadow/previews/hero.png) | 1 |
+| bosses/04-ink-show/handshadow | [handshadow](bosses/04-ink-show/handshadow/glb/handshadow.glb) | 2022 | 2026-12-25 05:54 | [picture](bosses/04-ink-show/handshadow/previews/hero.png) | 2 |
 | bosses/04-ink-show/ten-in-one | [ten-in-one](bosses/04-ink-show/ten-in-one/glb/ten-in-one.glb) | 1987 | 2026-12-25 05:39 | [picture](bosses/04-ink-show/ten-in-one/previews/hero.png) | 1 |
 | bosses/04-ink-show/the-paper-ringmaster | [the-paper-ringmaster](bosses/04-ink-show/the-paper-ringmaster/glb/the-paper-ringmaster.glb) | 1916 | 2026-12-25 05:20 | [picture](bosses/04-ink-show/the-paper-ringmaster/previews/hero.png) | 1 |
 | bosses/04-ink-show/the-walking-mural | [the-walking-mural](bosses/04-ink-show/the-walking-mural/glb/the-walking-mural.glb) | 1988 | 2026-12-25 05:02 | [picture](bosses/04-ink-show/the-walking-mural/previews/hero.png) | 4 |
