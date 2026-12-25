@@ -386,8 +386,8 @@ def lash(rig, A_, name, guide=None, hz=100, it=16, start=None, rest=None, home=N
             R = base(i)
             for k in range(n):
                 d = unit(rec[i][k + 1] - rec[i][k]); aim = turn_to(R @ D0[k], d) @ R; g = aim if G[k] is None else turn_to(G[k] @ D0[k], d) @ G[k]; u = g @ perp[k]; w = aim @ perp[k]; an = float(np.degrees(np.arctan2(np.cross(u, w) @ d, u @ w))); fast = 420.0
-                if k == n - 1 and "flat" in q:                                           # the dart lies on its wings, not on its edge; either side up will do
-                    f_ = float(np.clip((np.hypot(d[0], d[2]) - .15) / .4, 0, 1)); up0 = g @ b2r(q["flat"]); up1 = np.array([0, 1.0, 0]) - d * d[1]; a2 = float(np.degrees(np.arctan2(np.cross(up0, up1) @ d, up0 @ up1))) if f_ > 0 else 0; a2 = (a2 + 90) % 180 - 90; an = (0 if abs(an) > 150 else an) * (1 - f_) * .2 + a2 * f_; fast = 900.0
+                if k == n - 1 and "flat" in q:                                           # the dart lies on its wings, not on its edge: the same side up as in the walk, or it would have to roll over on the floor when it comes home
+                    f_ = float(np.clip((np.hypot(d[0], d[2]) - .15) / .4, 0, 1)); up0 = g @ b2r(q["flat"]) * (np.sign((rest[1][k] @ b2r(q["flat"]))[1]) if rest else 1); up1 = np.array([0, 1.0, 0]) - d * d[1]; a2 = float(np.degrees(np.arctan2(np.cross(up0, up1) @ d, up0 @ up1))) if f_ > 0 else 0; a2 = a2 if rest else (a2 + 90) % 180 - 90; an = (0 if abs(an) > 150 else an) * (1 - f_) * .2 + a2 * f_; fast = 900.0
                 if rest:                                                                 # it starts, and comes to rest, rolled the way it is in the walk
                     b_ = 1.0 if i == 0 else float(ease(i * dt, T - 1.3, T - .35))
                     if b_ > 0: z = turn_to(rest[1][k] @ D0[k], d) @ rest[1][k] @ perp[k]; a3 = float(np.degrees(np.arctan2(np.cross(u, z) @ d, u @ z))); an = an * (1 - b_) + a3 * b_

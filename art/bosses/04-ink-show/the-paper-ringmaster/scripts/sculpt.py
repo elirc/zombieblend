@@ -65,7 +65,10 @@ def folder(cr, xf=None):
 def make():
     rig, P = build_rig()
     st = style("ink", look=Look(ao=.46, cav=.12, edge=.05, top=.16, cool=(.95, .96, 1.0), steps=0, relief=.2), pal=dict(hot="#ffe3b0", mid="#ff4428", cool="#a8160c"))
-    cr = Creature("The Paper Ringmaster", rig, st, asym="the paper-chain whip is in his RIGHT hand, and a strip of tickets hangs at his LEFT hip", clips=clips_for(rig), k=1, hero=dict(clip="bow", t=1.5, yaw=-24, pitch=3, attack="crack"))
+    cr = Creature("The Paper Ringmaster", rig, st, asym="the paper-chain whip is in his RIGHT hand, and a strip of tickets hangs at his LEFT hip", clips=clips_for(rig), k=1, hero=dict(clip="bow", t=1.5, yaw=-24, pitch=3, attack="crack"),
+                  notes=["ring: hitPoint and secondHit are two halves of one sweep and overlap in front of him. Hurt a player only once per swing (hurtsOnce).",
+                         "crack: only the far end of the whip hurts (hitPoint and hitRadius). The ground from about 6 to 12 studs ahead, under the chain, is safe.",
+                         "Every attack and the stagger begin and end with the whip exactly where the first frame of the walk has it, so start the walk at time 0 when blending back into it."])
     put = folder(cr); INK = dict(core="#ddd5bf", fold=.8, w=.028)
 
     # ---- legs: riding breeches cut like kites, tall boots, and feet folded like paper boats
@@ -210,8 +213,8 @@ def head(cr, put):
     put("Head", skull, printed(PALE, face, cheek, half((0, -.10, 10.4), (0, -1, .1), BLACK), seed=60, worn=.25), ball=True)
     put("Head", M.bellows(A(0, .20, 9.02), A(0, .32, 9.74), .58, .40, 3, 7), printed(BLACK, bands((0, 0, 9.0), (0, 0, 1), .24, CREAM, .3), seed=61))
     # the nose is a small paper dart, short and a little upturned: two striped wings with a crease between them and a keel underneath.  Never make it long, sloping or hooked: with the tall hat and the beard that would look like a caricature.
-    put("Head", M.sheet([[(-.47, 1.16, 10.30), (-.03, 1.18, 10.12), (.03, 1.18, 10.12), (.47, 1.16, 10.30)], [(-.03, 1.96, 10.40), (-.01, 1.97, 10.37), (.01, 1.97, 10.37), (.03, 1.96, 10.40)]], .07), printed(CREAM, bands((0, 1.14, 0), (0, 1, 0), .26, RED, .46), seed=62, worn=.1), w=.03)
-    put("Head", hull((-.10, 1.18, 10.16), (.10, 1.18, 10.16), (0, 1.20, 9.90), (0, 1.50, 9.98), (-.02, 1.90, 10.36), (.02, 1.90, 10.36)), printed(PALE, seed=69), w=.03)
+    put("Head", M.sheet([[(-.47, 1.16, 10.30), (-.03, 1.18, 10.12), (.03, 1.18, 10.12), (.47, 1.16, 10.30)], [(-.03, 1.87, 10.40), (-.01, 1.88, 10.37), (.01, 1.88, 10.37), (.03, 1.87, 10.40)]], .07), printed(CREAM, bands((0, 1.14, 0), (0, 1, 0), .26, RED, .46), seed=62, worn=.1), w=.03)
+    put("Head", hull((-.10, 1.18, 10.16), (.10, 1.18, 10.16), (0, 1.20, 9.90), (0, 1.48, 9.99), (-.02, 1.81, 10.35), (.02, 1.81, 10.35)), printed(PALE, seed=69), w=.03)
     for s in (1, -1):
         put("Head", FL(hull((.05, 1.42, 10.40), (.14, 1.34, 10.66), (1.42, .78, 11.10), (.98, 1.10, 10.76), (.62, 1.44, 10.74), (.60, 1.12, 10.62)), s), stock(BLACK, 63), w=.026)                                        # brows
         put("Head", FL(hull((.04, 1.44, 9.98), (.04, 1.40, 9.66), (.04, 1.78, 9.80), (.95, 1.46, 9.62), (.92, 1.30, 9.92), (.95, 1.66, 9.76), (1.45, 1.28, 9.98)), s), printed(BLACK, brush((.3 * s, 1.7, 9.7), (1.6 * s, 1.2, 9.95), .05, CREAM, .9, 5, up=(0, 1, 0)), seed=64), w=.026)

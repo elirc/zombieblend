@@ -327,17 +327,38 @@ def laid(hook, d, L, low):
     return np.array(p)
 
 
-def lash(rig, A_, name, guide=None, hz=100, it=16, start=None):
+def trail(rig, A_, name):
+    """How the chain lies in the first frame of a finished walk: (direction of every link, orientation of every link), Roblox axes.  The other clips begin and end like this, so the game can blend into and out of the walk."""
+    q = rig.chain[name]; N = q["joints"]; W = rig.solve(*motion.sample(A_, 0)); P0 = np.array([rig.j[j]["pos"] for j in N] + [b2r(q["end"])], float); R = [W[rig.j[j]["part"]][:3, :3].copy() for j in N]; return [R[k] @ unit(P0[k + 1] - P0[k]) for k in range(len(N))], R
+
+
+def lash(rig, A_, name, guide=None, hz=100, it=16, start=None, rest=None, home=None):
     """Works the chain out for a finished clip.  It hangs, slides over the floor and keeps out of the body; guide(t) -> (d, w) throws it: d(k) is the direction link k should have (Blender axes), w 0..1 how firmly.
-    rig.chain[name] = dict(joints, end (free end, Blender axes), r (radius of every node))"""
+    rig.chain[name] = dict(joints, end (free end, Blender axes), r (radius of every node))
+    rest: what trail() gave for the walk; the clip starts from it.  home=(t0, lag, dur): from t0 on the chain is drawn back into that place: link after link, lag seconds apart, turns from where it lies round by his right side and to the back, each in dur seconds."""
     q = rig.chain[name]; N = q["joints"]; n = len(N); P0 = np.array([rig.j[j]["pos"] for j in N] + [b2r(q["end"])], float); L = np.linalg.norm(np.diff(P0, axis=0), axis=1); D0 = np.diff(P0, axis=0) / L[:, None]; low = np.asarray(q["r"], float) + .04; T = A_["length"]; loop_ = A_["loop"]; m = max(int(round(T * hz)), 2); dt = T / m; sp = A_.get("groundSpeed", 0)
     par = rig.j[rig.j[N[0]]["parent"]]["part"]; at = [rig.solve(*motion.sample(A_, min(t, T - 1e-6))) for t in np.linspace(0, T, m + 1)]; hook = np.array([(W[par] @ np.append(P0[0], 1))[:3] for W in at]); jp = {j: np.append(rig.j[j]["pos"], 1) for j in rig.order}; pt = lambda W, j: (W[rig.j[j]["part"]] @ jp[j])[:3]
-    caps = [[(pt(W, a), pt(W, b), r) for a, b, r in q["keep_out"]] for W in at]; p = P0 + (hook[0] - P0[0]) if start is None else laid(hook[0], b2r(start), L, low); old = p.copy(); rec = np.zeros((m + 1, n + 1, 3))
+    caps = [[(pt(W, a), pt(W, b), r) for a, b, r in q["keep_out"]] for W in at]; p = P0 + (hook[0] - P0[0]) if start is None else laid(hook[0], b2r(start), L, low); rec = np.zeros((m + 1, n + 1, 3)); from_ = [None] * n
+    if rest: p = np.concatenate([hook[:1], hook[0] + np.cumsum(np.array(rest[0]) * L[:, None], 0)]); p[1:, 1] = np.maximum(p[1:, 1], low[1:])
+    old = p.copy(); polar = lambda d: (float(np.degrees(np.arctan2(d[0], -d[2]))), float(np.degrees(np.arcsin(np.clip(d[1], -1, 1)))))                  # heading (0 ahead, 90 his right, 180 behind) and slope
+    def drawn(p, t):
+        """Where the links that are on their way home should be, and how many of them there are."""
+        e = [p[0].copy()]
+        for k in range(n):
+            u = (t - home[0] - k * home[1]) / home[2]
+            if u <= 0: break
+            if from_[k] is None: from_[k] = polar(unit(p[k + 1] - p[k]))
+            (h0, s0), (h1, s1) = from_[k], polar(rest[0][k]); u = min(u, 1.0); u = u * u * (3 - 2 * u); h0 = h1 - (h1 - h0) % 360
+            if h1 - h0 > 300: h0 += 360                                                  # it already lies there: straight back
+            h, s = np.radians(h0 + (h1 - h0) * u), np.radians(s0 + (s1 - s0) * u); y = e[k] + L[k] * np.array([np.sin(h) * np.cos(s), np.sin(s), -np.cos(h) * np.cos(s)])
+            if y[1] < low[k + 1]: f = np.array([np.sin(h), 0, -np.cos(h)]); g = np.clip((low[k + 1] - e[k][1]) / L[k], -1, 1); y = e[k] + (f * np.sqrt(1 - g * g) + [0, g, 0]) * L[k]
+            e.append(y)
+        return np.array(e)
 
     def push(p, cp):
         for a, b, r in cp:
             ab = b - a; u = np.clip((p[1:] - a) @ ab / max(ab @ ab, 1e-9), 0, 1); d = p[1:] - a - u[:, None] * ab; e = np.linalg.norm(d, axis=1); g = r + low[1:] * .8 - e; k = g > 0; d[:, 1] *= .4; d = d / np.maximum(np.linalg.norm(d, axis=1), 1e-6)[:, None]; p[1:][k] += d[k] * g[k, None] * .6
-    for c, i in [(-1, 0)] * (hz * 2) + [(c, i) for c in range(3 if loop_ else 1) for i in range(m + 1)]:
+    for c, i in [(-1, 0)] * (0 if rest else hz * 2) + [(c, i) for c in range(3 if loop_ else 1) for i in range(m + 1)]:
         if c > 0 and i == 0: continue
         vel = np.clip(p - old, -.45, .45) * [.985, .985, .985]; g = p[:, 1] <= low + .02; vel[g] = vel[g] * [.35, 1, .35] + np.array([0, 0, sp * dt]) * .65; old = p.copy(); p = p + vel + [0, -32 * dt * dt, 0]; t = i * dt; w = 0.0
         if guide and c >= 0:
@@ -349,6 +370,9 @@ def lash(rig, A_, name, guide=None, hz=100, it=16, start=None):
                     if y[1] < low[k + 1]: h = np.clip((low[k + 1] - e[k][1]) / L[k], -1, 1); f = x * [1, 0, 1]; f = f / max(np.linalg.norm(f), 1e-6); y = e[k] + (f * np.sqrt(1 - h * h) + [0, h, 0]) * L[k]
                     e[k + 1] = y
                 p = p + (e - p) * w
+        if home and t > home[0]:
+            p[0] = hook[i]; e = drawn(p, t); j = len(e)
+            if j > 1: p[1:j] += (e[1:] - p[1:j]) * np.clip((t - home[0]) / .3, 0, 1)
         for r in range(it):
             p[0] = hook[i]
             for k in range(n): d_ = p[k + 1] - p[k]; e_ = max(np.linalg.norm(d_), 1e-9); s = 0 if k == 0 else .5; d_ = d_ * (e_ - L[k]) / e_; p[k] += d_ * s; p[k + 1] -= d_ * (1 - s)
@@ -362,8 +386,11 @@ def lash(rig, A_, name, guide=None, hz=100, it=16, start=None):
             R = base(i)
             for k in range(n):
                 d = unit(rec[i][k + 1] - rec[i][k]); aim = turn_to(R @ D0[k], d) @ R; g = aim if G[k] is None else turn_to(G[k] @ D0[k], d) @ G[k]; u = g @ perp[k]; w = aim @ perp[k]; an = float(np.degrees(np.arctan2(np.cross(u, w) @ d, u @ w))); fast = 420.0
-                if k == n - 1 and "flat" in q:                                           # the dart lies on its wings, not on its edge; either side up will do
-                    f_ = float(np.clip((np.hypot(d[0], d[2]) - .15) / .4, 0, 1)); up0 = g @ b2r(q["flat"]); up1 = np.array([0, 1.0, 0]) - d * d[1]; a2 = float(np.degrees(np.arctan2(np.cross(up0, up1) @ d, up0 @ up1))) if f_ > 0 else 0; a2 = (a2 + 90) % 180 - 90; an = (0 if abs(an) > 150 else an) * (1 - f_) * .2 + a2 * f_; fast = 900.0
+                if k == n - 1 and "flat" in q:                                           # the dart lies on its wings, not on its edge: the same side up as in the walk, or it would have to roll over on the floor when it comes home
+                    f_ = float(np.clip((np.hypot(d[0], d[2]) - .15) / .4, 0, 1)); up0 = g @ b2r(q["flat"]) * (np.sign((rest[1][k] @ b2r(q["flat"]))[1]) if rest else 1); up1 = np.array([0, 1.0, 0]) - d * d[1]; a2 = float(np.degrees(np.arctan2(np.cross(up0, up1) @ d, up0 @ up1))) if f_ > 0 else 0; a2 = a2 if rest else (a2 + 90) % 180 - 90; an = (0 if abs(an) > 150 else an) * (1 - f_) * .2 + a2 * f_; fast = 900.0
+                if rest:                                                                 # it starts, and comes to rest, rolled the way it is in the walk
+                    b_ = 1.0 if i == 0 else float(ease(i * dt, T - 1.3, T - .35))
+                    if b_ > 0: z = turn_to(rest[1][k] @ D0[k], d) @ rest[1][k] @ perp[k]; a3 = float(np.degrees(np.arctan2(np.cross(u, z) @ d, u @ z))); an = an * (1 - b_) + a3 * b_
                 fast = 9e9 if i == 0 and not loop_ else fast; g = axis_rot(d, float(np.clip(an, -fast * dt, fast * dt))) @ g; G[k] = np.linalg.qr(g)[0] * np.sign(np.diag(np.linalg.qr(g)[1])); F_[i, k] = G[k]; R = G[k]
     last = [np.zeros(3)] * n; out = {j: [] for j in N}
     for t in A_["times"]:

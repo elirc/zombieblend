@@ -65,7 +65,10 @@ def folder(cr, xf=None):
 def make():
     rig, P = build_rig()
     st = style("ink", look=Look(ao=.46, cav=.12, edge=.05, top=.16, cool=(.95, .96, 1.0), steps=0, relief=.2), pal=dict(hot="#ffe3b0", mid="#ff4428", cool="#a8160c"))
-    cr = Creature("The Paper Ringmaster", rig, st, asym="the paper-chain whip is in his RIGHT hand, and a strip of tickets hangs at his LEFT hip", clips=clips_for(rig), k=1, hero=dict(clip="bow", t=1.5, yaw=-24, pitch=3, attack="crack"))
+    cr = Creature("The Paper Ringmaster", rig, st, asym="the paper-chain whip is in his RIGHT hand, and a strip of tickets hangs at his LEFT hip", clips=clips_for(rig), k=1, hero=dict(clip="bow", t=1.5, yaw=-24, pitch=3, attack="crack"),
+                  notes=["ring: hitPoint and secondHit are two halves of one sweep and overlap in front of him. Hurt a player only once per swing (hurtsOnce).",
+                         "crack: only the far end of the whip hurts (hitPoint and hitRadius). The ground from about 6 to 12 studs ahead, under the chain, is safe.",
+                         "Every attack and the stagger begin and end with the whip exactly where the first frame of the walk has it, so start the walk at time 0 when blending back into it."])
     put = folder(cr); INK = dict(core="#ddd5bf", fold=.8, w=.028)
 
     # ---- legs: riding breeches cut like kites, tall boots, and feet folded like paper boats
@@ -209,7 +212,9 @@ def head(cr, put):
     def cheek(P, N, c): x, z = np.abs(P[:, 0]), P[:, 2]; return step(.02, -.02, np.maximum(np.abs(x - .74) * 1.5 + (10.12 - z) * .4 - .20, z - 10.14)) * (P[:, 1] > .3), RED
     put("Head", skull, printed(PALE, face, cheek, half((0, -.10, 10.4), (0, -1, .1), BLACK), seed=60, worn=.25), ball=True)
     put("Head", M.bellows(A(0, .20, 9.02), A(0, .32, 9.74), .58, .40, 3, 7), printed(BLACK, bands((0, 0, 9.0), (0, 0, 1), .24, CREAM, .3), seed=61))
-    put("Head", hull((-.24, 1.20, 10.02), (.24, 1.20, 10.02), (0, 1.24, 10.86), (0, 2.52, 9.78), (0, 1.75, 10.52), (0, 1.35, 9.88)), printed(PALE, half((0, 2.05, 0), (0, 1, -.3), RED), seed=62, worn=.2))
+    # the nose is a small paper dart, short and a little upturned: two striped wings with a crease between them and a keel underneath.  Never make it long, sloping or hooked: with the tall hat and the beard that would look like a caricature.
+    put("Head", M.sheet([[(-.47, 1.16, 10.30), (-.03, 1.18, 10.12), (.03, 1.18, 10.12), (.47, 1.16, 10.30)], [(-.03, 1.87, 10.40), (-.01, 1.88, 10.37), (.01, 1.88, 10.37), (.03, 1.87, 10.40)]], .07), printed(CREAM, bands((0, 1.14, 0), (0, 1, 0), .26, RED, .46), seed=62, worn=.1), w=.03)
+    put("Head", hull((-.10, 1.18, 10.16), (.10, 1.18, 10.16), (0, 1.20, 9.90), (0, 1.48, 9.99), (-.02, 1.81, 10.35), (.02, 1.81, 10.35)), printed(PALE, seed=69), w=.03)
     for s in (1, -1):
         put("Head", FL(hull((.05, 1.42, 10.40), (.14, 1.34, 10.66), (1.42, .78, 11.10), (.98, 1.10, 10.76), (.62, 1.44, 10.74), (.60, 1.12, 10.62)), s), stock(BLACK, 63), w=.026)                                        # brows
         put("Head", FL(hull((.04, 1.44, 9.98), (.04, 1.40, 9.66), (.04, 1.78, 9.80), (.95, 1.46, 9.62), (.92, 1.30, 9.92), (.95, 1.66, 9.76), (1.45, 1.28, 9.98)), s), printed(BLACK, brush((.3 * s, 1.7, 9.7), (1.6 * s, 1.2, 9.95), .05, CREAM, .9, 5, up=(0, 1, 0)), seed=64), w=.026)
@@ -217,8 +222,8 @@ def head(cr, put):
     eye = hull((.20, 1.22, 10.30), (.24, 1.30, 10.44), (.80, 1.02, 10.62), (.84, .98, 10.40), (.55, 1.26, 10.36), (.50, .85, 10.45))
     put("Glow_Eyes", eye + eye.flip(), "eye", on="Head")
     put("Glow_Throat", card([(-.40, 1.02, 9.72), (.40, 1.02, 9.72), (.26, .66, 9.36), (-.26, .66, 9.36)], .08), "glow", on="Head")
-    b = hull((.02, 1.42, 9.70), (.62, 1.06, 9.80), (.52, .70, 9.62), (.02, .74, 9.40), (.02, 1.52, 9.10), (.34, 1.24, 9.08), (.02, 1.62, 8.34))
-    put("Beard", b, blend(printed(BLACK, brush((.38, 1.3, 9.7), (.10, 1.6, 8.5), .07, CREAM, .9, 4), seed=66), stock(RED, 67), lambda P, N, c: step(-.80, -.86, N[:, 0])), pair=True, w=.032)
+    b = hull((.02, 1.42, 9.70), (.62, 1.06, 9.80), (.52, .70, 9.62), (.02, .74, 9.40), (.02, 1.48, 9.10), (.34, 1.24, 9.08), (.02, 1.42, 8.40))
+    put("Beard", b, blend(printed(CREAM, bands((0, 0, 9.78), (.42, 0, 1), .30, RED, .5), seed=66), stock(SOOT, 67), lambda P, N, c: step(-.80, -.86, N[:, 0])), pair=True, w=.032)
     put("Beard", sum((M.spike(A(.10, 1.36 - .15 * i, 9.62 - .12 * i), A(-.02, 1.40 - .15 * i, 9.42 - .12 * i), .06, 4) for i in range(4)), None), stock(PALE, 68), pair=True, w=0)
 
 
@@ -233,4 +238,4 @@ def hat(cr, put):
     put("Lid", card([h + up * (1.05 + 1.05 * cs(a)) * (1.0 + (.07 if i % 2 else -.05)) + w * wide * sn(a) for i, a in enumerate(np.linspace(0, 2 * pi, 11)[:-1])], .09), flip_side(np.cross(w, up), stock(BLACK, 76), printed(CREAM, seed=77), 0))
     put("Lid", M.box(h, (.5, .2, .2)), stock(BLACK, 78))
     tk = [A(.62, 1.02, 11.25), A(1.02, .72, 11.30), A(1.12, .84, 12.10), A(.72, 1.14, 12.05)]
-    put("Hat", card(tk, .06), printed(CREAM, rule((.9, .9, 11.95), (0, 0, 1), (0,), .06, RED), letters((.55, 1.1, 11.62), (.8, -.6, 0), (0, 0, 1), [(.0, .20)], BLACK, 9), seed=79, worn=.1))
+    put("Hat", card(tk, .06), printed(CREAM, rule((.9, .9, 11.95), (0, 0, 1), (0,), .06, RED), bands((0, 0, 11.42), (0, 0, 1), .15, BLACK, .4), seed=79, worn=.1))
