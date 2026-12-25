@@ -16,6 +16,10 @@ The demon dogs and bosses are made in sets, each with its own art style. New set
 ### Clockwork Toybox
 
 ![The Clockwork Toybox dogs and bosses](art/sheets/02-clockwork-toybox.png)
+
+### Drowned Pier
+
+![The Drowned Pier dogs and bosses](art/sheets/03-drowned-pier.png)
 <!-- gallery:end -->
 
 ### The first set
