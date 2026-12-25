@@ -23,8 +23,7 @@ def build_rig():
         for e in ("Front", "Hind"): r.j[n + e + "Upper"]["r"], r.j[n + e + "Lower"]["r"], r.j[n + e + "Paw"]["r"] = .40, .34, .30; r.limit(n + e + "Upper", x=(-130, 130)).limit(n + e + "Lower", x=(-150, 150))
     for l in r.legs: l["toe"] = .62
     r.move("Neck", (0, 1.95, 6.45)).move("Head", hp(0, .10, -.35)).move("Jaw", hp(0, .78, -.62)); r.j["Neck"]["r"], r.j["Head"]["r"], r.j["Jaw"]["r"] = .80, .50, .32
-    r.move("Tail", (0, -3.45, 6.1)); r.j["Tail"]["r"] = .24; r.j["Tail"]["dangle"] = dict(stiff=1.1, damp=.3, hang=.15, max=24)
-    r.add("PoleStub", "Root", (0, -.10, 3.72), limits=dict(x=(-95, 40)), r=.26)
+    r.move("Tail", (0, -3.45, 6.1)); r.j["Tail"]["r"] = .24; r.j["Tail"]["dangle"] = dict(stiff=1.1, damp=.3, hang=.15, max=24); r.limit("Tail", x=(-85, 40))
     r.add("RiderWaist", "Root", (0, Y0, 6.92), part="RiderTorso", limits=dict(x=(-60, 45), y=(-50, 50), z=(-30, 30)), r=.72)
     r.add("RiderHead", "RiderWaist", (0, Y0 + .12, 10.62), limits=dict(x=(-45, 40), y=(-80, 80), z=(-35, 35)), r=.40)
     r.heads.append(dict(neck=None, head="RiderHead", jaw=None, lag=0.0, side=1))
@@ -97,9 +96,9 @@ def horse(cr, p):
     # harness strap round the breast and rump, studs
     for s in (1, -1): cr.add("Chest", sum((M.rivet((s * x, y, z), (s * .8, .45, .1), .085, 5) for x, y, z in ((1.60, 1.55, 6.02), (1.52, 2.0, 5.85), (1.36, 2.35, 5.65))), None), p["brass"])
 
-    # stump of the pole under the belly
-    cr.add("Chest", M.lathe((0, -.10, 3.98), (0, -.10, 3.52), [(0, .62), (.5, .62), (.75, .52), (1, .40)], 12), p["brass"])
-    stub = twist((0, -.10, 3.95), (0, -.10, 2.35), .27, pitch=1.7); V = stub.V.copy(); low = V[:, 2] < 2.36; an = np.arctan2(V[low][:, 1] + .1, V[low][:, 0]); V[low, 2] += .16 * np.sin(an * 2 + 1) + .06 * np.sin(an * 3); cr.add("PoleStub", M.Mesh(V, stub.T), p["brass"], ball=False)
+    # where the pole used to go through the belly: a wide riveted flange with the pole sheared off flush in the middle.  It stays within .15 studs of the belly
+    q = A(0, .12, 3.95); cr.add("Chest", M.lathe(q, q * A(1, 1, 0) + A(0, 0, 3.47), [(0, .68), (.84, .68), (1, .60)], 14), p["brass"]); cr.add("Chest", M.rod(q, q * A(1, 1, 0) + A(0, 0, 3.445), .30, n=6), p["iron"])
+    cr.add("Chest", sum((M.rivet((q[0] + .47 * np.cos(t), q[1] + .47 * np.sin(t), 3.47), (0, 0, -1), .075, 5) for t in np.radians((45, 135, 225, 315))), None), p["iron"])
 
 
 def plates(cr, part, spots, p, first=0):
