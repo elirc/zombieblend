@@ -145,7 +145,7 @@ def make():
     tallow = lit(soft_wax("#dcb062", "#96571a", "#f8dfa2", .5, 2.6, 1, .12)); pourp = lit(soft_wax("#f3e6c0", "#cf9c55", "#fff9e6", .55, 3.4, 2)); coat = soft_wax("#7a4522", "#33170a", "#ad7040", .8, 3.4, 3)
 
     cr = Creature("Tallowmaw", rig, st, asym="the LEFT side of its face has slid down (low eye, long jowl); bare wire ribs and a bare wire hind shin are on its RIGHT",
-                  clips=dict(walk=dict(pace=1.6, stride=.9, head=1, neck=-3, jaw=-19), bite=bite, howl=dict(up=24, up_head=24, gape=46), death=death), hero=dict(clip="walk", t=.78, yaw=30, pitch=4, glow=1.15, light=1.15, attack="bite"))
+                  clips=dict(walk=dict(pace=1.6, stride=.9, head=1, neck=-3, jaw=-19), bite=bite, howl=dict(up=24, up_head=24, gape=46), death=death), hero=dict(clip="walk", t=.78, yaw=30, pitch=4, light=1.15, attack="bite"))
 
     # ------------------------------------------------------------ body: sway-backed, everything sagging towards the middle
     sag = lambda P: P + np.stack([P[:, 0] * 0, P[:, 0] * 0, .62 * np.exp(-((P[:, 1] + .45) / 1.05) ** 2)], 1).astype(F)
