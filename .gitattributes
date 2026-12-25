@@ -1,0 +1,6 @@
+# Keep every file exactly as it is on disk
+* -text
+*.blend binary
+*.glb binary
+*.png binary
+*.rbxl binary

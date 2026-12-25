@@ -1,0 +1,14 @@
+# Earlier drafts, working files and logs stay on the PC
+versions/
+draft/
+logs/
+backups/
+art/kit-versions/
+__pycache__/
+*.pyc
+*.blend1
+*.tmp
+*.lock
+docs/PENDING.md
+docs/kit-issues/*-results.json
+docs/briefs/
