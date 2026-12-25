@@ -5,7 +5,6 @@ down to a crater: it has slumped on to the first one's neck and runs down the LE
 off altogether, so the body hangs together by a twist of armature wire.
 """
 from kit import *
-import unwrap                                                               # stricter texture patches than the kit's: no dark specks in the folds
 
 H = lambda h: hexrgb(h)[None]
 
@@ -70,10 +69,13 @@ def twin_bite(rig):
     """Two bites in one lunge: first the ivory head, high and far out, then the golden one, low and close.  Each has its own hit data."""
     A = motion.bite(rig, pace=1.42, reach=.95, rear=15, gape=40, shake=5); T = A["length"]; t2 = round(HIT2 * T, 3); A["events"].append(dict(t=t2, name="SecondBite")); A["events"].sort(key=lambda e: e["t"])
 
-    def snap_at(t, *parts):                                                         # the kit measures both heads together and takes the lowest points, which is the wrong head here
-        W = rig.solve(*motion.sample(A, t)); P = np.concatenate([rig.hull[p] @ W[p][:3, :3].T + W[p][:3, 3] for p in parts]); front = P[:, 2].min(); return dict(hitPoint=[round(float(x), 2) for x in P[P[:, 2] < front + .45].mean(0)], hitReach=round(float(-front), 2))
-    if getattr(rig, "hull", None): A.update(hitPart="Head", **snap_at(A["hitTime"], "Head", "Jaw"))
-    A["secondHit"] = dict(time=t2, window=[round((HIT2 - .025) * T, 3), round((HIT2 + .035) * T, 3)], part="MeltHead", **(snap_at(t2, "MeltHead", "MeltJaw") if getattr(rig, "hull", None) else {})); return A
+    if not getattr(rig, "hull", None): return A
+
+    def snap(o, t, *parts):                                                         # the kit's area lies round the lowest points; this bite is high up, so put it round the front of the muzzle instead
+        W = rig.solve(*motion.sample(A, t)); P = np.concatenate([rig.hull[p] @ W[p][:3, :3].T + W[p][:3, 3] for p in parts]); front = P[:, 2].min(); c = P[P[:, 2] < front + .45].mean(0); r = float(np.percentile(np.hypot(P[:, 0] - c[0], P[:, 2] - c[2])[P[:, 2] < c[2] + 1.0], 80))
+        o.update(hitPart=parts[0], hitPoint=[round(float(x), 2) for x in c], hitRadius=round(max(r, .5) + motion.HALF_PLAYER, 2), hitReach=round(float(-front), 2))
+    motion.mark_hit(rig, A, A["hitTime"], ["Head", "Jaw"], path=False); snap(A, A["hitTime"], "Head", "Jaw")
+    motion.second_hit(rig, A, t2, ["MeltHead", "MeltJaw"], window=[round((HIT2 - .025) * T, 3), round((HIT2 + .035) * T, 3)], path=False); snap(A["secondHit"], t2, "MeltHead", "MeltJaw"); return A
 
 
 def death(rig):
@@ -99,7 +101,7 @@ def make():
     wick, mwick = T(0, .12, .54), M(.02, .16, .36)
     rig.add("Glow_Flame", "Head", wick + v(0, 0, .24), limits=dict(x=(-80, 80), y=(-10, 10), z=(-80, 80)), r=.1, level=True); rig.add("Glow_MeltFlame", "MeltHead", mwick + v(0, 0, .18), limits=dict(x=(-80, 80), y=(-10, 10), z=(-80, 80)), r=.1, level=True); rig.layers = [loll(rig, Rm[:, 0])]
     S = rig.size["shoulder"]; st = style("waxworks", look=SoftLook(ao=.62, cav=.26, edge=.18, top=.16, cool=(1.04, .94, .82), relief=.40))
-    cr = Creature("Twinwick", rig, st, asym="the burnt-down golden head is on its LEFT and its wax covers the LEFT foreleg", clips=dict(walk=dict(pace=1.35, neck=-4, head=1), bite=twin_bite, howl=dict(pace=1.25, neck=-4, up=26, up_head=30, gape=44), death=death), hero=dict(clip="walk", t=.4, yaw=5, pitch=11, size=(720, 760), glow=.7, light=1.1), tris=4616)
+    cr = Creature("Twinwick", rig, st, asym="the burnt-down golden head is on its LEFT and its wax covers the LEFT foreleg", clips=dict(walk=dict(pace=1.35, neck=-4, head=1), bite=twin_bite, howl=dict(pace=1.25, neck=-4, up=26, up_head=30, gape=44), death=death), hero=dict(clip="walk", t=.4, yaw=5, pitch=11, size=(720, 760), light=1.1), tris=4616)
     ivory = dipped(wax_("#ece0bf", "#9a5f26", "#fffaf0", .40, 3.0, 1)); plain_ivory = wax_("#ece0bf", "#b07a3c", "#fffaf0", .40, 3.0, 1, .2, .6, .42); gold2 = wax_("#dc9026", "#a04c0c", "#ffd277", .60, 3.0, 2, .25, .4, .35); honey = wax_("#dc9026", "#7c3107", "#ffd277", .60, 3.0, 2, .25, .6, .52); dark = wax_("#3a2014", "#160a07", "#7a5038", .3, 3, 3); wire = ("metal", dict(base="#6d6058", shine="#d8c6a8", dark="#2a211c", rusty=.45))
 
     # ------------------------------------------------------------ chest: a deep greyhound keel that has melted away behind the ribs
