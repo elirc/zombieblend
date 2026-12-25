@@ -52,10 +52,11 @@ def silhouette(folder, path=None, size=(840, 520)):
     return a
 
 
-def clip_sheet(folder, names=None, yaw=70, path=None):
-    """previews/clips.png: every clip played on the exported GLB with its own texture."""
+def clip_sheet(folder, names=None, yaw=70, path=None, pitch=9, more=False):
+    """previews/clips.png: every clip played on the exported GLB with its own texture.  more=True: the same from the front and from below, in previews/draft."""
     import check, view
-    d = view.Model(folder); path = path or os.path.join(folder, "previews", "clips.png"); view.anim_sheet(None, d.js["animations"], path, names, yaw=yaw, d=d); print("   wrote", path)
+    d = view.Model(folder); draft = os.path.join(folder, "previews", "draft"); path = path or os.path.join(folder, "previews", "clips.png"); view.anim_sheet(None, d.js["animations"], path, names, yaw=yaw, d=d, pitch=pitch); print("   wrote", path)
+    for n, y, p in (("clips_front.png", 0, 4), ("clips_below.png", 30, -35)) if more else (): print("   wrote", view.anim_sheet(None, d.js["animations"], os.path.join(draft, n), names, 6, y, d, p))
     if os.path.basename(path) == "clips.png": check.stamp(folder, ["clips"])
 
 
@@ -70,11 +71,11 @@ def older(folder):
 def main():
     p = argparse.ArgumentParser(prog="kit.sh"); s = p.add_subparsers(dest="cmd", required=True)
     q = s.add_parser("new", help="start an asset folder"); q.add_argument("folder"); q.add_argument("rig", choices=list(RIG)); q.add_argument("--style", default="waxworks"); q.add_argument("--title")
-    for n, h in (("look", "six painted views without Blender"), ("anim", "every clip as a strip of poses"), ("precheck", "size, triangle and motion checks before Blender"), ("build", "sculpt, paint and export in Blender"), ("verify", "check the exported GLB and JSON"), ("motion", "play every clip on the GLB and check it"), ("render", "the previews of the exported GLB"), ("clips", "every clip on the exported GLB, without Blender"), ("reclip", "new clips on the finished GLB, no rebuild"), ("all", "precheck, build, render, verify, motion")):
+    for n, h in (("look", "painted views from every side without Blender"), ("anim", "every clip as a strip of poses"), ("precheck", "size, triangle and motion checks before Blender"), ("build", "sculpt, paint and export in Blender"), ("verify", "check the exported GLB and JSON"), ("motion", "play every clip on the GLB and check it"), ("render", "the previews of the exported GLB"), ("clips", "every clip on the exported GLB, without Blender"), ("reclip", "new clips on the finished GLB, no rebuild"), ("all", "precheck, build, render, verify, motion")):
         q = s.add_parser(n, help=h); q.add_argument("folder")
-        if n == "look": q.add_argument("--parts", help="only these meshes, comma separated")
-        if n == "anim": q.add_argument("clips", nargs="*"); q.add_argument("--yaw", type=float, default=90)
-        if n == "clips": q.add_argument("clips", nargs="*", help="only these (written to previews/draft)"); q.add_argument("--yaw", type=float, default=70)
+        if n == "look": q.add_argument("--parts", help="only these meshes, comma separated, with finer paint"); q.add_argument("--yaw", type=float, help="one more view: 0 front, 90 right side, 180 back"); q.add_argument("--pitch", type=float, help="and its height: negative looks up from below")
+        if n == "anim": q.add_argument("clips", nargs="*"); q.add_argument("--yaw", type=float, default=90); q.add_argument("--pitch", type=float, default=9, help="negative looks up from below")
+        if n == "clips": q.add_argument("clips", nargs="*", help="only these (written to previews/draft)"); q.add_argument("--yaw", type=float, default=70); q.add_argument("--pitch", type=float, default=9, help="negative looks up from below")
         if n in ("render", "all"): q.add_argument("--only", help="some of: hero side motion silhouette clips front back left.  Without it: the first five, and any of the last three that already exist")
         if n == "all": q.add_argument("--force", action="store_true", help="build even if the precheck finds problems")
         if n in ("build", "render", "all"): q.add_argument("--limit", type=int, help="seconds Blender may take")
@@ -94,8 +95,8 @@ def main():
     def prepared(only=None): import kit; return kit.load_asset(f).prepare(only=only)
     if a.cmd == "look":
         import view
-        only = a.parts.split(",") if a.parts else None; cr = prepared(only); miss = [n for n in only or [] if n not in cr.rough]; assert not miss, "no mesh called %s; this creature has %s" % (", ".join(miss), ", ".join(cr.pieces)); print("   wrote", view.look(cr, draft("look.png"), only, None if only else cr.final_clips())); done(); return 0
-    if a.cmd == "anim": import view; cr = prepared(); A = cr.final_clips(); print("   " + ", ".join("%s %.1f s" % (n, x["length"]) for n, x in A.items())); print("   wrote", view.anim_sheet(cr, A, draft("anim.png"), a.clips or None, yaw=a.yaw)); done(); return 0
+        only = a.parts.split(",") if a.parts else None; cr = prepared(only); miss = [n for n in only or [] if n not in cr.rough]; assert not miss, "no mesh called %s; this creature has %s" % (", ".join(miss), ", ".join(cr.pieces)); print("   wrote", view.look(cr, draft("look.png"), only, None if only else cr.final_clips(), pitch=a.pitch, yaw=a.yaw)); done(); return 0
+    if a.cmd == "anim": import view; cr = prepared(); A = cr.final_clips(); print("   " + ", ".join("%s %.1f s" % (n, x["length"]) for n, x in A.items())); print("   wrote", view.anim_sheet(cr, A, draft("anim.png"), a.clips or None, yaw=a.yaw, pitch=a.pitch)); done(); return 0
     if a.cmd == "precheck": import check; bad = check.precheck(prepared()); print("PRECHECK", "%d problems" % len(bad) if bad else "PASS"); done(); return 1 if bad else 0
     if a.cmd == "reclip":
         import check, kit
@@ -107,7 +108,7 @@ def main():
         import check
         bad = check.precheck(prepared()); print("PRECHECK", "%d problems" % len(bad) if bad else "PASS")
         if bad and not a.force: print("fix these first, or add --force"); older(f); done(); return 1
-    if a.cmd == "clips": clip_sheet(f, a.clips or None, a.yaw, draft("clips.png") if a.clips or a.yaw != 70 else None); done(); return 0
+    if a.cmd == "clips": clip_sheet(f, a.clips or None, a.yaw, draft("clips.png") if a.clips or a.yaw != 70 or a.pitch != 9 else None, a.pitch, not a.clips and a.yaw == 70 and a.pitch == 9); done(); return 0
     here = [w for w in ("front", "back", "left") if os.path.isfile(os.path.join(f, "previews", w + ".png"))]; what = ["hero", "side", "motion", "silhouette", "clips"] + here
     if getattr(a, "only", None): what = [w for w in a.only.replace(" ", ",").split(",") if w]
     bl = ",".join(w for w in what if w not in ("silhouette", "clips"))
@@ -115,7 +116,7 @@ def main():
         steps = dict(build="build", render="render", all="build+render" if bl else "build")[a.cmd]; code = queue(f, steps, bl or "hero", a.limit)
         if code: older(f) if "build" in steps else None; done(); return code
     if a.cmd in ("render", "all") and "silhouette" in what: silhouette(f)
-    if a.cmd in ("render", "all") and "clips" in what: clip_sheet(f)
+    if a.cmd in ("render", "all") and "clips" in what: clip_sheet(f, more=True)
     if a.cmd in ("build", "render"):
         import check
         miss, old, _ = check.stale(f)

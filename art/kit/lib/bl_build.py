@@ -70,7 +70,7 @@ def build(folder):
     t = [time.time()]; tick = lambda: t.append(time.time()) or t[-1] - t[-2]; bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.unit_settings.system = "NONE"; s.unit_settings.scale_length = 1.0
     cr = load_asset(folder).prepare(); O = lambda *p: os.path.join(folder, *p); [os.makedirs(O(d), exist_ok=True) for d in ("glb", "blend", "previews", "logs")]; name = cr.id; T1 = tick(); jobs = [(p, g) for p in cr.pieces.values() for g in p.groups if g.mesh is None]
     with ThreadPoolExecutor(3) as ex: polys = {id(g): r for (_, g), r in zip(jobs, ex.map(lambda j: polygonise(*j), jobs))}
-    T2 = tick(); data = {n: build_piece(p, polys) for n, p in cr.pieces.items()}; polys.clear(); T3 = tick(); uvs, px, nch = layout(data, cr.tex); T4 = tick(); im, full = bake(data, uvs, cr.tex, cr.style.look); T5 = tick()
+    T2 = tick(); data = {n: build_piece(p, polys) for n, p in cr.pieces.items()}; polys.clear(); T3 = tick(); uvs, nch = layout(data, cr.tex); T4 = tick(); im, _ = bake(data, uvs, cr.tex, cr.style.look); T5 = tick()
     fx = np.array([-1, 1, 1], F)
     for l, r in cr.mirror.items(): d = data[r]; data[l] = dict(piece=d["piece"], V=d["V"] * fx, T=d["T"][:, [0, 2, 1]], N=d["N"][:, [0, 2, 1]] * fx, G=d["G"]); uvs[l] = uvs[r][:, [0, 2, 1]]
     mat = material(name + "_atlas", im, O("blend", name + "_atlas.png")); root = bpy.data.objects.new(name, None); s.collection.objects.link(root); root.empty_display_size = .5; obs, bad, tris = [], [], {}
@@ -79,7 +79,7 @@ def build(folder):
         k = tris[n] = len(me.polygons); f = edge_faults(me); z = d["V"].max(0) - d["V"].min(0); print("%-24s %5d tris  %-6s on %-16s size %.2f %.2f %.2f" % (n, k, cr.piece(n).role, cr.on(n), *z))
         if k > cr.per_mesh: bad.append("%s has %d triangles, limit %d" % (n, k, cr.per_mesh))
         if f: bad.append("%s has %d open or shared edges" % (n, f))
-    V = {n: data[n]["V"] for n in cr.names()}; lo, hi, sh, more = facts(cr, V); bad += more + cr.warn; tot = sum(tris.values())
+    V = {n: data[n]["V"] for n in cr.names()}; lo, hi, sh, more = facts(cr, V); bad += more + cr.warn; tot = sum(tris.values()); px, full = sharpness({n: (data[n]["V"], data[n]["T"], None, uvs[n]) for n in cr.names()}, cr.tex)
     if tot > cr.budget: bad.append("%d triangles, budget %d" % (tot, cr.budget))
     set_hull(cr.rig, {n: (cr.on(n), V[n]) for n in V}, {n: data[n]["T"] for n in V}); anims = cr.final_clips(); bad += cr.rig.check_limits(anims); js = record(cr, V, tris, anims, bad, dict(blenderVersion=bpy.app.version_string)); T6 = tick(); keep_version(folder, name)
     write_json(js, O("glb", name + ".json")); bpy.ops.object.select_all(action="DESELECT")
@@ -87,6 +87,7 @@ def build(folder):
     bpy.ops.export_scene.gltf(filepath=O("glb", name + ".glb"), export_format="GLB", use_selection=True, export_yup=True, export_apply=True, export_cameras=False, export_lights=False, export_animations=False, export_skins=False, export_morph=False, export_image_format="AUTO", export_vertex_color="NONE")
     bpy.context.preferences.filepaths.save_version = 0; bpy.ops.wm.save_as_mainfile(filepath=O("blend", name + ".blend"), compress=True); T7 = tick(); S = hi - lo
     snapshot(folder)
-    print("BUILT %s: %d/%d tris, %d meshes, wide %.2f long %.2f tall %.2f%s, %.0f texture pixels per stud, atlas %.0f%% used" % (name, tot, cr.budget, len(obs), S[0], S[1], hi[2], "" if sh is None else ", shoulder %.2f (%s)" % (sh, cr.size), px, full * 100))
+    print("BUILT %s: %d/%d tris, %d meshes, wide %.2f long %.2f tall %.2f%s, %.0f texture pixels per stud at %d, %d patches, atlas %.0f%% used" % (name, tot, cr.budget, len(obs), S[0], S[1], hi[2], "" if sh is None else ", shoulder %.2f (%s)" % (sh, cr.size), px, cr.tex, nch, full * 100))
+    if px < 24: print("   note: under 24 texture pixels per stud looks soft up close.  Give less to what is hardly seen (uv=.5), use pairs, and fewer small pieces")
     print("TIMES sculpt %.0f mesh %.0f reduce %.0f layout %.0f bake %.0f clips %.0f save %.0f, total %.0f s" % (T1, T2, T3, T4, T5, T6, T7, t[-1] - t[0]))
     for b in bad + list(getattr(cr, "hit_notes", [])): print("NOTE" if b.startswith("note") else "PROBLEM", b)

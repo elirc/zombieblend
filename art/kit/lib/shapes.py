@@ -109,11 +109,11 @@ def dog_jaw(rig, pre="", muzzle=1.0, width=1.0, chin=1.0, drop=0.0):
 
 
 def dog_teeth(rig, pre="", lower=False, n=5, size=1.0, muzzle=1.0, width=1.0, fang=1.8, drop=0.0, seed=0):
-    """A row each side plus fangs, as a Mesh.  Upper teeth go on the Head part, lower ones on the Jaw."""
+    """A row each side plus fangs, as a Mesh.  Upper teeth go on the Head part, lower ones on the Jaw.  Their roots end in dog_head and dog_jaw of the same muzzle and width; on a head of your own check that they reach the gum."""
     o, u = head_frame(rig, pre); rnd = np.random.default_rng(seed + lower); rows = []; y1 = .52 + .80 * muzzle + (.10 if not lower else -.02); y0 = .50; sg = 1 if lower else -1; z0 = -.17 - (drop if lower else 0)
     for s in (-1, 1):
         for i in range(n):
-            t = i / max(n - 1, 1); y = y0 + (y1 - y0) * t; x = s * width * (.25 - .13 * t ** 2) * (.92 if lower else 1); big = fang if i == (n - 2 if not lower else n - 1) else 1; L = .15 * size * big * rnd.uniform(.8, 1.15); g = v(x, y, z0 - sg * .06); rows.append((o + g * u, o + (g + v(-s * .015 * sg * -1, .02 * big, sg * (L + .06))) * u, .040 * size * u * big ** .5, .034 * size * u * big ** .5))
+            t = i / max(n - 1, 1); y = y0 + (y1 - y0) * t; x = s * width * (.25 - .13 * t ** 2) * (.92 if lower else 1); big = fang if i == (n - 2 if not lower else n - 1) else 1; L = .15 * size * big * rnd.uniform(.8, 1.15); g = v(x, y, z0 - sg * .06); root = g if lower else v(x, y, max(g[2], -.10 + .10 * y)); rows.append((o + root * u, o + (g + v(-s * .015 * sg * -1, .02 * big, sg * (L + .06))) * u, .040 * size * u * big ** .5, .034 * size * u * big ** .5))
     return mesh.teeth(rows)
 
 

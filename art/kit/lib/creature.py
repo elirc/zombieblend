@@ -10,8 +10,8 @@ SIDE = {1: "Right", -1: "Left"}
 
 class Group:
     """One closed piece of surface inside a part: either welded sculpted layers or a ready mesh."""
-    def __init__(self, shape, layers, detail=1.0, tris=None, crease=55, flat=False, voxel=None, focus=None, join=0.0):
-        self.mesh, self.layers, self.detail, self.tris, self.crease, self.flat, self.voxel, self.focus, self.join, self.extra = shape, list(layers), detail, tris, crease, flat, voxel, focus, join, None; self.lo = self.hi = None; self.soft = .012
+    def __init__(self, shape, layers, detail=1.0, tris=None, crease=55, flat=False, voxel=None, focus=None, join=0.0, shadow=True):
+        self.shadow = shadow; self.mesh, self.layers, self.detail, self.tris, self.crease, self.flat, self.voxel, self.focus, self.join, self.extra = shape, list(layers), detail, tris, crease, flat, voxel, focus, join, None; self.lo = self.hi = None; self.soft = .012
 
     def raw(self, P):
         if self.mesh is not None: return self.mesh(P)
@@ -43,7 +43,7 @@ class Group:
         return out, lit
 
     def mirrored(self):
-        fl = lambda f: (lambda P: f(P * np.array([-1, 1, 1], F))); pf = lambda p: _lit(lambda P, N, c: p(P * np.array([-1, 1, 1], F), N * np.array([-1, 1, 1], F), c), p); g = Group(self.mesh.flip() if self.mesh is not None else None, [(fl(f) if f else None, pf(p)) for f, p in self.layers], self.detail, self.tris, self.crease, self.flat, self.voxel, fl(self.focus) if self.focus else None, self.join)
+        fl = lambda f: (lambda P: f(P * np.array([-1, 1, 1], F))); pf = lambda p: _lit(lambda P, N, c: p(P * np.array([-1, 1, 1], F), N * np.array([-1, 1, 1], F), c), p); g = Group(self.mesh.flip() if self.mesh is not None else None, [(fl(f) if f else None, pf(p)) for f, p in self.layers], self.detail, self.tris, self.crease, self.flat, self.voxel, fl(self.focus) if self.focus else None, self.join, self.shadow)
         g.extra = (lambda e: lambda P, d: e(P * np.array([-1, 1, 1], F), d))(self.extra) if self.extra else None; return g
 
 
@@ -66,6 +66,13 @@ class Piece:
         return d
 
     @property
+    def quiet(self): return any(g.shadow for g in self.groups) and not all(g.shadow for g in self.groups)
+
+    def cast(self, P):
+        """The shape without the pieces added with shadow=False: what darkens everything else."""
+        return np.min([g.sdf(P) for g in self.groups if g.shadow], 0)
+
+    @property
     def lo(self): return np.min([g.lo for g in self.groups], 0)
     @property
     def hi(self): return np.max([g.hi for g in self.groups], 0)
@@ -80,21 +87,23 @@ class Piece:
 
     def shade(self, P, N, gi, look, field=None):
         """Final baked colours for points on group gi."""
-        c = self.measure(P, N, field); g = self.groups[gi]; c["ao"] = np.maximum(c["ao"], .15); c["cav"] = np.minimum(c["cav"], .85); far = getattr(self, "far", None)
+        g = self.groups[gi]; c = self.measure(P, N, field or (self.cast if self.quiet and g.shadow else None)); c["ao"] = np.maximum(c["ao"], .15); c["cav"] = np.minimum(c["cav"], .85); far = getattr(self, "far", None)
         if far is not None: c = dict(ao=c["ao"] * (1 - far) + .55 * far, cav=c["cav"] * (1 - far) + .1 * far, edge=c["edge"] * (1 - far))      # no sculpt here (see geom.on_sculpt): an even half shadow
         rgb, lit = g.colour(P, N, c); out = look(rgb, N, c); return np.where(lit[:, None] > 0, np.clip(rgb, 0, 1), out)
 
 
 class Creature:
     """title: display name.  rig: from rig.py.  style: a wave name or a Style.  kind: "dog" or "boss".  size: "S", "M", "L", "XL" or "boss" (worked out from the rig when left out).
-    asym: one sentence naming a feature that is only on one side (for checking orientation).  clips: see motion.clips.  hero: dict(clip="bite", t=1.0, yaw=-35, pitch=6) for the hero render (t in seconds)."""
-    def __init__(self, title, rig, style="waxworks", kind=None, size=None, asym="", clips=None, hero=None, notes=(), k=None, seed=0, tris=None):
+    asym: one sentence naming a feature that is only on one side (for checking orientation).  clips: see motion.clips.  hero: dict(clip="bite", t=1.0, yaw=-35, pitch=6) for the hero render (t in seconds).
+    tex: texture size; without it 1024 for bosses and for L and XL dogs, 512 for S and M."""
+    def __init__(self, title, rig, style="waxworks", kind=None, size=None, asym="", clips=None, hero=None, notes=(), k=None, seed=0, tris=None, tex=None):
         self.title, self.rig, self.kind = title, rig, kind or ("dog" if rig.base == "quad" else "boss"); S = rig.size.get("shoulder", rig.H)
         self.size = size or ("boss" if self.kind == "boss" else min(CLASS, key=lambda c: max(CLASS[c][0] - S, S - CLASS[c][1], 0) + abs(S - sum(CLASS[c]) / 2) * .01))
-        self.scale = 1.7 * S / 4.3 if self.kind == "dog" else 2.2 * rig.H / 12; self.style = STYLES[style] if isinstance(style, str) else style
-        if self.style.k == 1.0: self.style = self.style.swap(); self.style.k = k or (max(S / 4.3, .6) if self.kind == "dog" else 2.0 * rig.H / 11)
+        H = rig.H if rig.base != "quad" else max([rig.H] + [q["pos"][1] + q["r"] for q in rig.j.values()])      # a boss on four legs is as tall as its rider, not as its back
+        self.scale = 1.7 * S / 4.3 if self.kind == "dog" else 2.2 * H / 12; self.k = S / 4.3 if self.kind == "dog" else H / 11; self.style = STYLES[style] if isinstance(style, str) else style
+        if self.style.k == 1.0: self.style = self.style.swap(); self.style.k = k or (max(S / 4.3, .6) if self.kind == "dog" else 2.0 * H / 11)
         self.asym, self.clip_change, self.hero, self.notes, self.seed = asym, dict(clips or {}), {**dict(clip=None, t=None, yaw=-35, pitch=6), **(hero or {})}, list(notes), seed
-        self.budget = tris or (15000 if self.kind == "boss" else 6000 if self.size == "XL" else 4500); self.per_mesh = 3000; self.tex = 1024 if self.kind == "boss" else 512; self.pieces, self.mirror, self._last, self.touches, self.left_on = {}, {}, None, [], {}
+        self.budget = tris or (15000 if self.kind == "boss" else 6000 if self.size == "XL" else 4500); self.per_mesh = 3000; self.tex = tex or (1024 if self.kind == "boss" or self.size in ("L", "XL") else 512); self.pieces, self.mirror, self._last, self.touches, self.left_on, self._both = {}, {}, None, [], {}, False
 
     # ---- sculpting
     def paint(self, p, seed=None):
@@ -104,18 +113,20 @@ class Creature:
         if isinstance(p, tuple): d = dict(p[1]); return self.style(p[0], d.pop("seed", s), **d)
         return RECIPES["plain"](p) if p.startswith("#") else self.style(p, s)
 
-    def add(self, part, shape, paint="skin", on=None, detail=None, tris=None, crease=None, flat=False, uv=None, weak=None, note="", voxel=None, focus=None, ball=True, join=0.0):
+    def add(self, part, shape, paint="skin", on=None, detail=None, tris=None, crease=None, flat=False, uv=None, weak=None, note="", voxel=None, focus=None, ball=True, join=0.0, shadow=True):
         """Put a shape on a part.  part: a rig part, or a new name with on=<rig part>.  The prefix gives the role: Glow_ Armor_ Weapon_ Weak_ (anything else is body).
-        shape: f(P), a Mesh, or a list [(shape, paint), ...] welded into one surface.  Calling add again on the same part adds a separate overlapping piece to the same mesh.
+        shape: f(P), a Mesh, or a list [(shape, paint), ...] welded into one surface.  Calling add again on the same part adds a separate overlapping piece to the same mesh.  On one half of a pair it changes only that half (the two stop sharing texture); pair("*Name", ...) again changes both.
         detail: share of the triangle budget (1 normal, 2 fine, .5 coarse); tris: exact number instead.  crease: angle where shading turns hard; flat=True for faceted.
-        uv: texture sharpness.  ball=False leaves out the automatic joint overlap.  Parts built only from meshes get small balls at joints they do not cover.  focus(P) -> 0..1 keeps triangles where it is 1."""
+        uv: texture sharpness.  ball=False leaves out the automatic joint overlap.  Parts built only from meshes get small balls at joints they do not cover.  focus(P) -> 0..1 keeps triangles where it is 1.
+        shadow=False: this piece does not darken what lies under it in the same mesh (moustaches, straps, stitches)."""
         rp = self.rig.parts
         if part not in self.pieces:
             if part in self.mirror: self._unmirror(part)
             else:
-                assert part in rp or on, "%s is not a rig part (%s): pass on=<part>" % (part, ", ".join(rp)); o = on or part; assert o in rp or o in self.pieces, "%s rides on unknown part %s" % (part, o); self.pieces[part] = Piece(part, o if o in rp else self.pieces[o].on, self.scale)
+                assert part in rp or on, "%s is not a rig part (%s): pass on=<part>" % (part, ", ".join(rp)); o = on or part; o = self.left_on[o] if o in self.mirror and o not in rp else o; assert o in rp or o in self.pieces, "%s rides on unknown part %s" % (part, o); self.pieces[part] = Piece(part, o if o in rp else self.pieces[o].on, self.scale)
+        for l in [l for l, r in self.mirror.items() if r == part and not self._both]: self._unmirror(l)       # a piece for the right half only: the left keeps what it has
         p = self.pieces[part]; p.uv = uv or p.uv; p.weak = p.weak if weak is None else weak; p.note = note or p.note; first = not any(g.mesh is None for g in p.groups)
-        d = dict(detail=detail if detail is not None else _detail(part), tris=tris, flat=flat, voxel=voxel, focus=focus, join=join)
+        d = dict(detail=detail if detail is not None else _detail(part), tris=tris, flat=flat, voxel=voxel, focus=focus, join=join, shadow=shadow)
         if isinstance(shape, mesh.Mesh): g = Group(shape, [(None, self.paint(paint))], crease=38 if crease is None else crease, **d)
         else:
             ls = shape if isinstance(shape, list) else [(shape, paint)]; fs = [(f, self.paint(c)) for f, c in ls]; g = Group(None, fs, crease=55 if crease is None else crease, **d)
@@ -124,13 +135,17 @@ class Creature:
         p.groups.append(g); self._last = g; return self
 
     def layer(self, part, shape, paint):
-        """Weld another material into the last sculpted surface of a part (no gap, no overlap, crisp colour border)."""
+        """Weld another material into the last sculpted surface of a part (no gap, no overlap, crisp colour border).  layer("*FrontPaw", ...) does both halves of a pair, layer("RightFrontPaw", ...) only the right one."""
+        if "*" in part:
+            r, l = part.replace("*", "Right"), part.replace("*", "Left"); assert self.mirror.get(l) == r, "%s is no longer a pair that shares its shape: use layer(\"%s\", ...) and layer(\"%s\", ...)" % (part, r, l); part = r
+        else:
+            for l in [l for l, r in self.mirror.items() if part in (l, r)]: self._unmirror(l)
         g = next(g for g in reversed(self.pieces[part].groups) if g.mesh is None); g.layers.append((shape, self.paint(paint))); return self
 
     def pair(self, part, shape, paint="skin", on=None, **kw):
         """The same shape on both sides: write it for the RIGHT (x > 0), use * for the side: pair("*FrontUpper", ...), pair("Armor_*Pad", ..., on="*UpperArm").  The left copy shares texture space."""
         assert "*" in part, 'pair needs a name with * for the side, such as "*FrontPaw"'; r, l = part.replace("*", "Right"), part.replace("*", "Left"); fresh = r not in self.pieces and l not in self.pieces
-        if fresh or l in self.mirror: self.add(r, shape, paint, on and on.replace("*", "Right"), **kw); self.mirror[l] = r; self.left_on[l] = on.replace("*", "Left") if on else self.left_on.get(l, l)
+        if fresh or l in self.mirror: self._both = True; self.add(r, shape, paint, on and on.replace("*", "Right"), **kw); self._both = False; self.mirror[l] = r; self.left_on[l] = on.replace("*", "Left") if on else self.left_on.get(l, l)
         else: self.add(r, shape, paint, **kw); g = self._last.mirrored(); self.pieces[l].groups.append(g)
         return self
 
@@ -183,19 +198,33 @@ class Creature:
         if not only and rough: self.share_out(); set_hull(self.rig, {n: (self.on(n), self.rough[n][0]) for n in self.rough}, {n: self.rough[n][1] for n in self.rough})
         return self
 
+    def rope(self, name, r=.1, paint="rope", n=5, **kw):
+        """Round pieces for every joint of rig.rope(name, ...), rounded off and overlapping at the joints so that no gap opens when it bends.  About 7 * n triangles each."""
+        q = next((q for q in self.rig.ropes if q["name"] == name), None); assert q, "there is no rope %s; make it first with rig.rope(\"%s\", parent, points)" % (name, name); P = [self.rig.at(j) for j in q["joints"]] + [r2b(np.array(q["end"]))]
+        for j, a, b in zip(q["joints"], P, P[1:]): d = unit(b - a); L = float(np.linalg.norm(b - a)) + 1.6 * r; self.add(j, mesh.lathe(a - d * .8 * r, b + d * .8 * r, [(0, .55 * r), (.8 * r / L, r), (1 - .8 * r / L, r), (1, .55 * r)], n), paint, **{"ball": False, **kw})
+        return self
+
     def cover(self):
-        """Parts made only of meshes get a joint ball wherever they would not cover their own joints."""
+        """Parts made only of meshes get a joint ball wherever they would not cover their own joints.  Asks the same as the motion check: is a ball of min(.30 * r, .12 * k) round the joint inside the part?  Everything that rides on the part counts, except armour, which breaks off."""
+        self.gaps = []
         for n, p in self.pieces.items():
             if n not in self.rig.parts or getattr(p, "bare", False) or any(g.extra for g in p.groups) or getattr(p, "covered", False): continue
-            p.covered = True
-            for c, r in self.rig.balls(n, 1.0):
-                if min(float(g.sdf(c[None])[0]) for g in p.groups) > -.5 * r: p.added = getattr(p, "added", []) + [(c, r)]; b = Group(mesh.ball(c, r, 8, 5), [(None, p.groups[0].layers[0][1])], crease=60); p.groups.append(b)
+            p.covered = True; ride = [([q], 1) for m, q in self.pieces.items() if q.on == n and q.role != "armor"] + [([self.pieces[r]], -1) for l, r in self.mirror.items() if self.left_on[l] == n and self.pieces[r].role != "armor"]; new = []
+            for c, r, j in self.rig.balls(n, 1.0, True):
+                need = 1.2 * min(.30 * r, .12 * self.k); d = max(_reach(lambda P: q.sdf(P * np.array([s, 1, 1], F)), c, need) for (q,), s in ride)
+                if d >= need: continue
+                if -d > max(r, .15 * self.k) * 1.5: self.gaps.append("%s: the joint %s is %.2f studs outside its meshes, too far for a joint ball.  Move the joint to the surface, give %s something that reaches it, or use rig.add(..., open=True) if a gap is meant to be there" % (n, j, -d, n)); continue
+                shape = mesh.ball(c, min(r, max(2 * need, need - d)), 8, 4)
+                if -d > .5 * r:                                                          # a ball would hang in the air: a peg from the surface to the joint
+                    E = np.eye(3, dtype=F) * F(.02); f = lambda P: min((q.sdf(P * np.array([s, 1, 1], F)) for (q,), s in ride), key=lambda v: float(v[0])); g = unit(np.array([float(f((c + e)[None].astype(F))[0] - f((c - e)[None].astype(F))[0]) for e in E])); shape = mesh.rod(c + g * (d - 1.5 * need), c + g * 1.5 * need, 1.7 * need, n=8, ch=.4 * need)
+                b = Group(shape, [(None, p.groups[0].layers[0][1])], crease=60); new.append(b); p.added = getattr(p, "added", []) + [(j, c, max(d, 0), need)]
+            p.groups += new
 
     def share_out(self):
         """Hand out the triangle budget: meshes and fixed counts first, the rest by area and detail."""
         N = lambda n: 2 if n in self.mirror.values() else 1; G = [(n, g, N(n)) for n, p in self.pieces.items() for g in p.groups]; fixed = sum(k * (len(g.mesh.T) if g.mesh is not None else g.tris or 0) for _, g, k in G); self.warn = []; want = self.budget * .975
         free = [(n, g, k, g.detail * g.area ** .6) for n, g, k in G if g.mesh is None and not g.tris]; low = 60 * sum(k for *_, k, _ in free)
-        self.warn += ["note: %s: %d joint ball(s) of 64 triangles were added at %s, because its meshes do not cover those joints.  Cover them, move the joint inside the mesh, or pass ball=False" % (n, len(p.added), ", ".join("(%.2f, %.2f, %.2f)" % tuple(c) for c, _ in p.added)) for n, p in self.pieces.items() if getattr(p, "added", None)]
+        self.warn += self.gaps + ["note: %s: %d joint ball(s) of 48 triangles were added: %s.  To save them, let the mesh reach that far round the joint, or pass ball=False" % (n, len(p.added), "; ".join("%s at (%.2f, %.2f, %.2f) has %.2f studs of mesh round it, needs %.2f" % (j, *c, d, need) for j, c, d, need in p.added)) for n, p in self.pieces.items() if getattr(p, "added", None)]
         if fixed + low > self.budget:
             top = sorted(((sum(len(g.mesh.T) if g.mesh is not None else g.tris or 0 for g in p.groups) * N(n), n) for n, p in self.pieces.items()), reverse=True)[:5]; self.warn.append("fixed meshes use %d of %d triangles; heaviest: %s" % (fixed, self.budget, ", ".join("%s %d" % (n, t) for t, n in top)))
         left = max(want - fixed, low); wt = sum(k * w for *_, k, w in free) or 1
@@ -221,6 +250,17 @@ def _detail(n):
     return 1.0
 
 
+def _reach(f, c, need):
+    """How far the solid f reaches round the point c in every direction (negative: how far c is outside).  Pieces that only cover it together count together."""
+    c = np.asarray(c, F); d = -float(f(c[None])[0])
+    if d >= need or d < 0: return d
+    i = np.arange(48) + .5; a = np.arccos(1 - 2 * i / 48); b = np.pi * (1 + 5 ** .5) * i; D = np.stack([np.cos(b) * np.sin(a), np.sin(b) * np.sin(a), np.cos(a)], 1).astype(F)
+    for q in np.linspace(max(d, .1 * need), need, 6):
+        if (f(c + D * F(q)) > 0).any(): return d
+        d = float(q)
+    return need
+
+
 def _balls(rig, part):
     B = rig.balls(part, .92)
 
@@ -234,6 +274,7 @@ def set_hull(rig, parts, faces=None):
     """rig.hull: the outermost points of everything a part carries, in Roblox axes.  parts: {mesh: (part, vertices in Blender axes)}.  faces: {mesh: triangles}, needed to keep swinging parts out of the body."""
     i = np.arange(220) + .5; a = np.arccos(1 - 2 * i / 220); b = np.pi * (1 + 5 ** .5) * i; D = np.stack([np.cos(b) * np.sin(a), np.cos(a), np.sin(b) * np.sin(a)], 1); D = np.concatenate([D, np.eye(3), -np.eye(3)]); acc = {}
     for n, (o, V) in parts.items(): acc.setdefault(o, []).append(b2r(V))
+    rig.mesh_hull = {n: (o, (lambda P: P[np.unique((P @ D.T).argmax(0))])(b2r(V))) for n, (o, V) in parts.items()}      # the same for every single mesh, so a weapon can be asked for by name
     rig.hull = {}; rig.skin = {}; rng = np.random.default_rng(1); swing_ = {rig.j[j]["part"] for j in rig.order if rig.j[j].get("dangle")}
     for o, vs in acc.items():
         P = np.concatenate(vs); rig.hull[o] = P[np.unique((P @ D.T).argmax(0))]

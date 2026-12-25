@@ -6,12 +6,12 @@ from geom import *
 from motion import sample, view_axes, main_attack, hero_pose
 
 
-def split_big(V, T, N, G, most):
+def split_big(V, T, N, G, most, limit=60000):
     """Cut large flat triangles up so vertex colours can carry the paint.  Corner arrays in, corner arrays out."""
     P = V[T]
     for _ in range(4):
         e = np.max([np.linalg.norm(P[:, i] - P[:, (i + 1) % 3], axis=1) for i in range(3)], 0); b = e > most
-        if not b.any() or len(P) > 60000: break
+        if not b.any() or len(P) > limit: break
         a, n = P[b], N[b]; m = [(a[:, i] + a[:, (i + 1) % 3]) / 2 for i in range(3)]; q = [(n[:, i] + n[:, (i + 1) % 3]) / 2 for i in range(3)]; t = lambda x, y: np.concatenate([np.stack([x[:, 0], y[0], y[2]], 1), np.stack([y[0], x[:, 1], y[1]], 1), np.stack([y[2], y[1], x[:, 2]], 1), np.stack([y[0], y[1], y[2]], 1)])
         P, N, G = np.concatenate([P[~b], t(a, m)]), np.concatenate([N[~b], t(n, q)]), np.concatenate([G[~b], np.tile(G[b], 4)])
     return P, unit(N), G
@@ -19,14 +19,14 @@ def split_big(V, T, N, G, most):
 
 class Doll:
     """Painted quick meshes that can be posed and drawn from anywhere."""
-    def __init__(self, cr, colour=True, only=None):
+    def __init__(self, cr, colour=True, only=None, fine=.10):
         self.rig, self.part = cr.rig, {}; fx = np.array([-1, 1, 1], F)
         for n, pc in cr.pieces.items():
             if n not in cr.rough or only and n not in only: continue
             V, T, G = cr.rough[n]; VV, TT, NN, CC, k = [], [], [], [], 0
             for i, g in enumerate(pc.groups):
                 t = T[G == i]; u, w = np.unique(t, return_inverse=True); W, t = V[u], w.reshape(-1, 3)
-                if g.mesh is not None or g.flat: P, N, _ = split_big(W, t, corner_normals(W, t, 1 if g.flat else g.crease), np.full(len(t), i), .10 * cr.scale); W, N, t = P.reshape(-1, 3).astype(F), N.reshape(-1, 3).astype(F), np.arange(P.shape[0] * 3).reshape(-1, 3)
+                if g.mesh is not None or g.flat: P, N, _ = split_big(W, t, corner_normals(W, t, 1 if g.flat else g.crease), np.full(len(t), i), fine * cr.scale, 60000 if fine >= .1 else 200000); W, N, t = P.reshape(-1, 3).astype(F), N.reshape(-1, 3).astype(F), np.arange(P.shape[0] * 3).reshape(-1, 3)
                 else: N = unit(grad(g.sdf, W, .02 * cr.scale)).astype(F)
                 VV.append(W); TT.append(t + k); NN.append(N); CC.append(chunked2(lambda p, q: pc.shade(p, q, i, cr.style.look), W, N) if colour else np.full((len(W), 3), .5, F)); k += len(W)
             self.part[n] = [cr.on(n), np.concatenate(VV), np.concatenate(TT), np.concatenate(NN), np.concatenate(CC), pc.glow]
@@ -82,18 +82,19 @@ def sheet(tiles, cols, path):
     h, w = tiles[0].shape[:2]; tiles = tiles + [np.zeros((h, w, 3))] * (-len(tiles) % cols); a = np.concatenate([np.concatenate(tiles[i:i + cols], 1) for i in range(0, len(tiles), cols)]); os.makedirs(os.path.dirname(path) or ".", exist_ok=True); Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(path); return path
 
 
-def look(cr, path, only=None, anims=None, d=None):
-    """Six-view sheet of the painted sculpt."""
-    d = d or Doll(cr, only=only); rest = d.posed(); z = (420, 400)
-    if only: return sheet([label(shoot(rest, y, p, z), t) for t, y, p in (("front 3/4", -35, 10), ("front", 0, 4), ("side", 90, 4), ("back 3/4", 145, 14), ("top", 0.01, 80), ("below", -35, -40))], 3, path)
+def look(cr, path, only=None, anims=None, d=None, pitch=None, yaw=None):
+    """Sheet of the painted sculpt from eight sides, or of single meshes, close up.  yaw, pitch: an extra view."""
+    d = d or Doll(cr, only=only, fine=.04 if only else .10); rest = d.posed(); z = (420, 400)
+    own = [label(shoot(rest, -35 if yaw is None else yaw, 10 if pitch is None else pitch, z), "yaw %g pitch %g" % (-35 if yaw is None else yaw, 10 if pitch is None else pitch))] if yaw is not None or pitch is not None else []
+    if only: return sheet(own + [label(shoot(rest, y, p, z), t) for t, y, p in (("front 3/4", -35, 10), ("front", 0, 4), ("right side", 90, 4), ("left side", -90, 4), ("back", 180, 4), ("back 3/4", 145, 14), ("top", 0.01, 80), ("below", -35, -40))], 4, path)
     c, t = hero_pose(cr.hero, anims); hero = d.posed(*sample(anims[c], t)); V = rest[0]; H = V[:, 2].max(); hd = [cr.rig.at(h["head"]) for h in cr.rig.heads] or [np.array([0, 0, H * .8])]; f = np.mean(hd, 0) + v(0, .3, .35) * cr.rig.size.get("head", .8); sp = (3.1 if cr.kind == "dog" else 4.2) * cr.rig.size.get("head", 1) * (1.5 if len(hd) > 1 else 1)
-    return sheet([label(shoot(hero, cr.hero["yaw"], 8, z), "hero: %s %.1fs" % (c, t)), label(shoot(rest, 90, 3, z), "right side"), label(shoot(rest, 0, 3, z), "front"), label(shoot(rest, 145, 14, z), "back 3/4"), label(shoot(rest, -32, 6, z, sp, f), "head"), label(np.concatenate([shoot(rest, 90, 3, (210, 400), flat=True), shoot(rest, -35, 8, (210, 400), flat=True)], 1), "silhouette")], 3, path)
+    return sheet([label(shoot(hero, cr.hero["yaw"], 8, z), "hero: %s %.1fs" % (c, t)), label(shoot(rest, 90, 3, z), "right side"), label(shoot(rest, -90, 3, z), "left side"), label(shoot(rest, 0, 3, z), "front"), label(shoot(rest, 145, 14, z), "back 3/4"), label(shoot(rest, 35, -38, z), "from below"), label(shoot(rest, -32, 6, z, sp, f), "head"), label(np.concatenate([shoot(rest, 90, 3, (210, 400), flat=True), shoot(rest, -35, 8, (210, 400), flat=True)], 1), "silhouette")] + own, 4, path)
 
 
-def anim_sheet(cr, anims, path, names=None, n=8, yaw=90, d=None):
+def anim_sheet(cr, anims, path, names=None, n=8, yaw=90, d=None, pitch=9):
     """Every clip as a strip of poses over 1-stud tiles.  d: a Doll (quick meshes) or a Model (the GLB)."""
     d = d or Doll(cr); tex = getattr(d, "tex", None); size = (230, 210); rows = []
     for c in names or anims:
-        A = anims[c]; ts = np.linspace(0, A["length"], n, endpoint=not A["loop"]) if "hitTime" not in A else np.unique(np.r_[np.linspace(0, A["windUpEnds"], n // 2), A["hitTime"], np.linspace(A["hitTime"], A["length"], n - n // 2)])[:n]; fr = [d.posed(*sample(A, t), at=(0, A.get("groundSpeed", 0) * t, 0)) for t in ts]; r, u, dd = view_axes(yaw, 9); mv = [np.array([0, A.get("groundSpeed", 0) * t, 0]) for t in ts]; ex = lambda q: (min((f[0] @ q).min() - m @ q for f, m in zip(fr, mv)), max((f[0] @ q).max() - m @ q for f, m in zip(fr, mv))); (x0, x1), (y0, y1) = ex(r), ex(u); mid = r * (x0 + x1) / 2 + u * (y0 + y1) / 2; span = max(y1 - y0, (x1 - x0) * size[1] / size[0]) * 1.08
-        rows += [label(shoot(f, yaw, 9, size, span, mid + m, ss=2, tex=tex), "%s %.2f" % (c, t)) for f, t, m in zip(fr, ts, mv)] + [np.zeros((size[1], size[0], 3))] * (n - len(ts))
+        A = anims[c]; ts = np.linspace(0, A["length"], n, endpoint=not A["loop"]) if "hitTime" not in A else np.unique(np.r_[np.linspace(0, A["windUpEnds"], n // 2), A["hitTime"], np.linspace(A["hitTime"], A["length"], n - n // 2)])[:n]; fr = [d.posed(*sample(A, t), at=(0, A.get("groundSpeed", 0) * t, 0)) for t in ts]; r, u, dd = view_axes(yaw, pitch); mv = [np.array([0, A.get("groundSpeed", 0) * t, 0]) for t in ts]; ex = lambda q: (min((f[0] @ q).min() - m @ q for f, m in zip(fr, mv)), max((f[0] @ q).max() - m @ q for f, m in zip(fr, mv))); (x0, x1), (y0, y1) = ex(r), ex(u); mid = r * (x0 + x1) / 2 + u * (y0 + y1) / 2; span = max(y1 - y0, (x1 - x0) * size[1] / size[0]) * 1.08
+        rows += [label(shoot(f, yaw, pitch, size, span, mid + m, ss=2, tex=tex), "%s %.2f" % (c, t)) for f, t, m in zip(fr, ts, mv)] + [np.zeros((size[1], size[0], 3))] * (n - len(ts))
     return sheet(rows, n, path)

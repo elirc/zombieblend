@@ -163,16 +163,16 @@ def conflicts(uv, V, T, size, texel, gap=1.0, count=False):
 
 
 def texture_faults(ms, size):
-    """Exported meshes {name: (V, T, N, uv)} -> {name: texels that two separate surfaces fight over}, texels claimed by two meshes, texels per stud (area-weighted median)"""
-    out, own, twins, dens = {}, np.full(size * size, -1), {}, []; between = 0
+    """Exported meshes {name: (V, T, N, uv)} -> {name: texels that two separate surfaces fight over}, texels claimed by two meshes"""
+    out, own, twins = {}, np.full(size * size, -1), {}; between = 0
     for i, (n, (V, T, _, uv)) in enumerate(ms.items()):
-        q, w = np.unique(np.round(V, 5), axis=0, return_inverse=True); W = w.ravel()[T]; u = uv[T].astype(F); e1, e2 = u[:, 1] - u[:, 0], u[:, 2] - u[:, 0]; a2 = np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]) * size ** 2; a3 = np.linalg.norm(np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]), axis=1); dens.append(np.stack([a2 / np.maximum(a3, 1e-9), a3], 1))
+        q, w = np.unique(np.round(V, 5), axis=0, return_inverse=True); W = w.ravel()[T]; u = uv[T].astype(F); e1, e2 = u[:, 1] - u[:, 0], u[:, 2] - u[:, 0]; a2 = np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]) * size ** 2; a3 = np.linalg.norm(np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]), axis=1)
         key = (len(T), tuple(np.round(u.reshape(-1, 2).min(0), 3)), tuple(np.round(u.reshape(-1, 2).max(0), 3)))
         if key in twins: continue                                                        # the mirrored copy shares its texture on purpose
         twins[key] = n; px = float(np.sqrt(a2.sum() / max(a3.sum(), 1e-9))); c = conflicts(u * F(size), q, W, (size, size), 1 / max(px, 1e-6), .6, True)
         if c: out[n] = c
         idx, _, bw = raster(u, size, 0.0); idx = np.unique(idx[bw[:, 3] < -.02]); o = own[idx]; between += int(((o >= 0) & (o != i)).sum()); own[idx] = i
-    d = np.concatenate(dens); o = np.argsort(d[:, 0]); return out, between, float(np.sqrt(d[o, 0][np.searchsorted(np.cumsum(d[o, 1]), d[:, 1].sum() / 2)]))
+    return out, between
 
 
 def _cover(P):
@@ -202,32 +202,70 @@ def _strip(uv, ch, boxes, W=2048, pad=8):
     return out, (W, int(y + row + pad + 1))
 
 
-def _profile(E, w, pad):
-    """Lowest and highest texel of a patch in each column, widened by pad.  E: edges (n, 2, 2) in texels, starting at 0."""
-    c = np.arange(w, dtype=F)[None] - pad; l, r = c - pad, c + 1 + pad; s = E[:, 0, 0] <= E[:, 1, 0]; a, b = np.where(s[:, None], E[:, 0], E[:, 1]), np.where(s[:, None], E[:, 1], E[:, 0]); k = (b[:, 1] - a[:, 1]) / np.maximum(b[:, 0] - a[:, 0], 1e-6); x0, x1 = np.maximum(a[:, :1], l), np.minimum(b[:, :1], r); m = x0 <= x1
-    y0, y1 = a[:, 1:] + (x0 - a[:, :1]) * k[:, None], a[:, 1:] + (x1 - a[:, :1]) * k[:, None]; lo = np.where(m, np.minimum(y0, y1), 9e9).min(0); hi = np.where(m, np.maximum(y0, y1), -9e9).max(0); e = hi < lo; lo[e], hi[e] = E[..., 1].min(), E[..., 1].max(); return np.floor(lo), np.ceil(hi + 2 * pad)
+U64 = np.uint64
 
 
-def fit_together(shapes, size, s, pad):
-    """Drops patches into the atlas like falling blocks, each in the turn and place where it leaves the least empty space.
-    shapes: [(edges in studs * weight, width, height)].  -> [(turn, x, y)] or None when they do not fit at s texels per stud"""
-    sky = np.zeros(size, F); out = [None] * len(shapes)
-    for i in sorted(range(len(shapes)), key=lambda i: -max(shapes[i][1:])):
-        E, w, h = shapes[i]; best = None
-        for turn in (0, 1):
-            q = E * F(s) if not turn else np.stack([h * s - E[..., 1] * s, E[..., 0] * s], -1).astype(F); W, H_ = ((w, h) if not turn else (h, w)); n = int(np.ceil(W * s + 2 * pad)) + 1
-            if n > size: continue
-            lo, hi = _profile(q, n, pad); top = float(np.ceil(H_ * s + 2 * pad))
-            for flip in (0, 2):
-                a, b = (lo, hi) if not flip else (top - hi[::-1], top - lo[::-1]); view = np.lib.stride_tricks.sliding_window_view(sky, n); y = np.maximum((view - a).max(1), 0); score = y + b.max() + .5 * (y[:, None] + a - view).mean(1); x = int(score.argmin())
-                if y[x] + b.max() <= size and (best is None or score[x] < best[0]): best = (float(score[x]), turn + flip, x, float(y[x]), b, n)
+def _masks(uv, ch, boxes, s, gap=1.0):
+    """The texels every patch needs at s texels per stud, `gap` texels around it included.  -> {patch: bool array}; the patch itself starts `ceil(gap)` texels in"""
+    p = int(np.ceil(gap)); q = uv * F(s); W = 4096; pos = {}; x = y = row = 0
+    for c in sorted(boxes, key=lambda c: -boxes[c][1]):
+        w, h = (int(np.ceil(float(b) * s + .001)) + 2 * p for b in boxes[c])
+        if x + w > W: x = 0; y += row; row = 0
+        pos[c] = (x, y, w, h); q[ch == c] += np.array([x + p, y + p], F); x += w; row = max(row, h)
+    H = y + row; idx, _, bw = raster(q / F(W), W, gap, H); m = np.zeros(W * H, bool); m[idx[bw[:, 3] <= gap - 1e-4]] = True; m = m.reshape(H, W); return {c: m[y:y + h, x:x + w] for c, (x, y, w, h) in pos.items()}
+
+
+def _turned(m, t):
+    m = np.rot90(m) if t % 2 else m; return m[::-1, ::-1] if t >= 2 else m
+
+
+def _slide(T, A, n):
+    """T |= A moved n texels to the left, both as rows of bits, 64 to a word."""
+    q, b = divmod(n, 64); w = A.shape[1]
+    if q >= w: return
+    if not b: T[:, :w - q] |= A[:, q:]; return
+    T[:, :w - q] |= A[:, q:] >> U64(b)
+    if q + 1 < w: T[:, :w - q - 1] |= A[:, q + 1:] << U64(64 - b)
+
+
+def fit_together(M, size):
+    """Places the patches M {key: bool array of the texels it needs} into a square atlas, large ones first, each in the turn and place where it ends lowest.
+    Small patches go into the hollows and holes that the large ones leave.  -> {key: (turn, x, y)}, rows used; or None when they do not fit"""
+    w = size // 64; O = np.zeros((size, w), U64); out = {}; top = 0; full = ~U64(0)
+    for n_, c in enumerate(sorted(M, key=lambda c: -M[c].size)):
+        best = None
+        for t in range(4 if n_ < 60 else 2):                                             # upside down makes a difference for the large patches only
+            m = _turned(M[c], t); h, n = m.shape
+            if h > size or n > size: continue
+            a = m.argmax(1); ln = np.where(m.any(1), n - m[:, ::-1].argmax(1) - a, 0); Y = min(top, size - h) + 1; bad = np.zeros((Y, w), U64); D = O[:Y + h - 1]; taken = {1: D}; k = 1        # taken[k]: one of the next k texels is in use
+            while 2 * k <= ln.max(): D = D.copy(); _slide(D, taken[k], k); k *= 2; taken[k] = D
+            for r in np.nonzero(ln)[0].tolist():
+                L = int(ln[r]); p = 1 << (L.bit_length() - 1); d = taken[p][r:r + Y]; _slide(bad, d, int(a[r]))
+                if L > p: _slide(bad, d, int(a[r]) + L - p)
+            q, b = divmod(size - n + 1, 64)                                              # columns where it would stick out at the right
+            if q < w: bad[:, q] |= ~((U64(1) << U64(b)) - U64(1)); bad[:, q + 1:] = full
+            ok = bad != full; rows = ok.any(1)
+            if not rows.any(): continue
+            y = int(rows.argmax()); j = int(ok[y].argmax()); word = int(~bad[y, j]); x = j * 64 + (word & -word).bit_length() - 1
+            if best is None or (y + h, x) < best[0]: best = ((y + h, x), t, x, y, a, ln)
         if best is None: return None
-        _, t, x, y, b, n = best; out[i] = (t, x, y); sky[x:x + n] = np.maximum(sky[x:x + n], y + b)
-    return out
+        _, t, x, y, a, ln = best; out[c] = (t, x, y); top = max(top, y + len(a))
+        for r in np.nonzero(ln)[0].tolist():
+            i, e = x + int(a[r]), x + int(a[r]) + int(ln[r])
+            for k in range(i // 64, (e - 1) // 64 + 1): O[y + r, k] |= U64(((1 << min(e - 64 * k, 64)) - 1) & ~((1 << max(i - 64 * k, 0)) - 1))
+    return out, top
 
 
-def layout(data, size, pad=1.3, limit=LIMIT, gap=1.0):
-    """One shared atlas.  data: {name: dict(V, T, G, piece)}.  -> {name: uv (faces, 3, 2)}, pixels per stud, number of patches
+def sharpness(ms, size):
+    """Meshes {name: (V, T, N, uv per vertex or per face corner)} -> texels per stud: the median over the surface, and the share of the atlas in use.  The build and the check both print this."""
+    dens, own = [], np.zeros(size * size, bool)
+    for V, T, _, uv in ms.values():
+        u = (uv if uv.ndim == 3 else uv[T]).astype(F); e1, e2 = u[:, 1] - u[:, 0], u[:, 2] - u[:, 0]; a2 = np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]) * size ** 2; a3 = np.linalg.norm(np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]), axis=1); dens.append(np.stack([a2 / np.maximum(a3, 1e-9), a3], 1)); i, _, bw = raster(u, size, 0.0); own[i] = True
+    d = np.concatenate(dens); o = np.argsort(d[:, 0]); return float(np.sqrt(d[o, 0][np.searchsorted(np.cumsum(d[o, 1]), d[:, 1].sum() / 2)])), float(own.mean())
+
+
+def layout(data, size, limit=LIMIT, gap=1.0):
+    """One shared atlas.  data: {name: dict(V, T, G, piece)}.  -> {name: uv (faces, 3, 2)}, number of patches
     Afterwards no texel is covered by two surfaces, and nothing within `gap` texels of a surface belongs to one that is not next to it on the model."""
     M = {}; fine_ = 2.0 if size <= 512 else 1.3                                          # cells per texel in the search for clashes
     for n, d in data.items():
@@ -255,27 +293,31 @@ def layout(data, size, pad=1.3, limit=LIMIT, gap=1.0):
             q["ch"] = split_off(q["T"], q["ch"], _cover(P)); flat(q)
         return True
     for q in M.values(): flat(q)
-    total = lambda: sum(float(b[0] * b[1]) for q in M.values() for b in q["boxes"].values()); s = .80 * size / total() ** .5
+    total = lambda: sum(float(b[0] * b[1]) for q in M.values() for b in q["boxes"].values()); s = .96 * size / total() ** .5
+
+    def place(s):                                                                        # -> places, rows used, texel patterns
+        C = {(n, c): m for n, q in M.items() for c, m in _masks(q["uv"], q["ch"], q["boxes"], s, gap).items()}; r = fit_together(C, size); return r and (*r, C)
     for q in M.values(): clean(q, s, 16)
-    for again in range(5):
-        items = [(n, c) for n, q in M.items() for c in q["boxes"]]; shapes = []
-        for n, c in items: q = M[n]; u = q["uv"][q["ch"] == c]; shapes.append((np.stack([u[:, [0, 1, 2]], u[:, [1, 2, 0]]], 2).reshape(-1, 2, 2), *map(float, q["boxes"][c])))
-        full = size / total() ** .5; lo, hi, steps = (.70 * full, 1.05 * full, 6) if not again else (.95 * s, 1.005 * s, 3); pos = fit_together(shapes, size, lo, pad)
-        while pos is None and lo > .05 * full: hi = lo; lo *= .85; pos = fit_together(shapes, size, lo, pad)
-        assert pos, "the texture patches do not fit into the atlas"
-        for _ in range(steps):
-            mid = (lo + hi) / 2; p = fit_together(shapes, size, mid, pad)
-            if p: lo, pos = mid, p
-            else: hi = mid
-        s = lo
-        if again == 4 or not sum([clean(q, s, 1) for q in M.values()]): break            # the final scale is a little different: look once more
-    out = {n: np.empty((len(q["T"]), 3, 2), F) for n, q in M.items()}
-    for (n, c), (turn, x, y), (_, w, h) in zip(items, pos, shapes):
-        m = M[n]["ch"] == c; u = M[n]["uv"][m] * F(s); w, h = w * s, h * s
-        if turn % 2: u = np.stack([h - u[..., 1], u[..., 0]], -1); w, h = h, w
-        if turn >= 2: u = np.array([np.ceil(w + 2 * pad) + 1 - 2 * pad, np.ceil(h + 2 * pad) - 2 * pad], F) - u
-        out[n][m] = (u + pad + np.array([x, y], F)) / size
-    return out, s, len(items)
+    lo, hi, best, tries = 0, 9e9, None, 0
+    while tries < 9 or not best:                                                         # the largest scale that fits, to about 1%
+        r = place(s); tries += 1; assert s > 1e-3, "the texture patches do not fit into the atlas"
+        if r: lo, best = s, r; new = s * min((size / r[1]) ** .5, 1.25) if hi > 1e9 else (lo + hi) / 2
+        else: hi = s; new = (lo + hi) / 2 if lo else s * .9
+        new = min(new, (lo + hi) / 2) if hi < 1e9 else new
+        if best and new < lo * 1.01: break
+        s = new
+    s = lo
+    for again in range(6):                                                               # at the final scale a few more surfaces may lie too close to each other: take them apart and place everything anew
+        if not sum([clean(q, s, 1) for q in M.values()]): break
+        best = place(s)
+        while not best: s *= .985; best = place(s)
+    out = {n: np.empty((len(q["T"]), 3, 2), F) for n, q in M.items()}; pos, _, C = best; p = int(np.ceil(gap))
+    for (n, c), (turn, x, y) in pos.items():
+        m = M[n]["ch"] == c; u = M[n]["uv"][m] * F(s) + p; h, w = C[(n, c)].shape
+        if turn % 2: u = np.stack([u[..., 1], w - u[..., 0]], -1); w, h = h, w
+        if turn >= 2: u = np.array([w, h], F) - u
+        out[n][m] = (u + np.array([x, y], F)) / size
+    return out, len(pos)
 
 
 # ---------------------------------------------------------------- baking
@@ -296,20 +338,24 @@ def raster(uv, size, grow=.6, high=None):
     return np.concatenate(I), np.concatenate(Tn), np.concatenate(B)
 
 
+def field_(f, lo, hi, step_):
+    G, lo = sample_grid(f, lo, hi, step_); g = lambda Q: tri(G, lo, step_, Q); g.step = step_; return g
+
+
 def bake(data, uvs, size, look, threads=3):
     """Paint the atlas from the sculpt.  data as in layout, plus N (corner normals).  -> image rows bottom-up, share of texels used"""
     img = np.zeros((size * size, 3), F); cover = np.full(size * size, 9.0, F)
 
     def one(n):
         d = data[n]; pc = d["piece"]; k = pc.scale; idx, t, bw = raster(uvs[n], size, 1.0); o = np.lexsort((bw[:, 3], idx)); idx, t, bw = idx[o], t[o], bw[o]; keep = np.r_[True, idx[1:] != idx[:-1]]; idx, t, bw = idx[keep], t[keep], bw[keep]; w = bw[:, :3]; P0 = np.einsum("ij,ijk->ik", w, d["V"][d["T"][t]]).astype(F); Nl = unit(np.einsum("ij,ijk->ik", w, d["N"][t]).astype(F))
-        ext = float(np.prod(np.maximum(pc.hi - pc.lo, .1))); fv = max(.02 * k, (ext / 1.6e6) ** (1 / 3)); G, lo = sample_grid(pc.sdf, pc.lo - .1 * k, pc.hi + .1 * k, fv); fld = lambda Q: tri(G, lo, fv, Q); fld.step = fv; col = np.zeros((len(P0), 3), F)
+        ext = float(np.prod(np.maximum(pc.hi - pc.lo, .1))); fv = max(.02 * k, (ext / 1.6e6) ** (1 / 3)); fld = field_(pc.sdf, pc.lo - .1 * k, pc.hi + .1 * k, fv); cast = field_(pc.cast, pc.lo - .1 * k, pc.hi + .1 * k, fv) if pc.quiet else fld; col = np.zeros((len(P0), 3), F)
         for i, g in enumerate(pc.groups):
             m = d["G"][t] == i
             if not m.any(): continue
             p, nl = P0[m], Nl[m]
             if g.mesh is None: p, nh, pc.far = on_sculpt(g.sdf, p, nl, k); r = np.clip(1 + look.relief * ((nh - nl) @ v(0, .45, .9)), .55, 1.45)
             else: nh = nl; r = None; pc.far = None
-            c = pc.shade(p, nh, i, look, fld); pc.far = None; col[m] = c if r is None else c * r[:, None]
+            c = pc.shade(p, nh, i, look, cast if g.shadow else fld); pc.far = None; col[m] = c if r is None else c * r[:, None]
         return idx, bw[:, 3], np.clip(col, 0, 1)
     with ThreadPoolExecutor(threads) as ex:
         for idx, ov, col in ex.map(one, list(data)): m = ov < cover[idx]; img[idx[m]] = col[m]; cover[idx[m]] = ov[m]

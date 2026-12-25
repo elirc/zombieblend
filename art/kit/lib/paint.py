@@ -5,7 +5,7 @@ c holds three 0..1 arrays measured from the sculpt: c["ao"] (1 = open, 0 = burie
 A recipe such as wax(base="#d8c08a", seed=3, k=2) returns a paint.  k enlarges the pattern (use about 2 on bosses).
 Colours are plain hex strings, so any recipe can be recoloured; Style picks recipes by role so a whole creature can be restyled in one line.
 """
-import functools
+import functools, inspect
 from sdf import *
 
 RECIPES = {}
@@ -345,7 +345,10 @@ class Style:
         self.name, self.pal, self.roles, self.look, self.k = name, dict(pal), dict(roles), look or Look(), k
 
     def __call__(self, role, seed=0, **over):
-        r, kw = self.roles[role] if role in self.roles else (role, {}); kw = {**{a: self.pal.get(b, b) if isinstance(b, str) else b for a, b in kw.items()}, "k": self.k, **over}; return RECIPES[r](seed=seed, **{a: self.pal.get(b, b) if isinstance(b, str) else b for a, b in kw.items()})
+        assert role in self.roles or role in RECIPES, "there is no role or recipe called %s.  Roles: %s.  Recipes: %s" % (role, ", ".join(self.roles), ", ".join(RECIPES)); r, kw = self.roles[role] if role in self.roles else (role, {}); takes = lambda n: inspect.signature(RECIPES[n]).parameters; odd = [a for a in over if a not in takes(r) and a not in ("k", "seed") and not any(q.kind == q.VAR_KEYWORD for q in takes(r).values())]
+        if odd and role in RECIPES and all(a in takes(role) or a in ("k", "seed") for a in over): r, kw = role, {}                # "bone" is a role and a recipe: settings that only the recipe knows mean the recipe
+        elif odd: raise AssertionError("%s in the %s style is painted with the recipe %s, which has no setting %s; it knows %s" % (role, self.name, r, ", ".join(odd), ", ".join(a for a in takes(r) if a not in ("k", "seed"))))
+        kw = {**{a: self.pal.get(b, b) if isinstance(b, str) else b for a, b in kw.items()}, "k": self.k, **over}; return RECIPES[r](seed=seed, **{a: self.pal.get(b, b) if isinstance(b, str) else b for a, b in kw.items()})
 
     def swap(self, look=None, pal=None, **roles):
         """A changed copy: swap(skin=("tin", dict(base="#335577")), pal=dict(red="#aa2200"))."""
@@ -362,7 +365,7 @@ STYLES = {
     "toybox": Style("toybox", dict(red="#a33a2e", blue="#33586f", cream="#cdbf98", metal="#a3a5a0", rust="#7d4526", brass="#8c6a2c", hot="#dffff8", mid="#35d6c4", cool="#0b6f78"),
                     dict(skin=("tin", dict(base="red", metal="metal", rust="rust")), skin2=("tin", dict(base="blue", metal="metal")), plate=("tin", dict(base="cream", metal="metal")), trim=("verdigris", dict(base="brass", amount=.15)), cloth=("cloth", dict(base="blue")), wood=("wood", {}),
                          bone=("tin", dict(base="#d8d2bd", chip=.3)), claw=("metal", dict(base="#77736c", rusty=.4)), dark=("plain", dict(base="#17191c")), rope=("rope", {}), **_G("hot", "mid", "cool")), Look(ao=.60, cav=.50, edge=.50, top=.14, relief=.35)),
-    "pier": Style("pier", dict(crust="#46554f", shell="#bdb59b", timber="#5a4633", brass="#8c6a2c", green="#4f8a76", weed="#3f4d22", rope="#8a7a58", hot="#e4ffff", mid="#3fd8f0", cool="#0c5f86"),
+    "pier": Style("pier", dict(crust="#46554f", shell="#bdb59b", timber="#5a4633", brass="#8c6a2c", green="#4f8a76", weed="#3f4d22", rope="#8a7a58", hot="#dcebff", mid="#3f9bff", cool="#123c9e"),
                   dict(skin=("barnacle", dict(base="crust", shell="shell")), skin2=("wetwood", dict(base="timber")), plate=("verdigris", dict(base="brass", green="green")), trim=("metal", dict(base="#4c463f")), cloth=("kelp", dict(base="weed")), wood=("wetwood", dict(base="timber")),
                        bone=("bone", dict(base="shell", root="#4a4a38")), claw=("bone", dict(base="#8f8a74", root="#2c2c24")), dark=("plain", dict(base="#0f1618")), rope=("rope", dict(base="rope")), **_G("hot", "mid", "cool")), Look(ao=.70, cav=.50, edge=.35, top=.14, cool=(.80, .98, 1.10), relief=.65)),
     "ink": Style("ink", dict(cream="#d6c79e", black="#16120f", red="#97261f", hot="#fff1cf", mid="#ff4a32", cool="#9c1410"),

@@ -1,11 +1,12 @@
 """Everything an asset script needs:  from kit import *
-Sculpting (sdf), paints (paint), rigs (rig), Creature, and the modules mesh, shapes, motion."""
+Sculpting (sdf), paints (paint), rigs (rig), Creature, the modules mesh, shapes and motion, and Python's math."""
+import math
 from creature import *
 import mesh, shapes, motion
 from motion import curve as key, bump, ease, tracks, bake
 
 
-VERSION = "wave 2"                                                                       # change it when the kit changes; it is written into every JSON
+VERSION = "wave 3"                                                                       # change it when the kit changes; it is written into every JSON
 KIT = os.path.dirname(os.path.abspath(__file__))
 
 

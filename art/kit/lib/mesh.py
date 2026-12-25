@@ -118,6 +118,19 @@ def plate(pts, thick, c=(0, 0, 0), R=None, ch=0.0):
     return loft(g).at(c, R)
 
 
+def sheet(rows, thick=.08):
+    """One bent sheet: a cloak, a sail, a bent plank, a fin.  rows: equally long lists of 3D points, a grid over the middle of the sheet.  thick: one number, or one per row (thin at a hem).
+    Unlike a loft with caps it is made of strips, so the texture lies on it evenly."""
+    P = np.array(rows, float); m, n = P.shape[:2]; assert m > 1 and n > 1, "mesh.sheet needs at least 2 rows of 2 points"
+    dv = np.gradient(P, axis=0); du = np.gradient(P, axis=1); N = np.cross(du, dv); N /= np.maximum(np.linalg.norm(N, axis=2, keepdims=True), 1e-9); h = (np.ones(m) * thick)[:, None, None] / 2; V = np.concatenate([(P + N * h).reshape(-1, 3), (P - N * h).reshape(-1, 3)]); o = m * n; T = []
+    for i in range(m - 1):
+        for j in range(n - 1):
+            a, b, c, d = i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j; q = [(a, b, c), (a, c, d)] if np.linalg.norm(V[a] - V[c]) <= np.linalg.norm(V[b] - V[d]) else [(a, b, d), (b, c, d)]; T += q + [(z + o, y + o, x + o) for x, y, z in q]
+    rim_ = [j for j in range(n)] + [i * n + n - 1 for i in range(1, m)] + [(m - 1) * n + j for j in range(n - 2, -1, -1)] + [i * n for i in range(m - 2, 0, -1)]
+    for a, b in zip(rim_, rim_[1:] + rim_[:1]): T += [(a, a + o, b + o), (a, b + o, b)]
+    return Mesh(V, T)
+
+
 def _inset(p, d):
     out = []
     for i in range(len(p)):

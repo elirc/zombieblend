@@ -44,7 +44,7 @@ class Rig:
     """joints: list of dict(name, parent, part, pos (Roblox axes), limits, r, dangle, open).
     legs, arms, heads, wheels: the lists the clips work from.  size: the numbers the skeleton was built with."""
     def __init__(self, base, H, joints=()):
-        self.base, self.H = base, float(H); self.j, self.order, self.legs, self.arms, self.heads, self.wheels, self.size = {}, [], [], [], [], [], {}
+        self.base, self.H = base, float(H); self.j, self.order, self.legs, self.arms, self.heads, self.wheels, self.ropes, self.size = {}, [], [], [], [], [], [], {}
         for q in joints: self.j[q["name"]] = dict(q); self.order.append(q["name"])
 
     # ---- editing (Blender axes)
@@ -54,16 +54,23 @@ class Rig:
         Swinging parts are turned out of the trunk and the legs; dangle=dict(clear=False) lets them pass through.
         level=True keeps it upright however the body tilts (skirt hems, trays, lanterns).
         open=True skips the "joint must be covered" check (wheels on axles, puppets on strings, floating things)."""
-        assert parent is None or parent in self.j, "unknown parent joint %s" % parent
+        assert parent is None or parent in self.j, self._no_joint(parent)
         self.j[name] = dict(name=name, parent=parent, part=part or name, pos=[round(float(x), 4) for x in b2r(at)], limits={**FREE, **(limits or {})}, r=float(r), dangle=dangle, open=open, level=level)
         if name not in self.order: self.order.append(name)
         return self
+
+    def rope(self, name, parent, pts, r=.15):
+        """A rope, chain or net train that is dragged along: one joint per point of pts except the last, which is its free end.  Joints and parts are called <name>1, <name>2 ...  The clips simulate it: it hangs, slides over the floor and follows (motion.drag).
+        cr.rope(name, r) models it as a plain rope; for anything else (chain, net, planks) add each part between its two points yourself.  Leave some slack, and let the last pieces lie on the floor.  r: joint radius."""
+        P = [np.asarray(p, float) for p in pts]; N = ["%s%d" % (name, i + 1) for i in range(len(P) - 1)]
+        for i, n in enumerate(N): self.add(n, N[i - 1] if i else parent, P[i], limits=dict(x=(-360, 360), y=(-360, 360), z=(-360, 360)), r=r, dangle=dict(rope=True, clear=False))
+        self.ropes.append(dict(name=name, joints=N, end=[float(x) for x in b2r(P[-1])])); return self
 
     def drop(self, name):
         """Remove a joint and everything below it."""
         for k in [q for q in self.order if self.j[q]["parent"] == name]: self.drop(k)
         self.order.remove(name); del self.j[name]
-        self.legs = [q for q in self.legs if name not in (q["up"], q["low"], q["foot"])]; self.arms = [q for q in self.arms if name not in (q["sh"], q["el"], q["wr"])]; self.wheels = [q for q in self.wheels if q["joint"] != name]
+        self.legs = [q for q in self.legs if name not in (q["up"], q["low"], q["foot"])]; self.arms = [q for q in self.arms if name not in (q["sh"], q["el"], q["wr"])]; self.wheels = [q for q in self.wheels if q["joint"] != name]; self.ropes = [q for q in self.ropes if name not in q["joints"]]
         for h in self.heads:
             for k in list(h):
                 if h[k] == name: h[k] = None
@@ -71,7 +78,11 @@ class Rig:
 
     def at(self, name):
         """Joint position in Blender axes, ready to sculpt around."""
+        assert name in self.j, self._no_joint(name)
         return r2b(self.j[name]["pos"]).astype(F)
+
+    def _no_joint(self, name):
+        on = next((j for j in self.order if self.j[j]["part"] == name), None); return "there is no joint %s.  %s" % (name, "The part %s hangs on the joint %s" % (name, on) if on else "The joints are " + " ".join(self.order))
 
     def move(self, name, at=None, by=(0, 0, 0), children=False):
         p = (self.at(name) if at is None else np.asarray(at, float)) + np.asarray(by, float); d = p - self.at(name); self.j[name]["pos"] = [round(float(x), 4) for x in b2r(p)]
@@ -92,13 +103,13 @@ class Rig:
     @property
     def parts(self): return [self.j[n]["part"] for n in self.order]
 
-    def balls(self, part, k=1.0):
-        """Spheres at the part's own joint and at its children's joints: union these in and the joint cannot open."""
+    def balls(self, part, k=1.0, names=False):
+        """Spheres at the part's own joint and at its children's joints: union these in and the joint cannot open.  -> [(centre, radius)], with names=True [(centre, radius, joint)]"""
         js = [self.by_part[part]] + self.kids(part); js = [j for j in js if not self.j[j]["open"] and (self.j[j]["parent"] is not None)]
         out = []
-        for c, r in ((self.at(j), self.j[j]["r"] * k) for j in js):                          # two children at one point with one size need one ball, not two that coincide
-            if not any(np.abs(c - d).max() < .004 and abs(r - e) < .004 for d, e in out): out.append((c, r))
-        return out
+        for c, r, j in ((self.at(j), self.j[j]["r"] * k, j) for j in js):                          # two children at one point with one size need one ball, not two that coincide
+            if not any(np.abs(c - d).max() < .004 and abs(r - e) < .004 for d, e, _ in out): out.append((c, r, j))
+        return out if names else [q[:2] for q in out]
 
     # ---- maths
     def solve(self, pose, root=((0, 0, 0), (0, 0, 0))):
@@ -115,10 +126,10 @@ class Rig:
         bad = []
         for an, A in anims.items():
             for n, ks in A["joints"].items():
-                k = np.array(ks); L = self.j[n]["limits"]
+                k = np.array(ks); L = self.j[n]["limits"]; more = A.get("askedFor", {}).get(n, {})
                 for i, ax in enumerate("xyz"):
                     lo, hi = L[ax]
-                    if k[:, i].min() < lo - .06 or k[:, i].max() > hi + .06: bad.append("%s: %s %s reaches %.0f..%.0f, limit %g..%g" % (an, n, ax, k[:, i].min(), k[:, i].max(), lo, hi))
+                    if k[:, i].min() < lo - .06 or k[:, i].max() > hi + .06: bad.append("%s: %s %s reaches %.0f..%.0f, limit %g..%g%s" % (an, n, ax, k[:, i].min(), k[:, i].max(), lo, hi, "; the pose asks for %d..%d, and the clip was cut off there" % tuple(more[ax]) if ax in more else ""))
         return bad
 
 
