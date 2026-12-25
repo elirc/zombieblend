@@ -42,9 +42,11 @@ FREE = dict(x=(-60, 60), y=(-45, 45), z=(-45, 45))
 
 class Rig:
     """joints: list of dict(name, parent, part, pos (Roblox axes), limits, r, dangle, open).
-    legs, arms, heads, wheels: the lists the clips work from.  size: the numbers the skeleton was built with."""
+    legs, arms, heads, wheels: the lists the clips work from.  size: the numbers the skeleton was built with.
+    clips: clips it brings along.  stands: parts besides the feet that hold it up in the walk."""
     def __init__(self, base, H, joints=()):
         self.base, self.H = base, float(H); self.j, self.order, self.legs, self.arms, self.heads, self.wheels, self.ropes, self.size = {}, [], [], [], [], [], [], {}
+        self.clips, self.stands = {}, []                                                 # clips the rig brings along, as in Creature(clips=...); parts besides the feet that it stands on in the walk (fists, a cane): the check looks whether they slide
         for q in joints: self.j[q["name"]] = dict(q); self.order.append(q["name"])
 
     # ---- editing (Blender axes)

@@ -6,7 +6,8 @@ You write one file per creature, `scripts/sculpt.py`. The kit does the rest.
 The starter shapes exist so that you can see a whole creature in the first minute. **They all look alike.** Replace the ones that carry the
 silhouette (chest, head, whatever makes the brief special) with your own sculpting, and give each creature its own materials.
 
-This is the kit of wave 3. Old `sculpt.py` files still run. What changed, and which workarounds you can drop, is at the end.
+This is the next kit, in `art/kit-next/`, for wave 7 and later. Waves 3 to 6 are built with `art/kit/`. Old `sculpt.py` files run with both and give the same colours. What changed is at the end.
+Each art style is one file in `lib/styles/`, and there are ten of them: see "The ten styles". For waves 7 to 10 read `styles/<key>/NOTES.md` as well before you start. To add a style, read "Adding a style".
 Earlier kits are kept in `art/kit-versions/before-wave-2/` and `before-wave-3/`. Never delete them.
 
 ## Quick start
@@ -14,10 +15,10 @@ Earlier kits are kept in `art/kit-versions/before-wave-2/` and `before-wave-3/`.
 Use Git Bash, starting in the project folder. `K` is the kit folder; paths may be relative or absolute.
 
 ```bash
-K=$PWD/art/kit/kit.sh
+K=$PWD/art/kit-next/kit.sh
 A=$PWD/art/hounds/wave-x/my-dog      # art/bosses/<wave>/<asset> for a boss
 
-$K new $A dog --style pier --title "My Dog"     # rigs: dog twohead humanoid skirt multileg
+$K new $A dog --style pier --title "My Dog"     # rigs: dog twohead humanoid skirt multileg, and those of the style (see "Rigs")
 $K look $A                                      # sculpt, look, sculpt again        -> previews/draft/look.png
 $K anim $A                                      # every clip as a strip of poses    -> previews/draft/anim.png
 $K precheck $A                                  # sizes, triangles, motion, before Blender
@@ -43,7 +44,8 @@ Look at large plain surfaces too: paint chips are random, and one of them looked
 | `reclip <folder>` | new clips on the finished GLB, no rebuild (joints must not have moved). Run `render` afterwards | no | 3 to 12 s |
 | `all <folder> [--force] [--only ...]` | everything, in one Blender run | yes | 1 min for a plain creature, 4 min for a heavy one |
 | `lineup <out.png> <folders ...>` | silhouettes side by side, to compare a wave | no | 1 s per asset |
-| `swatches <out.png> [recipe or style ...]` | materials painted on balls | no | 7 to 18 s |
+| `swatches <out.png> [style or recipe ...]` | materials on a ball and on a flat plate that faces you. A style shows its twelve roles, then its other recipes; no name shows every recipe | no | 2 to 18 s |
+| `swatches <out.png> all` | every style in a labelled band of its own, with its glow and five surfaces at night, to see whether a new one is different enough | no | 1 to 2 min |
 
 The longer times were measured while the PC was busy. Waiting for a Blender slot comes on top.
 Exit codes: 0 good, 1 problems were printed, 75 no Blender slot (run it again), 74 disk nearly full (stop and report), 124 Blender ran out of time (`--limit 600`).
@@ -87,6 +89,9 @@ The scripts are the ones the old model was really built from, with every helper 
 
 This file passes every check as it stands (class L, about 4,370 triangles, about 1.5 minutes for `all`). Two larger ones are finished in `example/`:
 `example/padlock` (dog with breakable collar, weak spot and swinging chain) and `example/turnstile` (12-stud boss with a weapon, armour, a cap and a weak spot).
+Each of the four newest styles has one as well. Read its `scripts/sculpt.py` to see the style's own helpers at work:
+`example/humbug` (Sugar Rot, dog M), `example/cloakroom` (Hall of Mirrors, boss), `example/late-show` (Neon Boneyard, dog M), `example/old-threadbare` (Patchwork Prizes, boss).
+They are tests, not creatures for the game. Don't copy their bodies.
 
 ```python
 """Moor Hound: a barrel-chested pier dog with a harpoon stuck in its back."""
@@ -122,6 +127,47 @@ def make():
     cr.pair("*FrontPaw", shapes.claws(rig, "RightFrontPaw", size=1.05, toes=3), "claw")
     return cr.fill()                                        # everything not sculpted above gets plain flesh
 ```
+
+## The ten styles
+
+`styles/all-styles.png` shows all of them side by side. The first colour of the glow is the hottest; the one in the middle goes into the JSON and is what players see from afar.
+
+| Style, wave | Glow | Look |
+|---|---|---|
+| `waxworks` 1 | `#fff3c4` **`#ffb648`** `#d9641c` candle yellow | melted, drooping, sooty |
+| `toybox` 2 | `#dffff8` **`#35d6c4`** `#0b6f78` teal | hard, simple toy shapes in chipped enamel |
+| `pier` 3 | `#dcebff` **`#3f9bff`** `#123c9e` plain blue | lumpy, crusted, wet |
+| `ink` 4 | `#fff1cf` **`#ff4a32`** `#9c1410` red | flat paper shapes with sharp edges and ink lines |
+| `frost` 5 | `#f6eaff` **`#b076ff`** `#4a1f9c` violet | jagged facets, fur, snow |
+| `thornwood` 6 | `#f8ffd0` **`#b8e03a`** `#4c7a14` yellow-green | twisted, lopsided, grown |
+| `sugar` 7 | `#ffd550` **`#ff8a08`** `#8f2c08` boiling amber, with swirls and bubbles | pulled, wound, swollen, then snapped off sharp. Never drips |
+| `mirrors` 8 | `#ffe6fb` **`#ff2fd0`** `#a3128a` magenta, frame within frame | swaying, squeezed and swollen outlines. No spikes |
+| `neon` 9 | `#ffd9e8` **`#ff1f78`** `#5a0d3a` hot pink lines; also `lime` and `blue` | plain black bodies, features drawn in thin lit tubes |
+| `patchwork` 10 | `#ffe9e2` **`#ff9fb8`** `#b3566f` pale rose, dim, through cloth | fat and soft, pulled in at every seam |
+
+What each surface is for. A name in brackets is the recipe behind the role.
+
+| Style | `skin`, `skin2` | `plate`, `trim`, `wood` | `cloth`, `rope` | `bone`, `claw` | More recipes |
+|---|---|---|---|---|---|
+| `waxworks` | ivory wax (wax): bodies, faces. Sooty tallow (wax): hands, lumps, bases | armature iron (metal): bars, plates. Tarnished brass (verdigris): fittings. Plain timber (wood) | red velvet (cloth): costumes. Hemp (rope) | ivory (bone): teeth. Brown wax (wax): claws | |
+| `toybox` | red tin, blue tin (tin): bodies, limbs | cream tin (tin): faces, panels. Brass (verdigris): keys, rivets. Painted timber (wood) | blue cloth. Rope | cream tin: teeth. Dull steel (metal): claws | |
+| `pier` | barnacle crust (barnacle): bodies. Wet timber (wetwood): limbs, hulls | green brass (verdigris): bells, armour. Old iron (metal): chains, bolts. Wet timber (wetwood) | kelp (kelp): manes, rags. Dock rope (rope) | shell white (bone): teeth. Dark shell (bone): claws | |
+| `ink` | poster paper (paper): bodies. Black ink with brush strokes (ink): limbs, silhouettes | flat red, flat cream (plain): shapes and borders. Flat brown (plain): sticks | red cloth. Black line (plain) | flat cream: teeth. Black ink: claws | |
+| `frost` | frozen fur (fur): hounds, coats. Cracked ice (ice): faces, limbs | ice (ice): armour, spikes. Cage iron (metal): bars. Frosted timber (wood) | blue cloth, white with frost. Rope | pale ice: teeth. Deep blue ice: claws | `snow`: drifts on backs and shoulders |
+| `thornwood` | mossy bark (bark): bodies. Straw (straw): stuffing, manes | planks (wood): carts, armour. Dark iron (metal): tools. Pale bark (bark) | burlap (burlap): sacks, coats. Twine (rope) | bone: teeth. Thorn wood (wood): claws | `gourd`: heads, lanterns. `mushroom`: caps, ears |
+| `sugar` | striped taffy (taffy): bodies, limbs, with the line of the shape. Pink hard candy (candy): faces, paws | mint hard candy (candy): shells, armour. Sticky pan metal (pan): tools, stands. Pale stick wood (wetwood) | striped sweet wrapper (wrapper): ruffs, sleeves, ears. Candy cane (cane): canes, tails | amber sugar glass (glass): teeth, splinters. Burnt sugar (burnt): claws, stumps | `layers` a broken gobstopper, `popcorn`, `floss`, `glaze` toffee-apple coat, `brittle`, `nougat`, `treacle`, `swirl` lollipop |
+| `mirrors` | grey coat in bent bands (ripple): hounds, trousers. Blind silvering (foxed): faces, hands | broken mirror (mirror): panes. Chipped gilt (gilt): frames, curls. Black backing (board): backs, hair, boots | bent chessboard (check): coats. Chrome (chrome): rails, pins | clean silvering (foxed): teeth. Chrome: claws | `lens`: round, swollen parts. `putty`: work clothes |
+| `neon` | black bolted sheet (sheet): hulls, boxes. Violet black with a hard edge of pink and blue light (dusk): plain round bodies | sun-bleached sign face (signface): signs, armour. Welded steel (temper): frames, brackets. Grey timber (wood) | arcade carpet (carpet): costumes. Taped cable (cable): manes, tails | dead tubes (dead): teeth. Copper wire (copper): claws | `zinc` poles, `concrete` footings, `flashover` scorched enamel, `apron`, `lacquer` dipped bulbs, `lamp`, `arc`, `filament` |
+| `patchwork` | corduroy (corduroy): limbs, backs, heads. Scraps of six cloths (patchwork): one or two big parts | sewing-machine enamel (iron): machines, armour. Thimble silver (thimble): fittings. Rosewood (wood): tables | cotton print (calico): linings, shirts, patches. Cream cord (rope): stitches, piping | plain felt (felt): tusks, felt teeth, and in any colour for faces. Dull steel (metal): needles, claws | `quilt`, `plush`, `stuffing`, `knit`, `satin`, `button` |
+
+`dark` is the inside of mouths, soles and slots in every style, and `glow` and `eye` are lit.
+
+**Styles that are easy to mix up**
+
+- `sugar`, `waxworks` and `ink` all glow warm. Sugar's amber lies halfway between the other two, so show its bubbles and swirls in cracks and pools. A small, plain amber eye could be any of the three.
+- `mirrors` and `neon` are the closest of the new ones: cold greys, with magenta next to hot pink. Mirrors is silver and gilt with light only in the cracks. Neon is black with light only in lines. Keep silver away from neon creatures and thin lit lines away from mirror creatures.
+- `patchwork` pink is the palest and dimmest glow. It needs a dark seam round it.
+- `pier` and `thornwood` share their browns. The glow and the moss tell them apart.
 
 ## Axes and units
 
@@ -162,6 +208,29 @@ Wheels are put on the floor before the feet are planted. In a walk of your own, 
 On skirt bosses the kit keeps the `Hem` level. Do not turn it against the body's lean, or the skirt lifts off the floor.
 Your own legs: `add_leg(..., hinge=(1, 0, 0))` sets the axis the knee bends round. Without it the kit works it out from hip, knee and ankle.
 Seat a rider with `upper_body(rig, "Root", (0, .8, 6.5), 9.5, 1.6, 4, prefix="Rider", H=9)`: joint, waist position, shoulder height, half shoulder width, arm length.
+
+**Starting rigs that came with a style.** `kit.sh new <folder> <rig> --style <key>` writes the call; in a script it is `styles.<key>.<rig>(...)`. Settings and the points to build on are in the description of each function.
+
+| Style | Rig | Body | Own clips |
+|---|---|---|---|
+| `sugar` | `pulled` (dog) | two heavy ends and a long, sagging middle | |
+| `sugar` | `cakestand` | plate, stem and three slabs that sway | |
+| `sugar` | `hauler` | walks on its fists and drags a lump; the hands count as feet | walk, death |
+| `sugar` | `stick` | one leg and a cane; the tip of the cane counts as a foot | walk, slam, sweep |
+| `sugar` | `twins` | two bodies back to back in one sheet, four arms, four legs | |
+| `mirrors` | `tall` (dog) | stretched upwards, bites down to player height | |
+| `mirrors` | `arch` | seven hinged panels as a gateway. It has no arms: its `slam` only drops its weight, so write it a second real attack | walk, `fold`, death; no sweep |
+| `neon` | `arrow` | three hinges in a row on two short legs, no arms | slam, sweep |
+| `neon` | `booth` | box on four poles, somebody leaning out of the window | slam, sweep, stagger |
+| `patchwork` | `sitter` (dog) | sits, walks on its fists and hitches its bottom after them | walk, bite, howl, death |
+| `patchwork` | `slack` (dog) | two front legs, then three flat pads that slide behind | |
+| `patchwork` | `treadle` | table on four iron legs with a turning wheel, a figure on top | death |
+| `patchwork` | `flails` | three swinging links after each hand | slam |
+| `patchwork` | `crane` | four legs, boom, chain and a claw that opens | slam, sweep |
+
+`styles.patchwork.long_ears(rig)` and `gullet(rig)` add ears down to the floor and a throat to any dog.
+A rig's own clips are there by themselves; you need not name them. `clips={"walk": dict(pace=1.2)}` changes the settings of such a clip, a function of your own replaces it, and `None` leaves it out.
+
 A quadruped is a dog by default; pass `Creature(..., kind="boss")` for a four-legged boss.
 
 A humanoid's head is the part `Head` but its joint is called `Neck`, so use `rig.at("Neck")`.
@@ -210,13 +279,106 @@ Two-headed dogs pass `"Left"` or `"Right"` after the rig: `shapes.dog_head(rig, 
 
 A paint is a role name (`"skin"`), a colour (`"#7a2b20"`), a recipe with settings (`("tin", dict(base="#335577", chip=.8))`), or your own function `paint(P, N, c)` returning colours.
 
-- Styles: `waxworks toybox pier ink frost thornwood`. Roles in each: `skin skin2 plate trim cloth wood bone claw dark rope glow eye`.
+- Styles: `waxworks toybox pier ink frost thornwood sugar mirrors neon patchwork`. Roles in each: `skin skin2 plate trim cloth wood bone claw dark rope glow eye`. What they look like is under "The ten styles".
 - A role wins over a recipe of the same name. `("bone", dict(root=...))` still reaches the recipe when the settings only fit that one.
-- Recipes: `wax tin metal verdigris barnacle wetwood wood paper ink ice snow fur bark straw burlap cloth skin hide leather bone rope gourd mushroom kelp plain glow flamepaint`. Settings are in `lib/paint.py`.
+- Shared recipes, with their settings in `lib/paint.py`: `metal verdigris wetwood wood cloth skin hide leather bone rope plain glow flamepaint`.
+- Recipes that came with a style, in `lib/styles/<key>.py`: `wax` (waxworks), `tin` (toybox), `barnacle kelp` (pier), `paper ink` (ink), `ice snow fur` (frost), `bark straw burlap gourd mushroom` (thornwood), `taffy cane swirl candy layers popcorn floss glaze brittle nougat treacle burnt glass wrapper pan molten` (sugar),
+  `mirror lens chrome gilt board ripple foxed check putty endless` (mirrors), `sheet dusk signface temper zinc cable dead copper lacquer flashover carpet apron concrete neon lamp arc filament` (neon), `corduroy felt patchwork quilt plush stuffing knit calico button satin iron thimble nightlight` (patchwork).
+- The four newest styles also bring shape helpers, such as `styles.sugar.pull(...)`, `styles.mirrors.pane(...)`, `styles.neon.tube(...)` and `styles.patchwork.burst(...)`. Their notes list them. They work in any style.
+- Any style can use any recipe. If two have the same name, a creature gets the one from its own style, then the shared one, then the earliest wave's. `"ink.paper"` always means the one in `lib/styles/ink.py`, so write it like that when you borrow.
 - Glows: a `Glow_` mesh is drawn exactly in the colour of its texture, in the pictures and in the GLB. Choose the colour you want to see. `hero=dict(glow=1.3)` brightens it in the pictures only; you should not need it.
 - One creature's own look: `st = style("pier", skin=("hide", dict(base="#5b6a66")), pal=dict(mid="#ffb035"), look=Look(steps=3, line="#101010"))`. `mid`, `hot` and `cool` set the glow colour. The pier's is a plain blue (#3f9bff); keep it there. `Look(steps, line)` gives flat cartoon tones and ink lines.
 - Mix: `blend(a, b, mask)`, `stripes(a, b, width, axis)`, `rim(paint, f)` for a scorched edge round a glowing hole, `over(paint, fn)` to draw on top.
 - To share a look across a wave, put a module such as `wave_look.py` in the wave folder with a function returning `style(...)`, and `from wave_look import ...` in each script. Patterns grow with the creature; `k=` changes that.
+
+## Adding a style
+
+A style is one file, `lib/styles/<key>.py`. The kit finds it by itself. **Don't edit any shared file**, so that several styles can be written at the same time. The key is a short Python name in small letters; creatures use it in `style("<key>")`.
+
+```python
+"""Tar Pit (wave 99): what it is, its glow and its kind of shapes, in one line."""
+from paint import *
+from rig import *                                           # only for a starting rig
+import mesh, shapes                                         # only for shape helpers
+
+WAVE = 99
+
+
+@recipe(studs=("band",))                                    # plain @recipe if no setting is a real width or height
+def tar(base="#1d1a1c", shine="#8f8a96", band=.6, seed=0):
+    """Thick tar in sagging bands, with a wet shine on every edge."""
+    def paint(P, N, c):
+        col = fillcol(P, base) * (.8 + .4 * fbm(P, 1.2, seed, 3))[:, None]
+        t = P[:, 2] / band + .5 * noise(P, .8, seed + 1); col = mix(col, H(shine), step(.80, .92, t % 1) * .6)
+        return lighten(mix(col, H("#0a090a"), .6 * c["cav"]), .7 * c["edge"])
+    return paint
+
+
+STYLE = Style("tarpit",
+    dict(tar="#1d1a1c", rust="#6b3a22", bone="#b9ab8a", hot="#fff0c8", mid="#ff7a1a", cool="#a32a08"),
+    dict(
+        skin=("tar", dict(base="tar")),
+        skin2=("hide", dict(base="#3a3032")),
+        plate=("metal", dict(base="rust")),
+        trim=("metal", {}),
+        cloth=("cloth", dict(base="#4a3b30")),
+        wood=("wetwood", {}),
+        bone=("bone", dict(base="bone")),
+        claw=("tar", dict(shine="#c8c2d0", band=.3)),
+        dark=("plain", dict(base="#0c0a0b")),
+        rope=("rope", {}),
+        **glows("hot", "mid", "cool")),
+    Look(ao=.6, cav=.45, edge=.5, top=.16, cool=(.95, .97, 1.05), relief=.5))
+
+START = dict(slug="slug(height=11.5)")                      # starting rigs: name for kit.sh new -> the call it writes into the script
+
+
+def slug(height=11.0):
+    """Legless: a heavy body that slides along on a low, wide mound of tar."""
+    return skirt(height=height, skirt=.34, radius=.34, hem=False, arms=1, shoulders=1.2)
+
+
+def blob(p, r=.3):
+    """A lump of tar on the surface point p, to join with smin."""
+    return lambda P: ellipsoid(P, p, (r, r, r * .6))
+```
+
+**What it must contain**
+
+| Name | Meaning |
+|---|---|
+| `WAVE` | the wave's number. It decides who keeps a recipe name that two styles use |
+| `STYLE` | `Style("<key>", palette, roles, Look(...))`, with the file's own name as its key |
+| palette | colours by name. `hot`, `mid` and `cool` are the glow; `mid` goes into the JSON as the glow colour |
+| roles | all twelve: `skin skin2 plate trim cloth wood bone claw dark rope glow eye`, each `(recipe, settings)`. A setting may be a palette name. `**glows("hot", "mid", "cool")` gives the last two |
+| `Look` | how the paint is lit when it is baked: strength of shadows, creases and edges, or flat tones and ink lines |
+
+**What it may contain**
+
+- Recipes. Write `@recipe` over a function that takes its settings and `seed`, all with defaults, and returns `paint(P, N, c)`. The kit adds `k`, which enlarges the pattern on big creatures. Settings in studs that must not grow with it go into `studs=(...)`; `z0 z1 hem hem_h planks twine c0` are already treated that way.
+  For a part that shines by itself, set `paint.lit = 1.0` before returning it, as `glow` does.
+  If the pattern belongs to one place, call that setting `c0`, `at` or `axis`, and `r` for a radius. The swatches then centre it.
+- Before you write a recipe, see whether a shared one with other settings will do. A name that another style already uses is no problem.
+- Starting rigs, listed in `START`. Build them from the ones in `lib/rig.py`. Their `base` (`quad biped skirt multi`) decides which ready-made clips they get.
+  If the ready-made clips don't suit the body, attach your own: `g.clips = dict(walk=my_walk, slam=dict(arm="Both"))`, functions or settings. If it stands on something that is not a foot, name the part: `g.stands = ["LeftHand", "RightHand"]`. The walk is then checked for sliding there too.
+  A two-legged rig must not have the base `multi`: that death drops its body through the floor. Use `biped`.
+  For a body without legs start from `skirt(..., hem=False)`: a `humanoid` whose legs were dropped stops with an error in the ready-made death.
+- Shape helpers: functions that return `f(P)` or a mesh. In a script they are `styles.tarpit.blob(...)`, and recipes and rigs work the same way. They are not part of `from kit import *`.
+
+A style file may import `paint rig mesh shapes motion sdf`, never `kit` or `creature`, which are built on top of the styles.
+Meshes that several styles can use, such as `mesh.candle`, `mesh.drip` and `mesh.barnacle`, stay in `lib/mesh.py`.
+
+**Look at it**
+
+```bash
+$K swatches art/kit-next/styles/tarpit/swatches.png tarpit                 # its twelve roles, then recipes that no role uses
+$K swatches art/kit-next/styles/tarpit/compare.png tarpit waxworks pier    # next to others; each style starts a new row
+$K swatches art/kit-next/styles/all-styles.png all                         # every style: is the new one clearly its own?
+$K swatches art/kit-next/styles/tarpit/one.png tarpit.tar tar              # single recipes, with their default settings
+```
+
+Keep pictures and notes in `art/kit-next/styles/<key>/`. The swatches paint per corner of a mesh and have no shadows, so judge fine marks and the glow in a Blender render of a small test creature as well.
+If something is wrong with a file, every command says so in one line (`NOTE lib/styles/tarpit.py cannot be used: ...`) and leaves that style out. The other styles go on working. A note about someone else's file means that they are still writing it: leave it alone.
 
 ## Clips
 
@@ -245,6 +407,7 @@ In your own clip, `move(t)` returns channels: `pos` and `rot` for the whole body
 A number means rotation about x. A key may end in `"in"` (speeds up into the blow) or `"out"`. `feet(leg, t)` returns `((x, y, z), pitch)` as an offset from rest; `(0, 0, 0), 0` keeps the foot planted.
 It may also return a yaw and a swivel of the knee after the pitch. `motion.grid(length, (from, to), hit)` puts extra keys around the blow.
 `hero=dict(attack="ram")` puts your clip in `motion.png`.
+The `sweep` strikes at the moment when the arm is nearest to its area. On long or narrow bodies that is a little before or after the middle of the swing.
 A boss whose arms would swing wider than the gates walks with them closer to the body; `clips=dict(walk=dict(tuck=6))` sets it by hand (0 to 12 degrees).
 
 `bake(..., guard=...)` says what happens when an arm or a head would go through the floor. `True`, the default, turns it out of the floor, whichever way is shortest, and lifts the body only if that is not enough.
@@ -272,6 +435,8 @@ A second blow in the same clip: `motion.second_hit(rig, A, t, ["LeftHand"])` wri
 
 The default deaths suit most bodies: four legs fold or splay until the belly lies on the floor, two legs kneel and topple forward (very short ones just topple), skirts tip over the front hem, many legs are flung out while the body drops between them. Heads are laid down as far as their necks allow.
 Feet do not move until `legsGiveWay` (seconds, in the JSON), then slide less than 1 stud. The body comes to rest on its own shape.
+
+The ready-made death that topples a body turns the feet no further than 78 degrees. Something flat, such as a door or a sign, then rests on its toes. `styles.mirrors.topple` lays it down all the way.
 
 To write your own, let `bake` do the same work:
 
@@ -304,7 +469,7 @@ Without `legsGiveWay` the check goes by the moment the body starts to drop. The 
 - **"the blow stops 1.2 studs above the floor"**: give the boss longer arms, a lower waist or a weapon. Unarmed skirt and multileg bosses nearly always print this; an attack that hits at player height is fine.
 - **A weapon that slams with the wrong end.** Model it pointing forward (+Y) out of the hand while the arm hangs. The slam turns the wrist.
 - **Moving joints and then `reclip`.** It refuses; run `all`.
-- **Editing the kit.** Don't: other agents are using it. Copy a function into your script, and report the fault.
+- **Editing the kit.** Don't: other agents are using it. Copy a function into your script, and report the fault. A new style is a new file and changes nothing else.
 
 ## Known limits
 
@@ -322,6 +487,22 @@ Without `legsGiveWay` the check goes by the moment the body starts to drop. The 
 
 `$K verify <folder>` and `$K motion <folder>` read only the exported files, so a reviewer can run them on any asset. `$K lineup art/sheets/<wave>-shapes.png <folders ...>` shows whether a wave's silhouettes differ.
 Drafts are in `previews/draft/` and can be ignored. Logs are in `logs/`.
+
+## What changed since wave 6
+
+- Four styles: `sugar`, `mirrors`, `neon` and `patchwork`, with surfaces, shape helpers and 14 starting rigs.
+- A rig can bring clips (`rig.clips`) and parts that stand on the floor besides its feet (`rig.stands`, `alsoStands` in the JSON). The motion check measures how far those slide in the walk.
+- `sweep` puts its `hitTime` where the arm is inside the hit area. On a very long or a very narrow boss it could lie just outside, and the check failed. Bosses that passed keep their clips.
+- Settings given in `studs=` that the kit scales anyway, such as `c0`, were divided by the scale twice on big creatures.
+- The draft pictures had black pixels where a colour went below zero.
+- `swatches` paints a ball and a flat plate, and `swatches <out.png> all` makes the sheet of all styles.
+
+## What changed since wave 3
+
+- Every style has its own file, and new ones are found by themselves. Before, all of them were in `lib/paint.py`.
+- `from kit import *` also brings `styles`, and `glows` for style files. The recipes that moved are still there as functions (`wax(...)`, `tin(...)` and so on). Recipes of later styles are not: use their names in a role, or `styles.<key>.<recipe>(...)`.
+- `swatches` also shows a style's recipes that no role uses, and takes styles and recipes together.
+- The fingerprint in the JSON covers the style files too, so it changes when a style is added.
 
 ## What changed since wave 2
 

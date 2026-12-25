@@ -70,7 +70,7 @@ def older(folder):
 
 def main():
     p = argparse.ArgumentParser(prog="kit.sh"); s = p.add_subparsers(dest="cmd", required=True)
-    q = s.add_parser("new", help="start an asset folder"); q.add_argument("folder"); q.add_argument("rig", choices=list(RIG)); q.add_argument("--style", default="waxworks"); q.add_argument("--title")
+    q = s.add_parser("new", help="start an asset folder"); q.add_argument("folder"); q.add_argument("rig", help="%s, or a starting rig of the style" % " ".join(RIG)); q.add_argument("--style", default="waxworks"); q.add_argument("--title")
     for n, h in (("look", "painted views from every side without Blender"), ("anim", "every clip as a strip of poses"), ("precheck", "size, triangle and motion checks before Blender"), ("build", "sculpt, paint and export in Blender"), ("verify", "check the exported GLB and JSON"), ("motion", "play every clip on the GLB and check it"), ("render", "the previews of the exported GLB"), ("clips", "every clip on the exported GLB, without Blender"), ("reclip", "new clips on the finished GLB, no rebuild"), ("all", "precheck, build, render, verify, motion")):
         q = s.add_parser(n, help=h); q.add_argument("folder")
         if n == "look": q.add_argument("--parts", help="only these meshes, comma separated, with finer paint"); q.add_argument("--yaw", type=float, help="one more view: 0 front, 90 right side, 180 back"); q.add_argument("--pitch", type=float, help="and its height: negative looks up from below")
@@ -80,12 +80,14 @@ def main():
         if n == "all": q.add_argument("--force", action="store_true", help="build even if the precheck finds problems")
         if n in ("build", "render", "all"): q.add_argument("--limit", type=int, help="seconds Blender may take")
     q = s.add_parser("lineup", help="silhouettes of many finished assets side by side"); q.add_argument("out"); q.add_argument("folders", nargs="+")
-    q = s.add_parser("swatches", help="every surface recipe on a ball"); q.add_argument("out"); q.add_argument("names", nargs="*")
+    q = s.add_parser("swatches", help="surface recipes on a ball"); q.add_argument("out"); q.add_argument("names", nargs="*", help="styles, recipes, or a recipe of one style such as ink.paper; nothing = every recipe")
     a = p.parse_args(); t0 = time.time(); done = lambda: print("%s took %.0f s" % (a.cmd, time.time() - t0))
     if a.cmd == "new":
+        import styles; from paint import STYLES
+        STYLES[a.style]; rigs = {**RIG, **{n: "styles.%s.%s" % (a.style, c) for n, c in getattr(getattr(styles, a.style), "START", {}).items()}}; assert a.rig in rigs, "there is no rig %s for the %s style; it can start from %s" % (a.rig, a.style, " ".join(rigs))
         f = os.path.abspath(a.folder); [os.makedirs(os.path.join(f, d), exist_ok=True) for d in ("scripts", "logs", "blend", "glb", "previews")]; g = os.path.join(f, "scripts", "sculpt.py")
         if os.path.exists(g): print("already there, left alone:", g); return 1
-        open(g, "w", newline="\n").write(NEW % dict(title=a.title or os.path.basename(f).replace("-", " ").title(), rig=RIG[a.rig], style=a.style)); print("created", g); return 0
+        open(g, "w", newline="\n").write(NEW % dict(title=a.title or os.path.basename(f).replace("-", " ").title(), rig=rigs[a.rig], style=a.style)); print("created", g); return 0
     if a.cmd == "lineup":
         import view, numpy as np
         rows = [view.label(np.concatenate(silhouette(os.path.abspath(f), "", (420, 260)), 1), os.path.basename(os.path.normpath(f))) for f in a.folders]; print("   wrote", view.sheet(rows, 4, os.path.abspath(a.out))); done(); return 0

@@ -1,19 +1,19 @@
 """Everything an asset script needs:  from kit import *
-Sculpting (sdf), paints (paint), rigs (rig), Creature, the modules mesh, shapes and motion, and Python's math."""
+Sculpting (sdf), paints (paint), rigs (rig), Creature, the modules mesh, shapes, motion and styles, and Python's math."""
 import math
 from creature import *
-import mesh, shapes, motion
+import mesh, shapes, motion, styles
 from motion import curve as key, bump, ease, tracks, bake
 
 
-VERSION = "wave 3"                                                                       # change it when the kit changes; it is written into every JSON
+VERSION = "waves 7 to 10"                                                                       # change it when the kit changes; it is written into every JSON
 KIT = os.path.dirname(os.path.abspath(__file__))
 
 
 def fingerprint():
     """Short hash of the kit's own files, so a model can be matched with the copy of the kit that made it (art/kit-versions)."""
     import hashlib
-    return hashlib.sha1(b"".join(open(os.path.join(KIT, n), "rb").read().replace(b"\r\n", b"\n") for n in sorted(os.listdir(KIT)) if n.endswith(".py"))).hexdigest()[:10]
+    return hashlib.sha1(b"".join(open(os.path.join(KIT, d, n), "rb").read().replace(b"\r\n", b"\n") for d in ("", "styles") for n in sorted(os.listdir(os.path.join(KIT, d))) if n.endswith(".py"))).hexdigest()[:10]
 
 
 def sources(folder):
@@ -70,7 +70,7 @@ def record(cr, V, tris, anims, bad, extra):
     s = cr.style; hexs = lambda a: "#%02x%02x%02x" % tuple(int(round(float(x) * 255)) for x in np.clip(a, 0, 1)); g = s.pal.get("mid", "#ff9a2e")
     return dict(asset=cr.id, title=cr.title, kind=cr.kind, style=s.name, sizeClass=cr.size, shoulderHeight=None if sh is None else round(sh, 2), **extra, kit=dict(version=VERSION, fingerprint=fingerprint()), units="1 unit = 1 stud", axes="Blender: +Z up, faces +Y, left = -X. Roblox = (x, z, -y), so it faces -Z.",
                 totalTriangles=sum(tris.values()), overallSizeRoblox=r4((S[0], S[2], S[1])), boundsMinBlender=r4(lo), boundsMaxBlender=r4(hi), texture=dict(file="embedded in the GLB", size=[cr.tex, cr.tex], kind="atlas, base colour only, shared by every mesh"), glowColorSRGB=g if isinstance(g, str) else hexs(g), orientationCheck=cr.asym, notes=cr.notes, problems=bad,
-                weakSpots=[n for n in info if info[n]["weakSpot"]], feet=[l["part"] for l in rig.legs], wheels=[dict(part=w["part"], joint=w["joint"], radius=round(float(w["radius"]), 4)) for w in rig.wheels], heads=[rig.j[h["head"]]["part"] for h in rig.heads if h["head"]], mayTouch=[list(p) for p in cr.touches], meshes=info,
+                weakSpots=[n for n in info if info[n]["weakSpot"]], feet=[l["part"] for l in rig.legs], **({"alsoStands": [p for p in rig.stands if p in rig.parts]} if getattr(rig, "stands", None) else {}), wheels=[dict(part=w["part"], joint=w["joint"], radius=round(float(w["radius"]), 4)) for w in rig.wheels], heads=[rig.j[h["head"]]["part"] for h in rig.heads if h["head"]], mayTouch=[list(p) for p in cr.touches], meshes=info,
                 joints=[dict(name=n, parent=rig.j[n]["parent"], part=rig.j[n]["part"], position=r4(rig.j[n]["pos"]), limitsDegrees={k: list(map(float, a)) for k, a in rig.j[n]["limits"].items()}, overlapRadius=round(rig.j[n]["r"], 3), open=bool(rig.j[n]["open"]), swings=bool(rig.j[n]["dangle"])) for n in rig.order],
                 playback=dict(angles="degrees, CFrame.Angles(rx, ry, rz) order (R = Rx * Ry * Rz), Roblox axes, relative to the rest pose (every part at identity)", formula="world(part) = world(parent part) * CFrame.new(joint) * CFrame.Angles(rx, ry, rz) * CFrame.new(-joint); joint = joints[].position, in the asset's own space (origin on the ground at the centre)",
                               root="root.position (studs) and root.rotation (degrees) go into the first joint, on top of the creature's movement", interpolation="linear between the entries of times (seconds)", riders="meshes whose ridesOn is another part copy that part's CFrame", speed="walk: planted feet move back at groundSpeed studs/s, so play at rate = actualSpeed / groundSpeed"),

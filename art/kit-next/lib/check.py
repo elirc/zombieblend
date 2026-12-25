@@ -210,7 +210,7 @@ def motion_check(ms, js, quick=False):
     """Plays every clip.  ms: {mesh: (V, T, ...)} in Blender axes.  js: the sidecar.  -> list of problems
     Everything that was measured but not judged, or not measured at all, is listed under NOT JUDGED before the verdict."""
     dog = js["kind"] == "dog"; rig = Rig("x", 1, [dict(name=q["name"], parent=q["parent"], part=q["part"], pos=q["position"], limits=q["limitsDegrees"], r=q.get("overlapRadius", .2), open=q.get("open")) for q in js["joints"]]); on = {n: m["ridesOn"] for n, m in js["meshes"].items()}; k = js["shoulderHeight"] / 4.3 if dog else js["overallSizeRoblox"][1] / 11; vox = .055 * max(k, .6) if dog else .10 * k
-    ms = {n: (b2r(q[0]).astype(float), np.asarray(q[1])) for n, q in ms.items()}; solid = {n: Solid(V, T, vox) for n, (V, T) in ms.items()}; par = {q["part"]: (rig.j[q["parent"]]["part"] if q["parent"] else None) for q in rig.j.values()}; bad = []; ov = []; skipped = []; feet = [f for f in js["feet"] if f in ms]; hold = {}; [hold.setdefault(on[n], []).append(n) for n in ms]; print("MOTION", js["asset"]); four = "Chest" in ms and "Hips" in ms; deepest = .42 * k if dog else max(.8 * k, .42 * float(ms["Chest"][0][:, 1].max()) / 4.3 if four else 0)
+    ms = {n: (b2r(q[0]).astype(float), np.asarray(q[1])) for n, q in ms.items()}; solid = {n: Solid(V, T, vox) for n, (V, T) in ms.items()}; par = {q["part"]: (rig.j[q["parent"]]["part"] if q["parent"] else None) for q in rig.j.values()}; bad = []; ov = []; skipped = []; feet = [f for f in js["feet"] if f in ms]; also = [f for f in js.get("alsoStands", []) if f in ms and f not in feet]; hold = {}; [hold.setdefault(on[n], []).append(n) for n in ms]; print("MOTION", js["asset"]); four = "Chest" in ms and "Hips" in ms; deepest = .42 * k if dog else max(.8 * k, .42 * float(ms["Chest"][0][:, 1].max()) / 4.3 if four else 0)
     for q in rig.j.values():                                                             # a ball round every joint inside both neighbours: no rotation can open a gap
         if not q["parent"] or q["open"]: continue
         hinge = max(abs(x) for ax in "yz" for x in q["limits"][ax]) <= 8; p = np.array(q["pos"]) + np.outer(np.linspace(-.15, .15, 9) * k * 4 if hinge else [0], [1, 0, 0]); dep = lambda b: np.max([solid[n].depth(p) for n in hold.get(b, []) if not n.startswith("Armor_")] or [np.zeros(len(p))], 0); m = np.minimum(dep(q["part"]), dep(par[q["part"]])); r = float(m.max()); ov.append((r, q["name"]))
@@ -225,15 +225,15 @@ def motion_check(ms, js, quick=False):
     sub = {n: np.unique(np.round(V, 2 if len(V) > 1500 else 3), axis=0) for n, (V, _) in ms.items()}; bones = sorted(set(on.values())); hz = 20 if quick else 40; rest = {}; loose = {}; heavy_death = []
     ctr = {b: (lambda P: ((P.min(0) + P.max(0)) / 2, float(np.linalg.norm(P - (P.min(0) + P.max(0)) / 2, axis=1).max())))(np.concatenate([sub[n] for n in hold[b]])) for b in bones}
     for an, A in js["animations"].items():
-        sp = A.get("groundSpeed", 0) if not A.get("glides") else 0; ts = np.linspace(0, A["length"], int(A["length"] * hz) + 1); low = (9, None, 0); drift = {f: 0.0 for f in feet}; after = dict(drift); trail = {f: [np.zeros(2)] for f in feet}; prev = {}; deep = {}; tall = 0; wide = 0; dead = an == "death"; gives = legs_give_way(A, rig) if dead else None
+        sp = A.get("groundSpeed", 0) if not A.get("glides") else 0; ts = np.linspace(0, A["length"], int(A["length"] * hz) + 1); low = (9, None, 0); sole = feet + (also if an == "walk" else []); drift = {f: 0.0 for f in sole}; after = dict(drift); trail = {f: [np.zeros(2)] for f in sole}; prev = {}; deep = {}; tall = 0; wide = 0; dead = an == "death"; gives = legs_give_way(A, rig) if dead else None
         for i, t in enumerate(ts):
             W = rig.solve(*sample(A, t if not A["loop"] else min(t, A["length"] - 1e-6))); ylow = {}
             for n in ms:
                 y = sub[n] @ W[on[n]][1, :3] + W[on[n]][1, 3]; ylow[n] = y.min(); tall = max(tall, y.max()); x = sub[n] @ W[on[n]][0, :3] + W[on[n]][0, 3]; wide = max(wide, x.max(), -x.min())
                 if ylow[n] < low[0]: low = (float(ylow[n]), n, float(t))
             fallen = dead and gives is not None and t > gives
-            for f in feet:                                                              # the sole points that stay down between two samples must not travel over the ground.  Counted is how far the foot gets from where it was, so a tremble on the spot is no slide
-                p = sub[f] @ W[f][:3, :3].T + W[f][:3, 3]; p[:, 2] -= sp * t; down = p[:, 1] < .045 * k + .01
+            for f in sole:                                                              # the sole points that stay down between two samples must not travel over the ground.  Counted is how far the foot gets from where it was, so a tremble on the spot is no slide
+                p = sub[f] @ W[on[f]][:3, :3].T + W[on[f]][:3, 3]; p[:, 2] -= sp * t; down = p[:, 1] < .045 * k + .01
                 if f in prev:
                     both = down & prev[f][1] & (np.abs(p[:, 1] - prev[f][0][:, 1]) < .15 / hz)
                     if both.any(): m = (p - prev[f][0])[both][:, [0, 2]]; trail[f].append(trail[f][-1] + m[np.linalg.norm(m, axis=1).argmin()])
@@ -257,10 +257,12 @@ def motion_check(ms, js, quick=False):
                                 if (n, m2) not in rest: rest[(n, m2)] = solid[m2].depth(sub[n])
                                 x = float((solid[m2].depth(q) - rest[(n, m2)]).max())
                                 if x > deep.get((n, m2), (0,))[0]: deep[(n, m2)] = (x, float(t))
+        if an == "walk" and also: print("            it also stands on " + ", ".join("%s, which slides %.3f" % (f, drift[f]) for f in also))
         worst = max(drift.values(), default=0); slid = max(after.values(), default=0); d = sorted(((x, n, t) for n, (x, t) in deep.items() if x > .12 * k), reverse=True); print("   %-8s %.2f s  foot drift %.3f%s  lowest %.2f (%s)  tallest %.1f, %.1f wide%s" % (an, A["length"], worst, " (+ %.2f while falling)" % slid if dead else "", low[0], low[1], tall, 2 * wide, "  speed %.2f" % sp if sp else "")); sink = -.35 * k if dead else -min(.12 * max(k, .8), .15)
         if d: print("            cuts: " + ", ".join("%s into %s %.2f at %.1f s" % (*n, x, t) for x, n, t in d[:4]) + (", and %d smaller" % (len(d) - 4) if len(d) > 4 else ""))
         if low[0] < sink: bad.append("%s: %s goes %.2f under the ground at %.2f s" % (an, low[1], -low[0], low[2]))
-        if worst > .10: bad.append("%s: %s slides %.2f studs while planted%s" % (an, max(drift, key=drift.get), worst, "" if not dead else ", before the legs give way at %.1f s" % gives if gives is not None else " (no moment was found at which the legs give way)"))
+        off = {f: x for f, x in drift.items() if x > (.35 if f in also and par.get(f) is None else .10)}      # the trunk may rock a little on what it sits on
+        if off: bad.append("%s: %s slides %.2f studs while planted%s" % (an, max(off, key=off.get), max(off.values()), "" if not dead else ", before the legs give way at %.1f s" % gives if gives is not None else " (no moment was found at which the legs give way)"))
         if slid > 1.0: bad.append("%s: %s slides %.2f studs while the body falls, limit 1" % (an, max(after, key=after.get), slid))
         blow = [t for _, o in blows(A) for t in o.get("hitWindow", [])]; gate = dog and js["sizeClass"] != "XL"
         if gate and an == "walk" and tall > 6.6: bad.append("walk: %.1f studs tall while it walks; size %s must stay under 6.5 to fit a 7 x 7 opening" % (tall, js["sizeClass"]))
@@ -287,7 +289,7 @@ def motion_check(ms, js, quick=False):
     if loose: skipped.append("deep clipping of swinging parts: " + ", ".join("%s into %s %.2f in %s" % (*n, x, c) for n, (x, c) in sorted(loose.items(), key=lambda q: -q[1][0])[:4]))
     if heavy_death: skipped.append("deep clipping in the death clip: " + top(heavy_death))
     skipped.append("cuts shallower than %.2f studs (listed above as cuts)" % deepest)
-    if not feet and not js.get("wheels"): skipped.append("foot slide: it has no feet")
+    if not feet and not also and not js.get("wheels"): skipped.append("foot slide: it has no feet")
     if "death" not in js["animations"]: skipped.append("death: there is no such clip")
     if quick: skipped.append("this was the quick mesh, not the exported model: clipping reads a little deeper here than on the GLB")
     [print("   PROBLEM", b) for b in bad]; [print("   NOT JUDGED", b) for b in skipped]; print("MOTION", "FAIL" if bad else "PASS, apart from what is listed as NOT JUDGED (%d)" % len(skipped)); return bad
@@ -356,4 +358,4 @@ def precheck(cr, anims=None):
             f = [f for f in mesh_.check(np.concatenate([m.V for m in M]), np.concatenate([m.T + o for m, o in zip(M, np.cumsum([0] + [len(m.V) for m in M]))])) if "open or shared" in f]
             if f: bad.append("%s: %s, because two add() calls put pieces exactly on top of each other" % (n, f[0]))
     rough = {n: cr.rough[n][:2] for n in cr.names()}; on = {n: cr.on(n) for n in cr.names()}; bad += eyes(rough, on, [cr.rig.j[h["head"]]["part"] for h in cr.rig.heads if h["head"]]) + ["note: " + f for f in floating(rough, on, cr.k)]
-    js = record(cr, V, tris, anims, bad, {}); S = hi - lo; print("SIZE %.2f wide %.2f long %.2f tall%s, about %d of %d triangles, %d meshes" % (*S[:2], hi[2], "" if sh is None else ", shoulder %.2f (%s)" % (sh, cr.size), sum(tris.values()), cr.budget, len(tris))); bad += check_hits(js["animations"]); [print("   NOTE" if b.startswith("note") else "   PROBLEM", b) for b in bad + list(getattr(cr, "hit_notes", []))]; return [b for b in bad if not b.startswith("note")] + motion_check({n: cr.rough[n] for n in cr.names()}, js, True)
+    js = record(cr, V, tris, anims, bad, {}); S = hi - lo; print("SIZE %.2f wide %.2f long %.2f tall%s, about %d of %d triangles, %d meshes" % (*S[:2], hi[2], "" if sh is None else ", shoulder %.2f (%s)" % (sh, cr.size), sum(tris.values()), cr.budget, len(tris))); bad += ["note: about %d triangles is over the %d allowed, and verify will refuse the model.  Meshes with a fixed count leave too little for the sculpted parts: take some out" % (sum(tris.values()), cr.budget)] * (sum(tris.values()) > cr.budget) + check_hits(js["animations"]); [print("   NOTE" if b.startswith("note") else "   PROBLEM", b) for b in bad + list(getattr(cr, "hit_notes", []))]; return [b for b in bad if not b.startswith("note")] + motion_check({n: cr.rough[n] for n in cr.names()}, js, True)

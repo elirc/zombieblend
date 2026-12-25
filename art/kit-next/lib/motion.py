@@ -450,6 +450,14 @@ def mark_hit(rig, A, t, parts, radius=None, window=None, into=None, path=None):
     o["hitPoint"] = [round(float(x), 2) for x in c]; o["hitRadius"] = round(float(radius if radius is not None else np.clip(R, .5, most) + HALF_PLAYER), 2); o["hitReach"] = round(float(-min(q[:, 2].min() for q in ([P] + W if path else [P]))), 2); o["hitParts"] = [parts] if isinstance(parts, str) else list(parts); return A
 
 
+def in_reach(rig, A):
+    """For a swing: a long arm may still be out at the side at hitTime, while the hit area lies in front.  Then hitTime moves to the moment in the hit window at which the arm is nearest to hitPoint; otherwise nothing changes."""
+    if not getattr(rig, "hull", None): return A
+    c = np.array(A["hitPoint"])[[0, 2]]; near = lambda t: float(np.hypot(*(_strikes(rig, A, t, A["hitParts"])[:, [0, 2]] - c).T).min())
+    if near(A["hitTime"]) > A["hitRadius"] - .1: A["hitTime"] = round(float(min(np.linspace(*A["hitWindow"], 41), key=near)), 3)
+    return A
+
+
 def second_hit(rig, A, t, parts, window=None, radius=None, path=None):
     """A second blow in the same clip: written to A["secondHit"] with the same fields as the first (hitTime, hitWindow, hitPoint, hitRadius, hitReach).  Further blows go to the list A["moreHits"]."""
     w = [round(float(x), 3) for x in (window or (t - .06, t + .10))]; o = dict(hitTime=round(float(t), 3), hitWindow=w); mark_hit(rig, A, t, parts, radius, w, o, path)
@@ -647,7 +655,7 @@ def sweep(rig, arm="Left", pace=1.0, wind=1.5, lift=72, turn=1.0):
             y = -.30 * L - sink; q = tracks(t, pos=[(0, (0, y, 0)), (up, (.35 * m * r, y - .40 * L, .25 * r)), (mid, (0, y - .62 * L, 0)), (end, (-.40 * m * r, y - .55 * L, -.30 * r)), (T, (0, y, 0))], rot=[(0, 0), (up, q3(0, -14, -2)), (end, q3(0, 13, 2)), (T, 0)], Waist=[(0, -8), (up, q3(-6, -36, -6)), (mid, q3(-10, 2, -8)), (end, q3(-13, 40, -5)), (end + .5 * p, q3(-11, 36, -2)), (T, -8)], Neck=[(0, 7), (up, q3(2, 26)), (end, q3(6, -20)), (T, 7)], Jaw=[(0, -6), (up, -26), (end, -8), (T, -6)])
             q.update({"Arm" + s: curve(t, [(0, A0), (.35 * up, (0, 6, 36)), (up, (0, -26, lift)), (mid, (0, 20, lift + 3)), (end, (0, 56, lift - 2)), (end + .45 * p, (4, 48, lift * .75)), (T, A0)]), "Elbow" + s: curve(t, [(0, E0), (up, 38), (mid, 6), (end, 12), (T, E0)]), "Wrist" + s: curve(t, [(0, W0), (up, -20), (mid, 8), (T, W0)]), "Arm" + o: curve(t, [(0, A0), (up, (32, 0, 18)), (end, (-28, 0, 28)), (T, A0)]), "Elbow" + o: curve(t, [(0, E0), (up, 36), (T, E0)])}); return q
         return bake(rig, "sweep", T, grid(T, (up, end), mid), body, _foot_step(rig, m, .7, .15 * up, .6 * up, end + .5 * p, end + 1.1 * p), windUpEnds=round(up, 3), hitTime=round(mid, 3), hitWindow=[round(up + .1 * p, 3), round(end, 3)], events=[dict(t=0.0, name="WindUp"), dict(t=round(up, 3), name="Swing"), dict(t=round(end, 3), name="SwingEnd"), dict(t=round(T, 3), name="Recovered")])
-    A = fit(make, rig, "sweep"); return mark_hit(rig, A, mid, sum((_under(rig, a["sh"]) for a in rig.arms if a["side"] == m), []), path=True)
+    A = fit(make, rig, "sweep"); return in_reach(rig, mark_hit(rig, A, mid, sum((_under(rig, a["sh"]) for a in rig.arms if a["side"] == m), []), path=True))
 
 
 def stomp(rig, pace=1.0, name="stomp", rise=1.0):
@@ -867,10 +875,26 @@ DOG = dict(walk=walk, bite=bite, howl=howl, death=death)
 BOSS = dict(walk=walk, slam=slam, sweep=sweep, stagger=stagger, death=death)
 
 
+def _with(fn, settings):
+    """A rig's own clip with other settings."""
+    hr = settings.get("hitRadius"); kw = {k: x for k, x in settings.items() if k != "hitRadius"}
+
+    def make(rig):
+        r = fn(rig, **kw); A = r[0] if isinstance(r, tuple) else r
+        if hr is not None: A["hitRadius"] = round(float(hr), 2)
+        return A
+    return make
+
+
 def clips(rig, kind, change=None):
     """The default set for a "dog" or "boss".  change: {clip: dict(settings)} adjusts a default, {clip: function(rig)} replaces it or adds a new one, {clip: None} leaves it out.
-    Any attack also takes hitRadius=<studs> among its settings, to set the radius by hand."""
-    base = dict(DOG if kind == "dog" else BOSS); change = dict(change or {})
+    Any attack also takes hitRadius=<studs> among its settings, to set the radius by hand.
+    A rig may bring clips of its own in rig.clips, written the same way.  They count as the defaults for that rig: change can adjust them ({"slam": dict(pace=1.2)} goes to the rig's own slam), replace them or leave them out."""
+    base = dict(DOG if kind == "dog" else BOSS); own = dict(getattr(rig, "clips", None) or {}); change = {**own, **(change or {})}
+    for n, c in own.items():
+        u = change[n]
+        if u is c or callable(u) or u is None: continue
+        change[n] = {**c, **u} if isinstance(c, dict) else _with(c, u) if callable(c) else u
     if kind != "dog" and not rig.arms and rig.base == "quad": base = dict(walk=walk, stomp=stomp, bite=bite, stagger=stagger, death=death)
     out = {}
     for n in list(base) + [c for c in change if c not in base]:
