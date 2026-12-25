@@ -26,7 +26,7 @@
  "notes": [],
  "problems": [],
  "weakSpots": [
-  "Glow_Core"
+  "Weak_Core"
  ],
  "feet": [
   "LeftFrontPaw",
@@ -419,8 +419,8 @@
    "centerRoblox": [1.3971, 2.902, 3.505],
    "sizeRoblox": [2.0742, 1.236, 2.51]
   },
-  "Glow_Core": {
-   "role": "glow",
+  "Weak_Core": {
+   "role": "weak",
    "ridesOn": "Hips",
    "breakable": false,
    "weakSpot": true,
