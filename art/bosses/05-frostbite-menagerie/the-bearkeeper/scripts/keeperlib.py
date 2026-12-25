@@ -29,15 +29,16 @@ class Locks:
 
     def mesh(self): return self.m
 
-    def paint(self, root="#1a1416", mid="#4b3a36", tip="#b7c9d6", frost=.5, seed=0):
-        a, b, k = np.array(self.a, F), np.array(self.b, F), np.array(self.k, F); ab = b - a; L2 = (ab * ab).sum(1)
+    def paint(self, root="#1a1416", mid="#4b3a36", tip="#b7c9d6", frost=.5, edge=.40, calm=0.0, seed=0):
+        """calm: how much less frost there is half way down the coat, between the snowed-on shoulders and the iced hem."""
+        a, b, k = np.array(self.a, F), np.array(self.b, F), np.array(self.k, F); k = k - calm * np.exp(-((a[:, 2] - 6.0) / 2.3) ** 2); ab = b - a; L2 = (ab * ab).sum(1)
 
         def f(P, N, c):
             t = np.empty(len(P), F); j = np.empty(len(P), int)
             for i in range(0, len(P), 6000): q = P[i:i + 6000, None] - a[None]; u = np.clip((q * ab[None]).sum(2) / L2, 0, 1); d = ((q - u[..., None] * ab[None]) ** 2).sum(2); x = d.argmin(1); j[i:i + 6000] = x; t[i:i + 6000] = u[np.arange(len(x)), x]
             v_ = noise(np.stack([j * .73, j * 0 + 1.7, j * 0], 1).astype(F), 1.0, seed + 3); dr = ab[j] / np.sqrt(L2[j])[:, None]; s = np.cross(dr, N); x = ((P - a[j]) * unit(s)).sum(1); g = noise(np.stack([x * 6.5 + j * 3.1, t * 1.3, j * .9], 1).astype(F), 1.0, seed + 5)
             col = mix(fillcol(P, root), H(mid), step(.0, .45, t + .25 * (g - .5))); col = col * (.72 + .5 * v_ + .35 * (g - .5))[:, None]; fr = step(1.02 - .62 * frost, 1.12 - .25 * frost, t + .55 * (g - .5) + .28 * (v_ - .5) + .16 * np.clip(N[:, 2], -1, 1) + (k[j] - 1)); col = mix(col, H(tip), fr * .92)
-            return mix(mix(col, H(root), .5 * c["cav"]), H(tip), .40 * c["edge"])
+            return mix(mix(col, H(root), .5 * c["cav"]), H(tip), edge * c["edge"])
         return f
 
 
@@ -129,7 +130,27 @@ class Flail:
     Left alone the ball hangs and swings like the weight it is, rests on the floor and is dragged when the chain is taut.  A phase (t0, t1, fn) carries it by hand: fn(t, tip, start) -> place of its middle; it can never get further from the tip than the chain is long.
     home: where the ball is in the first frame of the walk.  The walk is baked first; the other clips start there and are brought back there at the end, so that the game can blend."""
     def __init__(self, pts, centre, axis, rball, thick=.13, block=()):
-        self.pts, self.c0, self.axis, self.r, self.thick, self.block = np.array(pts, float), np.asarray(centre, float), unit(np.asarray(axis, float)), rball, thick, list(block); self.phases, self.home, self.back = [], None, 1.5
+        self.pts, self.c0, self.axis, self.r, self.thick, self.block = np.array(pts, float), np.asarray(centre, float), unit(np.asarray(axis, float)), rball, thick, list(block); self.phases, self.home, self.back = [], None, 1.5; self.spikes = []
+
+    @staticmethod
+    def _turn(was, d, G):
+        """Carries a link on from its last key by the shortest turn.  Whatever twist adds up is taken out slowly, so it neither spins nor snaps round."""
+        if was is None: return G
+        d0, G0 = was; T = turn_to(d0, d) @ G0; R = G @ T.T; w = A(R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]) / 2; f = np.degrees(np.arctan2(w @ d, (np.trace(R) - 1) / 2)); return np.array(axis_rot(d, float(np.clip(f, -7, 7))), float) @ T
+
+    @staticmethod
+    def _links(h, p, LL):
+        """Links of fixed length from the handle h to the ball p[-1], close to where they were; folds them if there is too much chain."""
+        n = len(p) - 2; c = p[-1].copy(); q = p.copy(); side = unit(np.cross(c - h, A(0, 0, 1)) + A(1e-6, 0, 0))
+        for go in range(6):
+            for x in range(120):
+                q[-1] = c
+                for k in range(n, 0, -1): d = q[k] - q[k + 1]; q[k] = q[k + 1] + d * LL[k] / max(np.linalg.norm(d), 1e-9); q[k][2] = max(q[k][2], .12)
+                q[0] = h
+                for k in range(n + 1): d = q[k + 1] - q[k]; q[k + 1] = q[k] + d * LL[k] / max(np.linalg.norm(d), 1e-9)
+                if np.linalg.norm(q[-1] - c) < 4e-3: return q
+            for k in range(1, n + 1): q[k] = q[k] + side * (.05 + .10 * go) * sn(pi * k / (n + 1))                    # a straight row of links cannot fold: bend it into an arc
+        return q
 
     def __call__(self, rig, fr, times, T, loop, rope, speed=0.0, hz=150, it=16, grav=30.0):
         N = rope["links"]; n = len(N); P0 = self.pts; L = np.linalg.norm(np.diff(P0, axis=0), axis=1); Le = float(np.linalg.norm(self.c0 - P0[-1])); full = (L.sum() + Le) * .9985; hand = rig.j[rig.j[N[0]]["parent"]]["part"]; times = np.asarray(times, float); m = max(int(round(T * hz)), 2); dt = T / m; at = []; drop = set(rope["joints"])
@@ -170,14 +191,18 @@ class Flail:
         w_ = max(int(round(.035 / dt)), 1); kern = np.exp(-.5 * (np.arange(-3 * w_, 3 * w_ + 1) / w_) ** 2); kern /= kern.sum()                  # iron does not flutter
         for k in range(1, n + 1):
             for a in range(3): x = rec[:, k, a]; pad = np.r_[x[-3 * w_ - 1:-1], x, x[1:3 * w_ + 1]] if loop else np.pad(x, 3 * w_, mode="edge"); rec[:, k, a] = np.convolve(pad, kern, "valid")
-        for i in range(m + 1):
-            p = rec[i]; h, c = tip[i], p[-1].copy()
-            for x in range(200):
-                p[0], p[-1] = h, c; worst = 0; p[1:-1, 2] = np.maximum(p[1:-1, 2], self.thick)
-                for k in list(range(n + 1)) + list(range(n, -1, -1)): d = p[k + 1] - p[k]; l = max(np.linalg.norm(d), 1e-9); worst = max(worst, abs(l - LL[k])); w0, w1 = float(k > 0), float(k < n); f = d * (l - LL[k]) / l / max(w0 + w1, 1); p[k] += f * w0; p[k + 1] -= f * w1
-                if worst < 2e-3: break
-        self.path = rec; ro = lambda v_: B3 @ np.asarray(v_, float); D0 = [unit(ro(P0[k + 1] - P0[k])) for k in range(n)] + [unit(ro(self.c0 - P0[-1]))]; ref = [ro(self.axis)] + D0[:-1]; last = {j: np.zeros(3) for j in N + ["Ball"]}; back = [turn_to(ref[k], D0[k]).T for k in range(n + 1)]
-        for t, f in zip(times, fr):
-            i = int(round(min(t / dt, m))); up = rig.solve({j: x for j, x in f[2].items() if j not in drop}, (f[0], f[1]))[hand][:3, :3]; x = rec[i]
-            for k, j in enumerate(N + ["Ball"]): d = up.T @ unit(ro(x[k + 1] - x[k])); G = turn_to(ref[k], d) @ back[k]; e = near(to_euler(G), last[j]); last[j] = f[2][j] = e; up = up @ G      # measured from the piece before, so the twist never adds up
+        ro = lambda v_: B3 @ np.asarray(v_, float); D0 = [unit(ro(P0[k + 1] - P0[k])) for k in range(n)] + [unit(ro(self.c0 - P0[-1]))]; ref = [ro(self.axis)] + D0[:-1]; back = [turn_to(ref[k], D0[k]).T for k in range(n + 1)]; ups = [rig.solve({j: x for j, x in f[2].items() if j not in drop}, (f[0], f[1]))[hand][:3, :3] for f in fr]; sp = np.array([ro(q) for q in self.spikes]) if len(self.spikes) else np.zeros((1, 3))
+        for again in range(5):
+            for i in range(m + 1):
+                x = self._links(tip[i], rec[i], LL)
+                if i and np.linalg.norm(x - rec[i - 1], axis=1).max() > .30: s_ = rec[i - 1].copy(); g = np.linspace(0, 1, n + 2)[:, None]; s_ += (tip[i] - s_[0]) * (1 - g) + (rec[i][-1] - s_[-1]) * g; y = self._links(tip[i], s_, LL); x = min((x, y), key=lambda q: np.linalg.norm(q - rec[i - 1], axis=1).max())          # a slack chain keeps the way it folds
+                rec[i] = x
+            last = {j: np.zeros(3) for j in N + ["Ball"]}; was = {}; low = np.zeros(len(times))
+            for z, (t, f) in enumerate(zip(times, fr)):
+                up = ups[z]; x = rec[int(round(min(t / dt, m)))]
+                for k, j in enumerate(N + ["Ball"]): d = up.T @ unit(ro(x[k + 1] - x[k])); G = self._turn(was.get(j), d, turn_to(ref[k], d) @ back[k]); was[j] = (d, G); e = near(to_euler(G), last[j]); last[j] = f[2][j] = e; up = up @ G
+                low[z] = max(0.0, -.03 - (x[-1][2] + (sp @ up.T)[:, 1].min()))                       # how far its lowest spike is in the floor
+            if low.max() < .04: break
+            g = np.interp(np.arange(m + 1) * dt, times, low); w_ = max(int(round(.05 / dt)), 1); pad = np.pad(g, w_, mode="edge"); rec[:, -1, 2] += np.max([pad[q:q + m + 1] for q in range(2 * w_ + 1)], 0) * 1.05
+        self.path = rec
         if loop: fr[-1][2].update({j: near(fr[0][2][j], fr[-1][2][j]) for j in rope["joints"]})

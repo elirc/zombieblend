@@ -49,7 +49,7 @@ def build_rig():
     for n, (a, w, z) in SKIRTS.items(): r.add("Coat" + n, "Root", on_bell(a, z) * A(.93, .93, 1), limits=dict(x=(-95, 95), y=(-30, 30), z=(-95, 95)), r=.24, dangle=dict(stiff=.95, damp=.32, hang=.60, max=60))
     r.rope("Chain", "RightHand", LINKS, r=.12); free = {k: (-1440, 1440) for k in "xyz"}; [r.limit(j, **free) for j in r.ropes[-1]["joints"]]; r.add("Ball", "Chain%d" % NL, LINKS[-1], limits=dict(free), r=.12, dangle=dict(rope=True, clear=False))
     q = r.ropes[-1]; q["links"] = list(q["joints"]); q["joints"] = q["joints"] + ["Ball"]
-    r.flail = Flail(LINKS, BALL, GRIP, RBALL + .10, block=[("LowerTorso", A(0, -.1, 3.6), 2.3), ("UpperTorso", A(0, 0, 7.6), 2.5), ("Head", HC, 1.3)]); motion.drag = r.flail; return r
+    r.flail = Flail(LINKS, BALL, GRIP, RBALL + .22, thick=.19, block=[("LowerTorso", A(0, -.1, 3.6), 2.3), ("LowerTorso", A(0, .1, 2.0), 2.75), ("UpperTorso", A(0, 0, 7.6), 2.5), ("Head", HC, 1.3)]); motion.drag = r.flail; return r
 
 
 def paints():
@@ -57,9 +57,9 @@ def paints():
 
     def under(P, N, c):
         """Short fur between the clumps."""
-        s = stretch(P); col = mix(fillcol(P, "#191315"), H("#4a3934"), step(.30, .68, s)); col = mix(col, H("#a9bccb"), step(.66, .80, s + .22 * np.clip(N[:, 2], 0, 1)) * .7); return mix(col, H("#120e10"), .6 * c["cav"])
+        s = stretch(P); col = mix(fillcol(P, "#130e10"), H("#5a453c"), step(.34, .64, s)); col = mix(col, H("#a9bccb"), step(.66, .80, s + .22 * np.clip(N[:, 2], 0, 1)) * .7); return mix(col, H("#120e10"), .6 * c["cav"])
 
-    def stretch(P): return fbm(P * np.array([1, 1, .28], F), 2.6, 7, 3)
+    def stretch(P): return fbm(P * np.array([1, 1, .20], F), 4.0, 7, 3)
 
     def lining(P, N, c):
         """Quilted silk, the only warm thing on him."""
@@ -81,7 +81,7 @@ def lit(f, reach=2.1, k=.85):
     return g
 
 
-FUR = dict(root="#171113", mid="#4d3a34", tip="#b4c8d7", frost=.50); TRIM = dict(root="#4c5361", mid="#a5b1be", tip="#eef5fa", frost=.62)
+FUR = dict(root="#150f12", mid="#553f37", tip="#b4c8d7", frost=.50, edge=.16, calm=.30); TRIM = dict(root="#4c5361", mid="#a5b1be", tip="#eef5fa", frost=.62)
 
 
 # ---------------------------------------------------------------- body
@@ -100,7 +100,7 @@ def body(cr, p, st):
     K = Locks(); fur_row(K, coat0, 9.75, np.linspace(74, 286, 14), 1.80, .36, .20, seed=3, lift=.30, sink=.2); fur_row(K, coat0, 10.25, np.linspace(80, 280, 10), 1.5, .36, .20, seed=4, lift=.30, sink=.2); cr.add("Fur_Back", K.mesh(), K.paint(**{**FUR, "frost": .62}, seed=2), on="UpperTorso", crease=50)
     # the collar: a roll of white fur that stands up behind his head
     path = [A(1.35, 1.72, 9.35), A(1.70, 1.10, 9.95), A(1.80, .20, 10.45), A(1.25, -.80, 10.85), A(0, -1.20, 11.00), A(-1.25, -.80, 10.95), A(-1.85, .20, 10.55), A(-1.74, 1.10, 10.00), A(-1.38, 1.72, 9.35)]
-    cr.add("Fur_Collar", lambda P: curve(P, path, [.38, .54, .66, .74, .78, .74, .66, .54, .38], 3) + lumps(P, 9, .06, 1.3), lit(K0(p, TRIM)), on="UpperTorso", tris=380, voxel=.085)
+    cr.add("Fur_Collar", lambda P: curve(P, path, [.38, .54, .66, .74, .78, .74, .66, .54, .38], 3) + lumps(P, 9, .06, 1.3), lit(K0(p, TRIM)), on="UpperTorso", tris=320, voxel=.085)
     K = Locks(); rnd = np.random.default_rng(6); S = spline(path, 5)
     for i in range(2, len(S) - 2, 2):
         d = unit(S[i + 1] - S[i - 1]); c = S[i]; o = unit(c - A(0, .5, 10.0) + A(0, 0, .30)); o = unit(o - d * (o @ d)); back = float(np.clip((.9 - c[1]) / 2, 0, 1))
@@ -157,36 +157,37 @@ def head(cr, p, st):
     c = lambda x, y, z: HC + A(x, y, z)
 
     def skull(P):
-        q = sym(P); d = ellipsoid(P, HC, (.80, .88, .98)); d = smin(d, ellipsoid(P, c(0, .24, -.62), (.52, .58, .52)), .22); d = smin(d, ellipsoid(q, c(.46, .54, -.14), (.27, .28, .22)), .14); d = smin(d, curve(P, [c(0, .80, .26), c(0, 1.10, .02), c(.03, 1.22, -.24)], [.13, .19, .22], 3), .10); d = sub(d, ellipsoid(q, c(.36, .92, .08), (.25, .30, .19)), .07); d = sub(d, ellipsoid(q, c(.52, .72, -.52), (.18, .22, .28)), .12); d = smin(d, capsule(q, c(.10, .90, .24), c(.66, .66, .40), .15, .11), .08); return smin(d, capsule(P, NK + A(0, -.1, -.2), HC + A(0, -.1, -.4), .58, .55), .15)
-    cr.add("Head", skull, p["flesh"], tris=560, voxel=.045); cr.add("Glow_Eyes", sum((M.ball(c(s * .35, .74, .08), (.17, .15, .14), 8, 5) for s in (-1, 1)), None), p["eye"], on="Head")
+        q = sym(P); d = ellipsoid(P, HC, (.80, .88, .98)); d = smin(d, ellipsoid(P, c(0, .28, -.72), (.62, .60, .46)), .22); d = smin(d, ellipsoid(P, c(0, .74, -.98), (.34, .20, .19)), .14); d = smin(d, ellipsoid(q, c(.46, .54, -.14), (.27, .28, .22)), .14); d = smin(d, capsule(P, c(0, .82, .20), c(0, .95, -.04), .10, .13), .10); d = smin(d, ellipsoid(P, c(0, .98, -.12), (.22, .17, .15)), .07); d = smin(d, ellipsoid(q, c(.19, .90, -.17), (.12, .12, .11)), .06); d = sub(d, ellipsoid(q, c(.36, .92, .08), (.25, .30, .19)), .07); d = sub(d, ellipsoid(q, c(.52, .72, -.52), (.18, .22, .28)), .12); d = smin(d, capsule(q, c(.10, .90, .24), c(.66, .66, .40), .15, .11), .08); return smin(d, capsule(P, NK + A(0, -.1, -.2), HC + A(0, -.1, -.4), .58, .55), .15)
+    cr.add("Head", skull, p["flesh"], tris=500, voxel=.045); cr.add("Glow_Eyes", sum((M.ball(c(s * .35, .74, .08), (.17, .15, .14), 8, 5) for s in (-1, 1)), None), p["eye"], on="Head")
     # moustache: two horns of ice that grew where his breath froze
     ice = None
     for s in (-1, 1):
         ice = M.sweep([c(s * .02, 1.10, -.44), c(s * .44, 1.10, -.50), c(s * .92, .92, -.86), c(s * 1.30, .86, -1.42), c(s * (1.42 if s > 0 else 1.55), .94, -2.05)], [.20, .27, .24, .16, 0], 5) + ice; ice = M.sweep([c(s * .16, .88, .34), c(s * .52, .84, .46), c(s * .92, .62, .42), c(s * 1.18, .46, .20)], [.12, .16, .12, 0], 4) + ice
-        for i, (x, L) in enumerate(((.30, .62), (.62, .85), (.95, .60))): ice = M.shard(c(s * x, 1.02 - .16 * x, -.55 - .30 * x), c(s * (x + .02), 1.04 - .10 * x, -.75 - .30 * x - L), .13, 4, i) + ice
-    for i, (x, L) in enumerate(((-.30, .75), (-.10, 1.25), (.14, 1.00), (.34, .65))): ice = M.shard(c(x, .74 - .5 * abs(x), -.92), c(x * .9, .86, -1.0 - L), .17, 4, 8 + i) + ice
+        for i, (x, L) in enumerate(((.42, .42), (.74, .62), (1.02, .50))): ice = M.shard(c(s * x, 1.02 - .16 * x, -.55 - .30 * x), c(s * (x + .02), 1.04 - .10 * x, -.75 - .30 * x - L), .13, 4, i) + ice
     cr.add("Head", ice, p["icicle"], crease=32)
-    # the hat: a tall trainer's hat of the same fur, frozen while it stood on end, with the flaps still where the wind left them
-    up = unit(A(.15, -.20, 1)); o = c(0, -.08, .40); B = np.stack([unit(np.cross(A(0, 1, 0), up)), unit(np.cross(up, unit(np.cross(A(0, 1, 0), up)))), up], 1); at = lambda x, y, z: o + B @ A(x, y, z)
-    crown = M.lathe(at(0, 0, -.05), at(0, 0, 1), [(0, .98), (.35, 1.04), (.95, 1.02), (1.38, 1.08), (1.52, .85), (1.56, .3)], 9, B[:, 1]); cr.add("Head", crown, p["under"], crease=45); K = Locks(); rnd = np.random.default_rng(12); D = Locks()
-    for i, a in enumerate(np.linspace(0, 2 * pi, 13, endpoint=False)): r = 1.06; fr = cs(a) > .2; K.add(at(r * sn(a), r * cs(a), .02 if not fr else .06), at((r + .22) * sn(a + .1), (r + .22) * cs(a + .1), (.62 if not fr else .90) + rnd.uniform(-.12, .16)), B @ A(sn(a), cs(a), 0), .31, .20, .06)
-    for z, m, L, w in ((.50, 8, .95, .46), (1.08, 8, .80, .50)):
-        for i in range(m): a = 2 * pi * (i + .5 * (z > 1)) / m + rnd.uniform(-.10, .10); r = .98 + .06 * (z > 1); D.add(at(r * sn(a), r * cs(a), z), at((r + .20) * sn(a + .15), (r + .20) * cs(a + .15), z + L * rnd.uniform(.78, 1.10)), B @ A(sn(a), cs(a), 0), w, .20, .07)
-    cr.add("Head", D.mesh(), D.paint(**{**FUR, "frost": .42}, seed=16), crease=50)
-    for s, d, L in ((-1, A(-1, -.05, .30), 1.85), (1, A(.75, -.12, -.62), 1.35)):          # his left one stands straight out, the right one is torn and hangs
-        b = at(s * .92, -.05, .18); d = unit(d); e = np.cross(d, A(0, 1, 0)); cr.add("Head", M.sheet([[b + d * L * t + A(0, y * w, 0) + e * s * .08 * sn(t * 3) for y in (-1, 0, 1)] for t, w in ((0, .36), (.35, .46), (.75, .42), (1, .22))], .20), p["leather"], crease=50)
-        for t in (.25, .55, .85):
-            for y in (-1, 1): q = b + d * L * t + A(0, y * .36, 0); K.add(q, q + d * .55 + A(0, y * .16, -.06), A(0, y, .3), .20, .14, .03)
-        q = b + d * L * .9; K.add(q, q + d * .60, (0, 0, 1), .26, .15, .03)
-    cr.add("Head", K.mesh(), K.paint(**TRIM, seed=15), crease=50); cr.add("Head", M.shard(at(-.25, -.10, 1.35), at(-.42, -.24, 1.92), .42, 5, 3) + M.shard(at(.30, .15, 1.35), at(.48, .12, 1.80), .36, 5, 4), p["ice"], crease=30)
+    # the hat: a low trapper's hat, tipped back, with the flaps still where the wind left them on the last night: one straight up in the air, one torn and hanging
+    up = unit(A(.16, -.26, 1)); o = c(0, -.08, .40); e1 = unit(np.cross(A(0, 1, 0), up)); B = np.stack([e1, unit(np.cross(up, e1)), up], 1); at = lambda x, y, z: o + B @ A(x, y, z)
+    crown = M.lathe(at(0, 0, -.05), at(0, 0, 1), [(0, .98), (.30, 1.06), (.72, 1.04), (1.00, .82), (1.10, .3)], 9, B[:, 1]); cr.add("Head", crown, p["under"], crease=45); K = Locks(); rnd = np.random.default_rng(12); D = Locks()
+    for i, a in enumerate(np.linspace(0, 2 * pi, 13, endpoint=False)): r = 1.06; fr = cs(a) > .2; K.add(at(r * sn(a), r * cs(a), .02 if not fr else .04), at((r + .22) * sn(a + .1), (r + .24) * cs(a + .1), (.50 if not fr else .92) + rnd.uniform(-.10, .14)), B @ A(sn(a), cs(a), 0), .32, .20, .06)
+    for z, m, r, dr, L, w in ((.42, 8, 1.02, .22, .80, .48), (.92, 5, .60, .10, .55, .46)):
+        for i in range(m): a = 2 * pi * (i + .5 * (z < .6)) / m + rnd.uniform(-.10, .10); D.add(at(r * sn(a), r * cs(a), z), at((r + dr) * sn(a + .25), (r + dr) * cs(a + .25), z + L * rnd.uniform(.78, 1.12)), B @ A(sn(a), cs(a), 0), w, .20, .07)
+    cr.add("Head", D.mesh(), D.paint(**{**FUR, "frost": .36}, seed=16), crease=50); silk = lambda P, N, k: step(.0, .3, N[:, 1])
+    for path, W in (([at(-.88, .05, .22), at(-1.46, .02, .60), at(-2.04, -.04, .92), at(-2.72, -.12, 1.10)], (.40, .56, .60, .36)), ([at(.86, .10, .24), at(1.40, .22, -.10), at(1.72, .42, -.78), at(1.76, .60, -1.50)], (.38, .46, .48, .30))):
+        T = [unit(path[min(i + 1, 3)] - path[max(i - 1, 0)]) for i in range(4)]; E = [unit(np.cross(t, A(0, 1, 0))) for t in T]; cr.add("Head", M.sheet([[q + e * y * w + A(0, .10 * (1 - y * y), 0) for y in (-1, 0, 1)] for q, e, w in zip(path, E, W)], .20), blend(p["leather"], p["lining"], silk), crease=50)
+        for i in (1, 2, 3):
+            for y in (-1, 1): q = path[i] + E[i] * y * (W[i] - .06) + T[i] * (-.22 if i < 3 else -.10); K.add(q, q + T[i] * rnd.uniform(.42, .60) + E[i] * y * rnd.uniform(.16, .30), A(0, 1, .2), .21, .16, .03)
+        q = path[3] - T[3] * .10; K.add(q, q + T[3] * .62, A(0, 1, .2), .28, .17, .03)
+    cr.add("Head", K.mesh(), K.paint(**TRIM, seed=15), crease=50); cr.add("Head", M.shard(at(.34, -.10, .85), at(.52, -.22, 1.52), .36, 5, 3) + M.shard(at(.62, .20, .75), at(.92, .22, 1.28), .28, 5, 4), p["ice"], crease=30)
 
 
 # ---------------------------------------------------------------- arms
-def sleeve(cr, n, a, b, r0, r1, p, seed, rows, bulge=.0):
+def sleeve(cr, n, a, b, r0, r1, p, seed, rows, bulge=.0, cap=False):
     d = unit(b - a); L = float(np.linalg.norm(b - a)); f = lambda P: smin(capsule(P, a, b, r0, r1), ellipsoid(P, a + d * L * .35, (r0 + bulge,) * 3), .2) + lumps(P, seed, .05, 1.2); cr.add(n, f, p["under"], tris=180, voxel=.09); K = Locks(); B = np.asarray(frame(d), float); rnd = np.random.default_rng(seed)
     for t, m, l in rows:
         for i in range(m):
             q = 2 * pi * (i + .5 * (int(t * 10) % 2)) / m + rnd.uniform(-.12, .12); g = B @ A(cs(q), sn(q), 0); r = r0 + (r1 - r0) * t + bulge * .5; fall = unit(d * .8 + A(0, 0, -.45)); fall = unit(fall - g * min(fall @ g, 0)); K.add(a + d * L * t + g * (r - .12), a + d * L * t + g * (r + .10) + fall * l * rnd.uniform(.8, 1.2) + g * .12, g, .31, .16, .06)
+    if cap:                                                                              # the round of the shoulder shows as soon as the arm swings out
+        for i in range(6): q = 2 * pi * (i + .3) / 6; g = B @ A(cs(q), sn(q), 0); K.add(a - d * r0 * .80 + g * .30, a - d * .05 + g * (r0 + .22), g - d, .46, .20, n=1)
     cr.add(n, K.mesh(), K.paint(**FUR, seed=seed), crease=50, ball=False); return d, L, B
 
 
@@ -203,7 +204,7 @@ def fist(C, X, S, k=1.0):
 
 def arms(cr, p, st):
     for s, n in ((-1, "Left"), (1, "Right")):
-        sleeve(cr, n + "UpperArm", SH[s], EL[s], 1.02, .84, p, 30 + s, ((.05, 7, 1.45), (.52, 6, 1.35)), .10); d, L, B = sleeve(cr, n + "LowerArm", EL[s], WR[s] - unit(WR[s] - EL[s]) * .30, .84, .86, p, 34 + s, ((.12, 6, 1.25),))
+        sleeve(cr, n + "UpperArm", SH[s], EL[s], 1.02, .84, p, 30 + s, ((.05, 7, 1.45), (.52, 6, 1.35)), .10, True); d, L, B = sleeve(cr, n + "LowerArm", EL[s], WR[s] - unit(WR[s] - EL[s]) * .30, .84, .86, p, 34 + s, ((.06, 6, 1.05), (.42, 6, 1.0)))
         c = WR[s] - d * .42; K = Locks()                                                 # cuffs of white fur
         cr.add(n + "LowerArm", M.ring(c, .80, .27, d, 12, 5), K0(p, TRIM), crease=70, ball=False)
         for i in range(11): q = 2 * pi * i / 11; g = B @ A(cs(q), sn(q), 0); K.add(c + g * .86 - d * .1, c + g * 1.12 + d * (.52 if i % 2 else .30), g, .26, .17, .05)
@@ -249,9 +250,9 @@ def flail(cr, p, st):
     for d in D:
         if d[2] < .45 and all(np.arccos(np.clip(d @ e, -1, 1)) > .62 for e in keep): keep.append(d)
     for i, d in enumerate(keep[:15]): L = rnd.uniform(.30, .66); t = unit(d + A(0, 0, -.15)); ice = M.shard(c + d * r * .80, c + d * r * .98 + t * L * (.6 if d[2] < -.7 else 1), rnd.uniform(.26, .42), 5, 60 + i) + ice
-    cr.add("Weapon_BallIce", ice, p["ice"], on="Ball", crease=30)
+    cr.add("Weapon_BallIce", ice, p["ice"], on="Ball", crease=30); cr.rig.flail.spikes = ice.V - c
 
 
 def make():
-    rig = build_rig(); st, p = paints(); cr = Creature("The Bearkeeper", rig, st, asym="the flail with the painted ball is in his RIGHT hand; his LEFT hand holds the coat shut, and the tall drift of ice is on his LEFT shoulder", clips=make_clips(rig, dict(SH=SH, EL=EL, WR=WR, FIST=FIST, GRIP=GRIP)), hero=dict(clip="walk", t=.4, yaw=38, pitch=3, attack="balldrop"))
+    rig = build_rig(); st, p = paints(); cr = Creature("The Bearkeeper", rig, st, asym="the flail with the painted ball is in his RIGHT hand; his LEFT hand holds the coat shut, and the tall drift of ice is on his LEFT shoulder", clips=make_clips(rig, dict(SH=SH, EL=EL, WR=WR, FIST=FIST, GRIP=GRIP)), hero=dict(clip="whirl", t=3.13, yaw=-26, pitch=4, attack="balldrop"))
     body(cr, p, st); lapels(cr, p, st); skirts(cr, p, st); head(cr, p, st); arms(cr, p, st); legs(cr, p, st); flail(cr, p, st); return cr
