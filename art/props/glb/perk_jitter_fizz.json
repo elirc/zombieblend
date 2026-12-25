@@ -1,0 +1,78 @@
+{
+ "id": "perk_jitter_fizz",
+ "name": "Jitter Fizz",
+ "blender": "5.3.1",
+ "axes": "Roblox axes, studs, relative to the ground centre: (x, y, z) = Blender (x, z, -y); usable front = -Z (LookVector), up = +Y",
+ "size": {
+  "width": 4.0,
+  "height": 7.49,
+  "depth": 2.99
+ },
+ "bounds": {
+  "min": [
+   -2.0,
+   0.0,
+   -1.5
+  ],
+  "max": [
+   2.0,
+   7.49,
+   1.49
+  ]
+ },
+ "triangles": {
+  "Body": 2086,
+  "Glow": 490,
+  "total": 2576
+ },
+ "parts": {
+  "Body": {
+   "centre": [
+    0.0,
+    3.745,
+    -0.005
+   ],
+   "size": [
+    4.0,
+    7.49,
+    2.99
+   ]
+  },
+  "Glow": {
+   "centre": [
+    0.0545,
+    6.4663,
+    -0.215
+   ],
+   "size": [
+    3.4107,
+    1.7125,
+    0.13
+   ]
+  }
+ },
+ "pivots": {},
+ "texture": {
+  "file": "textures/perk_jitter_fizz.png",
+  "size": [
+   512,
+   512
+  ],
+  "embedded": true
+ },
+ "colours": {
+  "paint": "#777d2a",
+  "deep": "#494f1b",
+  "cream": "#9e9173",
+  "brass": "#84652d",
+  "steel": "#56575b",
+  "pole": "#9f9d5b",
+  "awning": "#979655",
+  "drink": "#829033",
+  "label": "#bcb28f",
+  "dark": "#14110f",
+  "glow": "#e6f294"
+ },
+ "orientation_check": "coin plate and crank on the +X side of the front (Roblox +X)",
+ "notes": "Glow = lit sign panel and rim bulbs"
+}

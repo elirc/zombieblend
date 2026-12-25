@@ -1,0 +1,78 @@
+{
+ "id": "perk_barkers_brew",
+ "name": "Barker's Brew",
+ "blender": "5.3.1",
+ "axes": "Roblox axes, studs, relative to the ground centre: (x, y, z) = Blender (x, z, -y); usable front = -Z (LookVector), up = +Y",
+ "size": {
+  "width": 4.0,
+  "height": 7.49,
+  "depth": 2.99
+ },
+ "bounds": {
+  "min": [
+   -2.0,
+   0.0,
+   -1.5
+  ],
+  "max": [
+   2.0,
+   7.49,
+   1.49
+  ]
+ },
+ "triangles": {
+  "Body": 2102,
+  "Glow": 508,
+  "total": 2610
+ },
+ "parts": {
+  "Body": {
+   "centre": [
+    0.0,
+    3.745,
+    -0.005
+   ],
+   "size": [
+    4.0,
+    7.49,
+    2.99
+   ]
+  },
+  "Glow": {
+   "centre": [
+    0.0228,
+    6.4745,
+    -0.215
+   ],
+   "size": [
+    3.7349,
+    1.7748,
+    0.13
+   ]
+  }
+ },
+ "pivots": {},
+ "texture": {
+  "file": "textures/perk_barkers_brew.png",
+  "size": [
+   512,
+   512
+  ],
+  "embedded": true
+ },
+ "colours": {
+  "paint": "#9e5d27",
+  "deep": "#5a3213",
+  "cream": "#a89a7a",
+  "brass": "#88672d",
+  "steel": "#565558",
+  "pole": "#aa8254",
+  "awning": "#a98153",
+  "drink": "#8c5c29",
+  "label": "#bbb18f",
+  "dark": "#14110f",
+  "glow": "#fdcb90"
+ },
+ "orientation_check": "coin plate and crank on the +X side of the front (Roblox +X)",
+ "notes": "Glow = lit sign panel and rim bulbs"
+}

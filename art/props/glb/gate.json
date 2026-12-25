@@ -1,0 +1,62 @@
+{
+ "id": "gate",
+ "name": "Chained gate",
+ "blender": "5.3.1",
+ "axes": "Roblox axes, studs, relative to the ground centre: (x, y, z) = Blender (x, z, -y); usable front = -Z (LookVector), up = +Y",
+ "size": {
+  "width": 11.98,
+  "height": 8.96,
+  "depth": 1.052
+ },
+ "bounds": {
+  "min": [
+   -5.99,
+   0.0,
+   -0.5617
+  ],
+  "max": [
+   5.99,
+   8.96,
+   0.49
+  ]
+ },
+ "triangles": {
+  "gate": 794,
+  "total": 794
+ },
+ "parts": {
+  "gate": {
+   "centre": [
+    0.0,
+    4.48,
+    -0.0359
+   ],
+   "size": [
+    11.98,
+    8.96,
+    1.0517
+   ]
+  }
+ },
+ "pivots": {},
+ "texture": {
+  "file": "textures/gate.png",
+  "size": [
+   512,
+   512
+  ],
+  "embedded": true
+ },
+ "colours": {
+  "beam": "#473826",
+  "plank": "#574d40",
+  "red": "#763229",
+  "cream": "#918465",
+  "blue": "#3f5458",
+  "iron": "#554b48",
+  "chain": "#686363",
+  "brass": "#87672d",
+  "dark": "#16120f"
+ },
+ "orientation_check": "corrugated sheet low on the -X leaf, torn poster high on the +X leaf, both on +Y"
+}

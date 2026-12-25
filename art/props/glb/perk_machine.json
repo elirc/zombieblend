@@ -1,0 +1,78 @@
+{
+ "id": "perk_machine",
+ "name": "Perk machine (neutral base)",
+ "blender": "5.3.1",
+ "axes": "Roblox axes, studs, relative to the ground centre: (x, y, z) = Blender (x, z, -y); usable front = -Z (LookVector), up = +Y",
+ "size": {
+  "width": 4.0,
+  "height": 7.47,
+  "depth": 2.99
+ },
+ "bounds": {
+  "min": [
+   -2.0,
+   0.0,
+   -1.5
+  ],
+  "max": [
+   2.0,
+   7.4701,
+   1.49
+  ]
+ },
+ "triangles": {
+  "Body": 2102,
+  "Glow": 448,
+  "total": 2550
+ },
+ "parts": {
+  "Body": {
+   "centre": [
+    0.0,
+    3.735,
+    -0.005
+   ],
+   "size": [
+    4.0,
+    7.4701,
+    2.99
+   ]
+  },
+  "Glow": {
+   "centre": [
+    -0.0059,
+    6.5279,
+    -0.215
+   ],
+   "size": [
+    3.7241,
+    1.8357,
+    0.13
+   ]
+  }
+ },
+ "pivots": {},
+ "texture": {
+  "file": "textures/perk_machine.png",
+  "size": [
+   512,
+   512
+  ],
+  "embedded": true
+ },
+ "colours": {
+  "paint": "#6a2b31",
+  "deep": "#441c22",
+  "cream": "#a19475",
+  "brass": "#86662d",
+  "steel": "#56575b",
+  "pole": "#8f685b",
+  "awning": "#8d6559",
+  "drink": "#7f462d",
+  "label": "#bcb290",
+  "dark": "#14110f",
+  "glow": "#fdd289"
+ },
+ "orientation_check": "coin plate and crank on the +X side of the front (Roblox +X)",
+ "notes": "Glow = lit sign panel and rim bulbs"
+}

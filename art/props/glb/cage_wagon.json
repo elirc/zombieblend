@@ -1,0 +1,105 @@
+{
+ "id": "cage_wagon",
+ "name": "Circus cage wagon",
+ "blender": "5.3.1",
+ "axes": "Roblox axes, studs, relative to the ground centre: (x, y, z) = Blender (x, z, -y); usable front = -Z (LookVector), up = +Y",
+ "size": {
+  "width": 6.48,
+  "height": 9.636,
+  "depth": 12.816
+ },
+ "bounds": {
+  "min": [
+   -3.24,
+   0.0,
+   -6.1364
+  ],
+  "max": [
+   3.24,
+   9.6359,
+   6.68
+  ]
+ },
+ "triangles": {
+  "Body": 2174,
+  "Door": 292,
+  "total": 2466
+ },
+ "parts": {
+  "Body": {
+   "centre": [
+    0.0,
+    4.818,
+    0.345
+   ],
+   "size": [
+    6.48,
+    9.6359,
+    12.67
+   ]
+  },
+  "Door": {
+   "centre": [
+    -0.06,
+    4.6659,
+    -5.9182
+   ],
+   "size": [
+    4.28,
+    5.96,
+    0.4364
+   ]
+  }
+ },
+ "pivots": {
+  "Door": {
+   "point": [
+    2.1,
+    4.6659,
+    -5.8
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "note": "vertical hinge line; a NEGATIVE angle about Roblox +Y swings the free edge outwards (towards -Z), about 115 degrees to fully open"
+  }
+ },
+ "texture": {
+  "file": "textures/cage_wagon.png",
+  "size": [
+   512,
+   512
+  ],
+  "embedded": true
+ },
+ "colours": {
+  "red": "#671e21",
+  "cream": "#9e9172",
+  "teal": "#235050",
+  "iron": "#494343",
+  "brass": "#87672d",
+  "wood": "#3f2817",
+  "dark": "#120e0b"
+ },
+ "orientation_check": "door hinges on its right (+X, Roblox +X); the bent-out bars are on the +X side; tow bar at the back",
+ "notes": "Interior fits a hound 9 long, 5.5 tall, 3.5 wide, facing out of the door (-Z). The floor is 1.62 studs above the ground.",
+ "inside": {
+  "centre": [
+   0.0,
+   4.51,
+   -0.1
+  ],
+  "size": [
+   4.3,
+   5.78,
+   10.9
+  ]
+ },
+ "doorway": {
+  "width": 3.78,
+  "height": 5.66,
+  "floor": 1.62
+ }
+}

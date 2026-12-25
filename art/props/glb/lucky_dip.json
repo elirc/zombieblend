@@ -1,0 +1,87 @@
+{
+ "id": "lucky_dip",
+ "name": "Lucky Dip",
+ "blender": "5.3.1",
+ "axes": "Roblox axes, studs, relative to the ground centre: (x, y, z) = Blender (x, z, -y); usable front = -Z (LookVector), up = +Y",
+ "size": {
+  "width": 5.984,
+  "height": 2.959,
+  "depth": 3.03
+ },
+ "bounds": {
+  "min": [
+   -2.9875,
+   0.0,
+   -1.54
+  ],
+  "max": [
+   2.9963,
+   2.9594,
+   1.49
+  ]
+ },
+ "triangles": {
+  "Body": 644,
+  "Lid": 432,
+  "total": 1076
+ },
+ "parts": {
+  "Body": {
+   "centre": [
+    0.0044,
+    1.04,
+    -0.025
+   ],
+   "size": [
+    5.9838,
+    2.08,
+    3.03
+   ]
+  },
+  "Lid": {
+   "centre": [
+    0.0,
+    2.4797,
+    -0.0137
+   ],
+   "size": [
+    5.68,
+    0.9594,
+    2.9526
+   ]
+  }
+ },
+ "pivots": {
+  "Lid": {
+   "point": [
+    0.0,
+    2.07,
+    1.42
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "note": "hinge line along X on the back top edge; open by turning the front of the lid up about 100 degrees"
+  }
+ },
+ "texture": {
+  "file": "textures/lucky_dip.png",
+  "size": [
+   512,
+   512
+  ],
+  "embedded": true
+ },
+ "colours": {
+  "red": "#7a2e27",
+  "blue": "#335461",
+  "cream": "#a49570",
+  "iron": "#555255",
+  "brass": "#84642c",
+  "dark": "#16110d",
+  "inside": "#261a10"
+ },
+ "orientation_check": "brass hasp on the front (+Y, Roblox -Z); hinge on the back"
+}

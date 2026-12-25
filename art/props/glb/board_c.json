@@ -1,0 +1,55 @@
+{
+ "id": "board_c",
+ "name": "Barricade board C",
+ "blender": "5.3.1",
+ "axes": "Roblox axes, studs, relative to the ground centre: (x, y, z) = Blender (x, z, -y); usable front = -Z (LookVector), up = +Y",
+ "size": {
+  "width": 7.5,
+  "height": 1.0,
+  "depth": 0.3
+ },
+ "bounds": {
+  "min": [
+   -3.75,
+   0.0,
+   -0.15
+  ],
+  "max": [
+   3.75,
+   1.0,
+   0.15
+  ]
+ },
+ "triangles": {
+  "board_c": 86,
+  "total": 86
+ },
+ "parts": {
+  "board_c": {
+   "centre": [
+    0.0,
+    0.5,
+    0.0
+   ],
+   "size": [
+    7.5,
+    1.0,
+    0.3
+   ]
+  }
+ },
+ "pivots": {},
+ "texture": {
+  "file": "textures/board_c.png",
+  "size": [
+   512,
+   64
+  ],
+  "embedded": true
+ },
+ "colours": {
+  "wood": "#7e5c48",
+  "nail": "#574337"
+ },
+ "orientation_check": "chip in the upper edge left of centre (-X); nail heads on +Y"
+}

@@ -1,0 +1,63 @@
+{
+ "id": "cover_stall_wrecked",
+ "name": "Bottle stall (cover, wrecked)",
+ "blender": "5.3.1",
+ "axes": "Roblox axes, studs, relative to the ground centre: (x, y, z) = Blender (x, z, -y); usable front = -Z (LookVector), up = +Y",
+ "size": {
+  "width": 7.814,
+  "height": 2.159,
+  "depth": 2.927
+ },
+ "bounds": {
+  "min": [
+   -3.85,
+   0.0,
+   -1.7418
+  ],
+  "max": [
+   3.9636,
+   2.1587,
+   1.1849
+  ]
+ },
+ "triangles": {
+  "cover_stall_wrecked": 632,
+  "total": 632
+ },
+ "parts": {
+  "cover_stall_wrecked": {
+   "centre": [
+    0.0568,
+    1.0794,
+    -0.2785
+   ],
+   "size": [
+    7.8136,
+    2.1587,
+    2.9267
+   ]
+  }
+ },
+ "pivots": {},
+ "texture": {
+  "file": "textures/cover_stall_wrecked.png",
+  "size": [
+   512,
+   512
+  ],
+  "embedded": true
+ },
+ "colours": {
+  "red": "#792a24",
+  "cream": "#a39675",
+  "teal": "#244e4e",
+  "wood": "#4d331d",
+  "raw": "#88683f",
+  "iron": "#4d4747",
+  "milk": "#b9b198",
+  "sack": "#756648",
+  "dark": "#110e0b"
+ },
+ "orientation_check": "the tallest stump and the surviving red end panel are on +X",
+ "notes": "Same origin and footprint as cover_stall. Tallest point about 2.1 studs, so it no longer hides a player."
+}

@@ -1,0 +1,65 @@
+{
+ "id": "barricade_frame",
+ "name": "Barricade frame",
+ "blender": "5.3.1",
+ "axes": "Roblox axes, studs, relative to the ground centre: (x, y, z) = Blender (x, z, -y); usable front = -Z (LookVector), up = +Y",
+ "size": {
+  "width": 15.96,
+  "height": 7.99,
+  "depth": 1.0
+ },
+ "bounds": {
+  "min": [
+   -7.98,
+   0.0,
+   -0.5
+  ],
+  "max": [
+   7.98,
+   7.99,
+   0.5
+  ]
+ },
+ "triangles": {
+  "barricade_frame": 564,
+  "total": 564
+ },
+ "parts": {
+  "barricade_frame": {
+   "centre": [
+    0.0,
+    3.995,
+    0.0
+   ],
+   "size": [
+    15.96,
+    7.99,
+    1.0
+   ]
+  }
+ },
+ "pivots": {},
+ "texture": {
+  "file": "textures/barricade_frame.png",
+  "size": [
+   256,
+   256
+  ],
+  "embedded": true
+ },
+ "colours": {
+  "beam": "#493927",
+  "plank": "#574c40",
+  "red": "#793329",
+  "cream": "#9b8e6d",
+  "iron": "#534e4f",
+  "flag": "#882f28",
+  "flag2": "#a5904a"
+ },
+ "orientation_check": "planks, diagonal braces and bunting are on the +Y face (Roblox -Z); painted plank order differs left and right",
+ "clear_opening": {
+  "width": 7,
+  "height": 7,
+  "centred": true
+ }
+}

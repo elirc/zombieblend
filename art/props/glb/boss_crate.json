@@ -1,0 +1,99 @@
+{
+ "id": "boss_crate",
+ "name": "Grand Prize strongbox",
+ "blender": "5.3.1",
+ "axes": "Roblox axes, studs, relative to the ground centre: (x, y, z) = Blender (x, z, -y); usable front = -Z (LookVector), up = +Y",
+ "size": {
+  "width": 5.714,
+  "height": 5.55,
+  "depth": 4.457
+ },
+ "bounds": {
+  "min": [
+   -2.88,
+   0.0,
+   -2.2285
+  ],
+  "max": [
+   2.8344,
+   5.55,
+   2.2285
+  ]
+ },
+ "triangles": {
+  "Body": 1068,
+  "Lid": 316,
+  "Glow": 112,
+  "total": 1496
+ },
+ "parts": {
+  "Body": {
+   "centre": [
+    -0.0228,
+    2.06,
+    0.0
+   ],
+   "size": [
+    5.7144,
+    4.12,
+    4.4569
+   ]
+  },
+  "Lid": {
+   "centre": [
+    0.0,
+    4.1225,
+    -0.09
+   ],
+   "size": [
+    4.3609,
+    2.855,
+    3.66
+   ]
+  },
+  "Glow": {
+   "centre": [
+    0.0,
+    2.089,
+    -0.2391
+   ],
+   "size": [
+    3.8973,
+    1.458,
+    3.2217
+   ]
+  }
+ },
+ "pivots": {
+  "Lid": {
+   "point": [
+    0.0,
+    3.05,
+    1.62
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "note": "hinge line along X on the back top edge; a positive angle opens it, about 100 degrees"
+  }
+ },
+ "texture": {
+  "file": "textures/boss_crate.png",
+  "size": [
+   512,
+   512
+  ],
+  "embedded": true
+ },
+ "colours": {
+  "black": "#323337",
+  "gold": "#a57d30",
+  "velvet": "#50121c",
+  "dark": "#0f0c0b",
+  "glow": "#fedf92"
+ },
+ "orientation_check": "star lock plate and hasp on the front (+Y, Roblox -Z); hinge barrel on the back",
+ "notes": "Glow = star lock and the heap of prize gold inside; it stays with the Body, not the Lid."
+}

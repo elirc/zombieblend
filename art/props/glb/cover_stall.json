@@ -1,0 +1,63 @@
+{
+ "id": "cover_stall",
+ "name": "Bottle stall (cover, whole)",
+ "blender": "5.3.1",
+ "axes": "Roblox axes, studs, relative to the ground centre: (x, y, z) = Blender (x, z, -y); usable front = -Z (LookVector), up = +Y",
+ "size": {
+  "width": 8.0,
+  "height": 5.3,
+  "depth": 2.601
+ },
+ "bounds": {
+  "min": [
+   -4.0,
+   0.0,
+   -1.5756
+  ],
+  "max": [
+   4.0,
+   5.3,
+   1.025
+  ]
+ },
+ "triangles": {
+  "cover_stall": 776,
+  "total": 776
+ },
+ "parts": {
+  "cover_stall": {
+   "centre": [
+    0.0,
+    2.65,
+    -0.2753
+   ],
+   "size": [
+    8.0,
+    5.3,
+    2.6006
+   ]
+  }
+ },
+ "pivots": {},
+ "texture": {
+  "file": "textures/cover_stall.png",
+  "size": [
+   512,
+   512
+  ],
+  "embedded": true
+ },
+ "colours": {
+  "red": "#792a24",
+  "cream": "#a39675",
+  "teal": "#244e4e",
+  "wood": "#4d331d",
+  "raw": "#88683f",
+  "iron": "#4d4747",
+  "milk": "#b9b198",
+  "sack": "#756648",
+  "dark": "#110e0b"
+ },
+ "orientation_check": "milk-bottle pyramid stands right of centre (+X) on the counter; sandbags are on the +Y face (Roblox -Z)",
+ "notes": "Counter top is 3.91 studs high: a standing 5-stud player shoots over it, a crouched one is hidden. Swap for cover_stall_wrecked at the same CFrame."
+}

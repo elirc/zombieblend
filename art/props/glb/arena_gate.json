@@ -1,0 +1,59 @@
+{
+ "id": "arena_gate",
+ "name": "Arena drop gate",
+ "blender": "5.3.1",
+ "axes": "Roblox axes, studs, relative to the ground centre: (x, y, z) = Blender (x, z, -y); usable front = -Z (LookVector), up = +Y",
+ "size": {
+  "width": 11.98,
+  "height": 9.633,
+  "depth": 1.0
+ },
+ "bounds": {
+  "min": [
+   -5.99,
+   0.0,
+   -0.54
+  ],
+  "max": [
+   5.99,
+   9.6326,
+   0.46
+  ]
+ },
+ "triangles": {
+  "arena_gate": 1196,
+  "total": 1196
+ },
+ "parts": {
+  "arena_gate": {
+   "centre": [
+    0.0,
+    4.8163,
+    -0.04
+   ],
+   "size": [
+    11.98,
+    9.6326,
+    1.0
+   ]
+  }
+ },
+ "pivots": {},
+ "texture": {
+  "file": "textures/arena_gate.png",
+  "size": [
+   512,
+   512
+  ],
+  "embedded": true
+ },
+ "colours": {
+  "iron": "#4b4545",
+  "stripe": "#8b5d4a",
+  "wood": "#412b18",
+  "brass": "#86662d",
+  "dark": "#120e0b"
+ },
+ "orientation_check": "brass latch box high on the +X side of the front (+Y, Roblox -Z)",
+ "notes": "Drops straight down into a 12-wide opening. Rest pose = closed, teeth on the ground. Raise it at least 9.7 studs to clear a 9-tall opening. Fall fast (about 0.35 s), then a short bounce of 0.25 studs."
+}

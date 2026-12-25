@@ -1,0 +1,78 @@
+{
+ "id": "perk_second_act",
+ "name": "Second Act Soda",
+ "blender": "5.3.1",
+ "axes": "Roblox axes, studs, relative to the ground centre: (x, y, z) = Blender (x, z, -y); usable front = -Z (LookVector), up = +Y",
+ "size": {
+  "width": 4.0,
+  "height": 7.47,
+  "depth": 2.99
+ },
+ "bounds": {
+  "min": [
+   -2.0,
+   0.0,
+   -1.5
+  ],
+  "max": [
+   2.0,
+   7.4701,
+   1.49
+  ]
+ },
+ "triangles": {
+  "Body": 2118,
+  "Glow": 448,
+  "total": 2566
+ },
+ "parts": {
+  "Body": {
+   "centre": [
+    0.0,
+    3.735,
+    -0.005
+   ],
+   "size": [
+    4.0,
+    7.4701,
+    2.99
+   ]
+  },
+  "Glow": {
+   "centre": [
+    -0.0059,
+    6.5279,
+    -0.215
+   ],
+   "size": [
+    3.7241,
+    1.8357,
+    0.13
+   ]
+  }
+ },
+ "pivots": {},
+ "texture": {
+  "file": "textures/perk_second_act.png",
+  "size": [
+   512,
+   512
+  ],
+  "embedded": true
+ },
+ "colours": {
+  "paint": "#32746d",
+  "deep": "#1e4946",
+  "cream": "#a69879",
+  "brass": "#87672d",
+  "steel": "#57575b",
+  "pole": "#73927e",
+  "awning": "#6f907c",
+  "drink": "#388177",
+  "label": "#bdb390",
+  "dark": "#14110f",
+  "glow": "#9ef0e4"
+ },
+ "orientation_check": "coin plate and crank on the +X side of the front (Roblox +X)",
+ "notes": "Glow = lit sign panel and rim bulbs"
+}
