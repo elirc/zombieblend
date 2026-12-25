@@ -17,7 +17,7 @@
 | bosses/03-drowned-pier/the-capsized-belle | [the-capsized-belle](bosses/03-drowned-pier/the-capsized-belle/glb/the-capsized-belle.glb) | 2261 | 2026-12-25 02:34 | [picture](bosses/03-drowned-pier/the-capsized-belle/previews/hero.png) | 5 |
 | bosses/03-drowned-pier/the-lamprey-queen | [the-lamprey-queen](bosses/03-drowned-pier/the-lamprey-queen/glb/the-lamprey-queen.glb) | 2497 | 2026-12-25 05:10 | [picture](bosses/03-drowned-pier/the-lamprey-queen/previews/hero.png) | 4 |
 | bosses/03-drowned-pier/the-pier-king | [the-pier-king](bosses/03-drowned-pier/the-pier-king/glb/the-pier-king.glb) | 2627 | 2026-12-25 03:10 | [picture](bosses/03-drowned-pier/the-pier-king/previews/hero.png) | 4 |
-| bosses/04-ink-show/handshadow | [handshadow](bosses/04-ink-show/handshadow/glb/handshadow.glb) | 2050 | 2026-12-25 05:46 | none | 1 |
+| bosses/04-ink-show/handshadow | [handshadow](bosses/04-ink-show/handshadow/glb/handshadow.glb) | 2050 | 2026-12-25 05:46 | [picture](bosses/04-ink-show/handshadow/previews/hero.png) | 1 |
 | bosses/04-ink-show/ten-in-one | [ten-in-one](bosses/04-ink-show/ten-in-one/glb/ten-in-one.glb) | 1987 | 2026-12-25 05:39 | [picture](bosses/04-ink-show/ten-in-one/previews/hero.png) | 1 |
 | bosses/04-ink-show/the-paper-ringmaster | [the-paper-ringmaster](bosses/04-ink-show/the-paper-ringmaster/glb/the-paper-ringmaster.glb) | 1916 | 2026-12-25 05:20 | [picture](bosses/04-ink-show/the-paper-ringmaster/previews/hero.png) | 1 |
 | bosses/04-ink-show/the-walking-mural | [the-walking-mural](bosses/04-ink-show/the-walking-mural/glb/the-walking-mural.glb) | 1988 | 2026-12-25 05:02 | [picture](bosses/04-ink-show/the-walking-mural/previews/hero.png) | 4 |
