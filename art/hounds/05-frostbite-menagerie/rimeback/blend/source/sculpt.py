@@ -32,7 +32,7 @@ def skeleton():
 
 def make():
     rig = skeleton(); rig.layers = [moves.stillness]; st = style("frost")
-    cr = Creature("Rimeback", rig, st, size="L", asym="the second ice blade on its RIGHT shoulder is snapped off short; the left one is whole", clips=moves.CLIPS, hero=dict(clip="bite", t=1.75, yaw=-48, pitch=9))
+    cr = Creature("Rimeback", rig, st, size="L", asym="the second ice blade on its RIGHT shoulder is snapped off short; the left one is whole", clips=moves.CLIPS, hero=dict(clip="bite", t=1.75, yaw=-46, pitch=10, warm=(1.0, .94, .86)))
     back = (0, -1, .15); up_ = (0, -.85, .50); down = ((0, -.45, -1), lambda P: step(1.25, 1.95, P[:, 1] + .30 * (3.2 - P[:, 2]))); fur = coat(back, crust=.52, turn=down); mane = coat(up_, crust=.46); legfur = coat((0, -.38, -1), crust=.55, low=(.25, 1.0)); o, u = rig.at("Head"), rig.size["head"]
     skin = lambda f, a=.08, s=0, fl=WIND, turn=None: lambda P: f(P) - ruffle(P, fl, a, seed=s, turn=turn)
 
@@ -65,7 +65,7 @@ def make():
     T["HindLower"].crowd(legs["HindLower"], [at("HindPaw") + v(0, -.2, .35), at("HindPaw") + v(.1, .2, .65)], (0, -1, .10), .55, .13, seed=8, lift=.05)
     for part in legs: cr.pair("*" + part, skin(legs[part], .05, 4, (0, -.38, -1)), legfur); cr.pair("*" + part, T[part].mesh(), tuft_paint(T[part], seed=3))
     for k, kw in (("Front", dict(w=.50, long=1.02, r=.25)), ("Hind", dict(w=.43, long=.92, r=.21, toe=.155, back=.02))):
-        q = at(k + "Paw"); f, cl = snow_paw((q[0], q[1], 0), float(q[2]), **kw); cr.pair("*%sPaw" % k, lambda P, f=skin(f, .02, 5, (0, .3, -1)): smax(f(P), .012 - P[:, 2], .01), legfur); cr.pair("*%sPaw" % k, cl, icicle_ice("#6f9fc0", "#dcecf5", "#24435f"))
+        q = at(k + "Paw"); f, cl = snow_paw((q[0], q[1], 0), float(q[2]), **kw); cr.pair("*%sPaw" % k, lambda P, f=skin(f, .02, 5, (0, .3, -1)): smax(f(P), .016 - P[:, 2], .01), legfur); cr.pair("*%sPaw" % k, cl, icicle_ice("#6f9fc0", "#dcecf5", "#24435f"))
     e = rig.at("Tail"); tail = lambda P: curve(P, [e + v(0, .2, 0), e + v(0, -.5, .02), e + v(0, -1.0, -.02)], [.24, .24, .12], 3); cr.add("Tail", tail, fur, detail=.5)
     for i in range(7): g = i / 7 * 6.28; T["Tail"].add(e + v(math.cos(g) * .12, -.15 - .13 * i, math.sin(g) * .12), (math.cos(g) * .10, -1, math.sin(g) * .10), (math.cos(g), 0, math.sin(g)), 1.35 - .05 * i, .15, .03)
     for n in ("Chest", "Hips", "Neck", "Tail"): cr.add(n, T[n].mesh(), tuft_paint(T[n], seed=2))
@@ -74,7 +74,7 @@ def make():
     def head(P):
         p = (P - o) / F(u); q = sym(p); t = np.clip((p[:, 1] - .42) / .90, 0, 1); d = ellipsoid(p, (0, .20, .17), (.41, .54, .37)); d = smin(d, ellipsoid(q, (.27, .28, -.02), (.19, .34, .26)), .12)
         w, h, z0 = .300 - .110 * t, .250 - .085 * t, .015 - .040 * t; e = np.stack([np.abs(p[:, 0]) - (w - .08), np.abs(p[:, 2] - z0) - (h - .08)], 1); m = length(np.maximum(e, 0)) + np.minimum(e.max(1), 0) - .08; m = smax(m * .9, np.maximum(p[:, 1] - 1.30, .10 - p[:, 1]), .07); d = smin(d, m, .10)
-        d = smin(d, ellipsoid(q, (.20, .60, .300), (.19, .27, .080), rot(-20, 34, 14)), .04); d = smin(d, box(p, (0, .72, .235), (.045, .34, .04), .03, rot(-12, 0, 0)), .07)                                      # hard brows, pulled down
+        d = smin(d, ellipsoid(q, (.20, .60, .300), (.19, .27, .080), rot(-16, -30, 12)), .035); d = smin(d, box(p, (0, .72, .235), (.045, .34, .04), .03, rot(-12, 0, 0)), .07)                                      # hard brows, pulled down
         d = sub(d, ellipsoid(q, (.285, .70, .195), (.11, .16, .075), rot(-14, 0, 14)), .02); d = smin(d, ellipsoid(p, (0, 1.325, .085), (.120, .085, .085)), .025); d = sub(d, sphere(q, (.062, 1.395, .070), .032), .015)
         d = d - .014 * np.sin(p[:, 1] * 36 + 5 * np.abs(p[:, 0])) * step(.72, .90, p[:, 1]) * step(1.22, 1.08, p[:, 1]) * step(.02, .12, p[:, 2]); lip = -.165 - .030 * t + .040 * np.sin(p[:, 1] * 10.5 - 1.2) * step(.5, .8, p[:, 1]); return smax(d, lip - p[:, 2], .03) * F(u)
     nose = lambda P: length((P - o) / F(u) - v(0, 1.36, .085)); face0 = coat((0, -1, .10), crust=.70, wind=(0, .62, .78), seed=4)
@@ -82,13 +82,13 @@ def make():
         col = face0(P, N, c); q = (sym(P - o.astype(F)) / F(u) - v(.27, .66, .20)) / v(.20, .34, .17); m = step(1.15, .55, length(q) + .5 * (fbm(P, 3.0, 31, 2) - .5)); col = mix(col, hx("#1f2436"), m * .88); return mix(col, mix(fillcol(P, "#11131f"), hexrgb("#5d6f8d")[None], .7 * c["edge"]), step(.150, .118, nose(P)))
     cr.add("Head", skin(head, .020, 4, (0, -1, .10)), face, detail=2.4)
     for s in (-1, 1):                                                                        # ears: hollow leaves, blown back, one of them torn
-        r0 = o + v(s * .27, .10, .34) * u; d = unit(v(s * .34, -.50, .80)); open_ = v(s * .60, .74, .34); torn = s < 0; prof = [(0, .20, .12), (.28, .255, .17), (.60, .19 if not torn else .21, .11), (.68, .165 if not torn else .10, .09), (1, .012, .01)]; m = ear_leaf(r0, d, open_, 1.0 * u, [(t, w * u, q * u) for t, w, q in prof]); cr.add("Head", m, ear_paint(r0, d, open_, 1.0 * u, face0))
+        r0 = o + v(s * .27, .10, .34) * u; d = unit(v(s * .30, -.52, .80)); open_ = v(s * .62, .70, .36); torn = s < 0; prof = [(0, .20, .12), (.28, .255, .17), (.60, .19 if not torn else .21, .11), (.68, .165 if not torn else .10, .09), (1, .012, .01)]; m = ear_leaf(r0, d, open_, 1.12 * u, [(t, w * u, q * u) for t, w, q in prof]); cr.add("Head", m, ear_paint(r0, d, open_, 1.12 * u, face0))
     for s in (-1, 1): T["Head"].crowd(head, [o + v(s * .60, .22, -.10) * u, o + v(s * .58, .04, .14) * u, o + v(s * .46, .10, -.30) * u, o + v(s * .56, .38, -.20) * u, o + v(s * .50, -.12, -.12) * u], (s * .22, -1, -.12), .86, .19, seed=9 + s, lift=.14)
     cr.add("Head", T["Head"].mesh(), tuft_paint(T["Head"], seed=2)); teeth = icicle_ice()
     j = (rig.at("Jaw") - o) / u
 
     def jaw(P):
-        p = (P - o) / F(u); t = np.clip((p[:, 1] - j[1]) / 1.10, 0, 1); w, z1 = .250 - .090 * t, -.195 - .030 * t; e = np.stack([np.abs(p[:, 0]) - (w - .06), np.abs(p[:, 2] - (z1 - .110)) - (.110 - .02 * t - .05)], 1); d = length(np.maximum(e, 0)) + np.minimum(e.max(1), 0) - .055; d = smax(d * .9, np.maximum(p[:, 1] - 1.20, -.02 - p[:, 1]), .06); return smin(d, ellipsoid(p, (0, 1.06, -.30), (.13, .14, .10)), .06) * F(u)
+        p = (P - o) / F(u); t = np.clip((p[:, 1] - j[1]) / 1.10, 0, 1); w, z1 = .250 - .085 * t, -.195 - .030 * t; hh = .175 - .085 * t ** .7; e = np.stack([np.abs(p[:, 0]) - (w - .06), np.abs(p[:, 2] - (z1 - hh)) - (hh - .05)], 1); d = length(np.maximum(e, 0)) + np.minimum(e.max(1), 0) - .055; d = smax(d * .9, np.maximum(p[:, 1] - 1.20, -.02 - p[:, 1]), .06); q = sym(p); d = smin(d, ellipsoid(q, (.19, .22, -.34), (.11, .26, .17), rot(-10, 0, 6)), .06); return smin(d, ellipsoid(p, (0, 1.05, -.335), (.14, .15, .115)), .06) * F(u)
     T["Jaw"] = Tufts().crowd(jaw, [o + v(0, .95, -.6) * u, o + v(.10, .62, -.6) * u, o + v(-.10, .62, -.6) * u, o + v(0, .34, -.6) * u], (0, -1, -.45), .70, .15, seed=3, lift=.05)
     cr.add("Jaw", skin(jaw, .018, 4, (0, -1, .10)), face0, detail=1.2); cr.add("Jaw", T["Jaw"].mesh(), tuft_paint(T["Jaw"], seed=2))
     up, lo_ = [], []
@@ -96,7 +96,7 @@ def make():
         for i in range(5): y = .60 + .150 * i; w = .300 - .110 * (y - .42) / .90 - .035; L = (.10, .15, .12, .34, .13)[i]; up.append((o + v(s * w, y, -.10) * u, o + v(s * w * 1.03, y - .055, -.17 - L) * u, .040 * u * (1.4 if i == 3 else 1), .034 * u))
         for i in range(4): y = .66 + .150 * i; w = .250 - .090 * (y - j[1]) / 1.10 - .03; L = (.10, .12, .14, .25)[i]; lo_.append((o + v(s * w, y, -.28) * u, o + v(s * w, y - .03, -.18 + L) * u, .036 * u * (1.4 if i == 3 else 1), .030 * u))
     cr.add("Head", mesh.teeth(up), teeth); cr.add("Jaw", mesh.teeth(lo_), teeth)
-    eye = [o + v(s * .278, .715, .190) * u for s in (-1, 1)]; cr.add("Glow_Eyes", sum((mesh.ball(p, (.080 * u, .125 * u, .066 * u), 8, 5) for p in eye), None), lambda P, N, c: None, on="Head")
+    eye = [o + v(s * .278, .715, .190) * u for s in (-1, 1)]; cr.add("Glow_Eyes", sum((mesh.ball(p, (.075 * u, .130 * u, .060 * u), 8, 5, rot(-24, -14 * s, 0)) for p, s in zip(eye, (-1, 1))), None), lambda P, N, c: None, on="Head")
     L_, R2 = orb(eye[0] + v(-.05, .05, 0), (-.7, .7, 0), .20), orb(eye[1] + v(.05, .05, 0), (.7, .7, 0), .20); ep = lambda P, N, c: np.where(P[:, :1] < 0, L_(P, N, c), R2(P, N, c)); ep.lit = 1.0; cr.pieces["Glow_Eyes"].groups[0].layers = [(None, ep)]
 
     # ---- ice: three long blades and a sliver on each shoulder, three on each haunch.  One on the right has snapped off.

@@ -82,13 +82,13 @@ def make():
         col = face0(P, N, c); q = (sym(P - o.astype(F)) / F(u) - v(.27, .66, .20)) / v(.20, .34, .17); m = step(1.15, .55, length(q) + .5 * (fbm(P, 3.0, 31, 2) - .5)); col = mix(col, hx("#1f2436"), m * .88); return mix(col, mix(fillcol(P, "#11131f"), hexrgb("#5d6f8d")[None], .7 * c["edge"]), step(.150, .118, nose(P)))
     cr.add("Head", skin(head, .020, 4, (0, -1, .10)), face, detail=2.4)
     for s in (-1, 1):                                                                        # ears: hollow leaves, blown back, one of them torn
-        r0 = o + v(s * .27, .10, .34) * u; d = unit(v(s * .34, -.50, .80)); open_ = v(s * .60, .74, .34); torn = s < 0; prof = [(0, .20, .12), (.28, .255, .17), (.60, .19 if not torn else .21, .11), (.68, .165 if not torn else .10, .09), (1, .012, .01)]; m = ear_leaf(r0, d, open_, 1.0 * u, [(t, w * u, q * u) for t, w, q in prof]); cr.add("Head", m, ear_paint(r0, d, open_, 1.0 * u, face0))
+        r0 = o + v(s * .27, .10, .34) * u; d = unit(v(s * .30, -.52, .80)); open_ = v(s * .62, .70, .36); torn = s < 0; prof = [(0, .20, .12), (.28, .255, .17), (.60, .19 if not torn else .21, .11), (.68, .165 if not torn else .10, .09), (1, .012, .01)]; m = ear_leaf(r0, d, open_, 1.12 * u, [(t, w * u, q * u) for t, w, q in prof]); cr.add("Head", m, ear_paint(r0, d, open_, 1.12 * u, face0))
     for s in (-1, 1): T["Head"].crowd(head, [o + v(s * .60, .22, -.10) * u, o + v(s * .58, .04, .14) * u, o + v(s * .46, .10, -.30) * u, o + v(s * .56, .38, -.20) * u, o + v(s * .50, -.12, -.12) * u], (s * .22, -1, -.12), .86, .19, seed=9 + s, lift=.14)
     cr.add("Head", T["Head"].mesh(), tuft_paint(T["Head"], seed=2)); teeth = icicle_ice()
     j = (rig.at("Jaw") - o) / u
 
     def jaw(P):
-        p = (P - o) / F(u); t = np.clip((p[:, 1] - j[1]) / 1.10, 0, 1); w, z1 = .250 - .090 * t, -.195 - .030 * t; e = np.stack([np.abs(p[:, 0]) - (w - .06), np.abs(p[:, 2] - (z1 - .110)) - (.110 - .02 * t - .05)], 1); d = length(np.maximum(e, 0)) + np.minimum(e.max(1), 0) - .055; d = smax(d * .9, np.maximum(p[:, 1] - 1.20, -.02 - p[:, 1]), .06); return smin(d, ellipsoid(p, (0, 1.06, -.30), (.13, .14, .10)), .06) * F(u)
+        p = (P - o) / F(u); t = np.clip((p[:, 1] - j[1]) / 1.10, 0, 1); w, z1 = .250 - .085 * t, -.195 - .030 * t; hh = .175 - .085 * t ** .7; e = np.stack([np.abs(p[:, 0]) - (w - .06), np.abs(p[:, 2] - (z1 - hh)) - (hh - .05)], 1); d = length(np.maximum(e, 0)) + np.minimum(e.max(1), 0) - .055; d = smax(d * .9, np.maximum(p[:, 1] - 1.20, -.02 - p[:, 1]), .06); q = sym(p); d = smin(d, ellipsoid(q, (.19, .22, -.34), (.11, .26, .17), rot(-10, 0, 6)), .06); return smin(d, ellipsoid(p, (0, 1.05, -.335), (.14, .15, .115)), .06) * F(u)
     T["Jaw"] = Tufts().crowd(jaw, [o + v(0, .95, -.6) * u, o + v(.10, .62, -.6) * u, o + v(-.10, .62, -.6) * u, o + v(0, .34, -.6) * u], (0, -1, -.45), .70, .15, seed=3, lift=.05)
     cr.add("Jaw", skin(jaw, .018, 4, (0, -1, .10)), face0, detail=1.2); cr.add("Jaw", T["Jaw"].mesh(), tuft_paint(T["Jaw"], seed=2))
     up, lo_ = [], []
