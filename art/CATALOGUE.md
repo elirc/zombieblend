@@ -41,7 +41,7 @@
 | hounds/04-ink-show/broadstroke | [broadstroke](hounds/04-ink-show/broadstroke/glb/broadstroke.glb) | 1214 | 2026-12-25 05:20 | [picture](hounds/04-ink-show/broadstroke/previews/hero.png) | 4 |
 | hounds/04-ink-show/longshade | [longshade](hounds/04-ink-show/longshade/glb/longshade.glb) | 1426 | 2026-12-25 05:43 | [picture](hounds/04-ink-show/longshade/previews/hero.png) | 1 |
 | hounds/04-ink-show/posterhound | [posterhound](hounds/04-ink-show/posterhound/glb/posterhound.glb) | 539 | 2026-12-25 04:34 | [picture](hounds/04-ink-show/posterhound/previews/hero.png) | 4 |
-| hounds/04-ink-show/snipper | [snipper](hounds/04-ink-show/snipper/glb/snipper.glb) | 649 | 2026-12-25 06:07 | [picture](hounds/04-ink-show/snipper/previews/hero.png) | 1 |
+| hounds/04-ink-show/snipper | [snipper](hounds/04-ink-show/snipper/glb/snipper.glb) | 650 | 2026-12-25 06:10 | [picture](hounds/04-ink-show/snipper/previews/hero.png) | 3 |
 | props | [arena_gate](props/glb/arena_gate.glb) | 467 | 2026-12-24 14:58 | [picture](props/previews/arena_gate.png) | 0 |
 | props | [barricade_frame](props/glb/barricade_frame.glb) | 120 | 2026-12-24 12:57 | [picture](props/previews/barricade_frame.png) | 0 |
 | props | [board_a](props/glb/board_a.glb) | 49 | 2026-12-24 12:57 | [picture](props/previews/board_a.png) | 0 |
