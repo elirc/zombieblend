@@ -2,13 +2,13 @@
 
 All the set pieces are modelled, exported and checked: a cage wagon, a drop gate, a piece of cover in two states, and a boss reward crate. Every file is inside its triangle budget. Nothing has been imported or uploaded, and nothing has been seen in Roblox Studio yet.
 
-The first batch of props (perk machines, Lucky Dip, boards and so on) is covered in `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\weapons\REPORT.md`.
+The first batch of props (perk machines, Lucky Dip, boards and so on) is covered in `art\weapons\REPORT.md`.
 
 ## Look at these first
 
-1. `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\props\previews\setpieces_lineup.png` (all five beside a player figure)
-2. `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\props\previews\cage_wagon.png` and `cage_wagon_open.png`
-3. `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\props\previews\boss_crate.png` and `boss_crate_open.png`
+1. `art\props\previews\setpieces_lineup.png` (all five beside a player figure)
+2. `art\props\previews\cage_wagon.png` and `cage_wagon_open.png`
+3. `art\props\previews\boss_crate.png` and `boss_crate_open.png`
 
 `arena_gate.png`, `cover_stall.png` and `cover_stall_wrecked.png` are in the same folder.
 
