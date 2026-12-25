@@ -29,6 +29,11 @@ def bump(t, a, b): return float(np.sin(np.pi * np.clip((t - a) / (b - a), 0, 1))
 
 
 # ---------------------------------------------------------------- legs
+class Miss(float):
+    """Studs by which a foot misses its place.  fold=True: the leg is long enough, but it cannot fold up any further."""
+    fold = False
+
+
 def solve_leg(rig, leg, Wp, target, foot_rot, prev=None, swivel=0.0):
     """Closed-form leg: ankle on `target`, foot turned to foot_rot (world).  swivel: degrees the knee is turned round the line from hip to ankle.  -> {joint: angles}, studs it falls short"""
     Hp, K, A = (np.asarray(rig.j[leg[k]]["pos"], float) for k in ("up", "low", "foot")); h = np.array(leg["hinge"]); u = np.array([0, 1.0, 0]); n = np.cross(h, u); B = np.stack([h, u, n])
@@ -37,7 +42,7 @@ def solve_leg(rig, leg, Wp, target, foot_rot, prev=None, swivel=0.0):
     p = v0 + np.array([w0[0], w0[1] * np.cos(c) - w0[2] * np.sin(c), w0[1] * np.sin(c) + w0[2] * np.cos(c)]); R = max(np.hypot(p[0], p[1]), 1e-9); f = np.arctan2(p[1], p[0]); q = np.arccos(np.clip(d[0] / R, -1, 1)); wrap = lambda x: (x + np.pi) % (2 * np.pi) - np.pi; b = min((wrap(-f + q), wrap(-f - q)), key=abs)
     U = p[0] * np.sin(b) + p[1] * np.cos(b); a = wrap(np.arctan2(d[2], d[1]) - np.arctan2(p[2], U)); R1 = axis_rot(h, np.degrees(a)) @ axis_rot(n, np.degrees(b)); R2 = axis_rot(h, np.degrees(c)); got = Hp + R1 @ (K - Hp + R2 @ (A - K))
     if swivel: R1 = axis_rot(unit(got - Hp).astype(float), swivel) @ R1
-    W = Wp[:3, :3] @ R1 @ R2; short = max(short, float(np.linalg.norm(B.T @ d + Hp - got))); return {leg["up"]: to_euler(R1), leg["low"]: to_euler(R2), leg["foot"]: to_euler(W.T @ foot_rot)}, short
+    W = Wp[:3, :3] @ R1 @ R2; short = Miss(max(short, float(np.linalg.norm(B.T @ d + Hp - got)))); short.fold = bool(L < full); return {leg["up"]: to_euler(R1), leg["low"]: to_euler(R2), leg["foot"]: to_euler(W.T @ foot_rot)}, short
 
 
 def roll(rig, leg, off, heel):
@@ -45,14 +50,31 @@ def roll(rig, leg, off, heel):
     A = np.array(rig.j[leg["foot"]]["pos"], float); toe = A + np.array([0, -A[1] + .02, -leg["toe"]]); return np.array(off, float) + toe + euler((-heel, 0, 0)) @ (A - toe) - A, -heel
 
 
+def toe_of(rig, l):
+    """How far ahead of the ankle the standing foot can roll without going into the floor: the front edge of its sole, claws included."""
+    A = np.array(rig.j[l["foot"]]["pos"], float); q = rig.hull[l["part"]] - A; return float(np.mean([-q[(q @ euler((-a, 0, 0)).T)[:, 1].argmin(), 2] for a in (8, 16, 24)]))
+
+
+def measure_toes(rig):
+    """Feet that came with the kit's skeletons, and legs made without a toe length, get it from their sculpted foot.  A length that a script has set stays, but is compared.  -> notes"""
+    out = []
+    for l in rig.legs if getattr(rig, "hull", None) else ():
+        if l["part"] not in rig.hull: continue
+        t = toe_of(rig, l)
+        if l.get("guess") is not None and l["toe"] == l["guess"]: l["toe"] = l["guess"] = round(max(t, .01), 3)
+        elif abs(t - l["toe"]) > max(.10 * leg_len(rig), .10): out.append("note: %s: its toe length is %.2f, but the sculpted foot touches the floor up to %.2f studs ahead of the ankle, so it slides when the heel comes up.  Use toe=%.2f, or leave it out and it is measured" % (l["part"], l["toe"], t, t))
+    return out
+
+
 # ---------------------------------------------------------------- baking
 def spread(rig, body, t, T, loop):
     """Channels -> joints: every head, every arm (with its own delay), every waist."""
-    at = lambda s: body((t - s) % T if loop else max(t - s, 0)); ch = body(t); pose = {}; used = {"pos", "rot", "Neck", "Head", "Jaw", "Waist"}
+    at = lambda s: body((t - s) % T if loop else max(t - s, 0)); ch = body(t); pose = {}; used = {"pos", "rot", "Neck", "Head", "Jaw", "Waist"}; spine = "Neck" in rig.j and not any("Neck" in (h["neck"], h["head"]) for h in rig.heads)      # a joint called Neck that is no head's own neck: part of a long spine
+    if spine: used.discard("Neck")
     for h in rig.heads:
         q = at(h["lag"]) if h["lag"] else ch; m = np.array([1, h["side"], h["side"]]); nk, hd = (np.asarray(q.get(k, Z3), float) for k in ("Neck", "Head"))
         if h["neck"]: pose[h["neck"]] = nk * m; pose[h["head"]] = hd * m
-        elif h["head"]: pose[h["head"]] = (hd if _on_neck(rig, h["head"]) else nk + hd) * m                  # a head on another head's neck already moves with it
+        elif h["head"]: pose[h["head"]] = (hd if _on_neck(rig, h["head"]) or spine and rig.j[h["head"]]["part"] in _under(rig, "Neck") else nk + hd) * m                  # a head on another head's neck already moves with it
         if h["jaw"]: pose[h["jaw"]] = np.asarray(q.get("Jaw", Z3), float)
     for a in rig.arms:
         s = "R" if a["side"] > 0 else "L"; q = at(a["lag"]) if a["lag"] else ch; m = np.array([1, a["side"], a["side"]]); g = a["gain"]; ex = np.array([0, 0, a.get("splay", 0)])
@@ -163,7 +185,11 @@ def tidy(rig, anims):
         fr = [(np.array(p, float), np.array(r, float), {j: np.array(k[i], float) for j, k in A["joints"].items()}) for i, (p, r) in enumerate(zip(A["root"]["position"], A["root"]["rotation"]))]
         for j in rig.order:
             if not rig.j[j].get("dangle") or j not in A["joints"] or min(_low(rig, rig.solve(f[2], (f[0], f[1])), _under(rig, j)) for f in fr) > -.10: continue
-            if _off_floor(rig, j, fr): A["joints"][j] = [[round(float(x), 2) + 0.0 for x in f[2][j]] for f in fr]
+            was = [np.array(f[2][j], float) for f in fr]
+            if _off_floor(rig, j, fr):
+                A["joints"][j] = [[round(float(x), 2) + 0.0 for x in f[2][j]] for f in fr]; d = [float(np.degrees(np.arccos(np.clip((np.trace(euler(a).T @ euler(f[2][j])) - 1) / 2, -1, 1)))) for a, f in zip(was, fr)]; i = int(np.argmax(d)); q = A.setdefault("turnedByKit", {})
+                if d[i] > max(10, q.get(j, (0,))[0]): q[j] = [round(d[i], 1), A["times"][i], "out of the floor"]
+                if not q: del A["turnedByKit"]
     return anims
 
 
@@ -182,7 +208,7 @@ def _plant(rig, pose, root, feet, t):
     """Legs that put every foot where feet() wants it, for a body at root.  -> largest distance a leg falls short"""
     W = rig.solve(pose, root); miss = 0.0
     for l in rig.legs:
-        off, pitch, yaw, sw = (*feet(l, t), 0, 0)[:4]; R = euler((0, yaw, 0)) @ euler((pitch, 0, 0)); A = np.array(rig.j[l["foot"]]["pos"], float); goal = A + off; h = getattr(rig, "hull", {}).get(rig.j[l["foot"]]["part"])
+        off, pitch, yaw, sw, tilt = (*feet(l, t), 0, 0, 0)[:5]; R = euler((0, yaw, 0)) @ euler((pitch, 0, 0)) @ euler((0, 0, tilt)); A = np.array(rig.j[l["foot"]]["pos"], float); goal = A + off; h = getattr(rig, "hull", {}).get(rig.j[l["foot"]]["part"])
         if h is not None: goal[1] += max(0.0, -.03 - (((h - A) @ R.T)[:, 1].min() + goal[1]))      # long claws push the foot up instead of sinking in
         a, m = solve_leg(rig, l, W[rig.j[rig.j[l["up"]]["parent"]]["part"]], goal, R, None, sw); pose.update(a); miss = max(miss, m)
     return miss
@@ -204,16 +230,25 @@ def axles(rig):
 
 
 def bake(rig, name, length, times, body, feet=None, loop=False, settle=None, guard=True, fold=None, down=None, prone=False, probe=None, **meta):
-    """Turn channels into plain keyframes.  feet(leg, t) -> (offset, pitch[, yaw[, swivel]]).  down(t) -> 0..1 how far the trunk has come down on to the floor while the feet stay where feet() puts them (deaths).
+    """Turn channels into plain keyframes.  feet(leg, t) -> (offset, pitch[, yaw[, swivel[, tilt]]]): where the ankle is (studs from rest), heel up (-) or toes up (+), the way the foot points, how far the knee is turned round the line from hip to ankle, and sideways tilt.  down(t) -> 0..1 how far the trunk has come down on to the floor while the feet stay where feet() puts them (deaths).
     prone=True: the arms are laid on the floor as well.
-    guard: what happens when an arm or a head reaches under the floor.  True: it is turned out of the floor, and if that is not enough the body is lifted.  "trunk" or False: arms and heads stay exactly as posed; place them yourself.  They never lift the body, except by up to .02 of its height in a death.
+    guard: what happens when an arm or a head reaches under the floor.  True: it is turned out of the floor, and if that is not enough the body is lifted.  "trunk" or False: arms and heads stay exactly as posed; place them yourself.  They never lift the body, except by up to .02 of its height in a death.  A list of joints or parts (["RightHand", "Neck", "Feeler1"]): only these are turned out of the floor, everything else is treated as with "trunk".
+    Whatever is turned out of the floor or out of the body by more than 10 degrees is written to the clip (turnedByKit), and the motion check prints it.
     Swinging parts and ropes never lift anything.  Ears and other joints on a head are folded away before the neck is lifted.
     Wheels: they roll with the body unless body() or a layer sets the wheel's own channel, and they stand on the floor before the feet are planted.
     Channels besides the joints: pos, rot, and Level 0..1 (how strongly level=True joints are kept upright).  probe=t: only the frame at t, without swinging parts -> (root position, root rotation, pose), miss.
     Older way to die: settle(t) -> 0..1 how much the body is dropped on to the floor, fold(t) -> (0..1, {joint: angles}) blends the legs into a given pose.  -> clip, studs that a leg fell short"""
     hands = [a["sh"] for a in rig.arms]; necks = [h["neck"] or h["head"] for h in rig.heads]; ropes = [j for q in rig.ropes for j in q["joints"]]; hang = [j for j in rig.order if rig.j[j].get("dangle")]; dang = [j for j in hang if j not in ropes]; lvl = [j for j in rig.order if rig.j[j].get("level")]; wh = [w["part"] for w in rig.wheels]; shins = [rig.j[l[k]]["part"] for l in rig.legs for k in ("up", "low")]
     skip = {rig.j[l[k]]["part"] for l in rig.legs for k in ("up", "low", "foot")} if not settle else set(); skip |= {p for j in hands + necks + hang for p in _under(rig, j)}; low_parts = trunk(rig); firm = [p for p in rig.parts if p not in {q for j in hang for q in _under(rig, j)}]; waists = [j for j in rig.order if j.endswith("Waist")] if down and rig.base == "multi" else []
-    short, arms_at, arm_parts, way = [0.0], {}, {p for j in hands + necks for p in _under(rig, j)}, {}; early = bool(wh) and not settle and not fold; fold_away = {n: ears(rig, n) for n in necks}; carried = {j: [p for p in _under(rig, j) if p in firm] for j in hands + necks}
+    short, arms_at, arm_parts, way = [0.0], {}, {p for j in hands + necks for p in _under(rig, j)}, {}; early = bool(wh) and not settle and not fold; fold_away = {n: ears(rig, n) for n in necks}; lifts = hands + necks if guard is True else []; turned = {}
+    if isinstance(guard, (list, tuple, set)): odd = [n for n in guard if n not in rig.j and n not in rig.by_part]; assert not odd, "guard: there is no joint or part called %s" % ", ".join(odd); lifts = [n if n in rig.j else rig.by_part[n] for n in guard]; guard = True
+    held_ = {p for j in lifts for p in _under(rig, j)}; arm_parts -= held_; carried = {j: [p for p in _under(rig, j) if p in firm] for j in set(hands + necks + lifts)}      # arm_parts: arms and heads that stay exactly as posed
+    def told(j, a, b, t, why):                                                           # remember what was turned, and how far
+        c = (np.trace(euler(a).T @ euler(b)) - 1) / 2; d = float(np.degrees(np.arccos(np.clip(c, -1, 1))))
+        if d > max(10, turned.get(j, (0,))[0]): turned[j] = [round(d, 1), round(float(t), 2), why]
+    def fold_in(pose, t):                                                                # the legs go back into the pose that fold() asks for
+        k, target = fold(t) if fold else (0, {})
+        for j, a in target.items(): pose[j] = np.asarray(pose.get(j, Z3), float) * (1 - k) + np.asarray(a, float) * k
 
     def frame_(t, guard=guard):
         rp, rr, pose = spread(rig, body, t, length, loop); rp = rp.copy()
@@ -235,74 +270,179 @@ def bake(rig, name, length, times, body, feet=None, loop=False, settle=None, gua
         if guard:
             for j in waists: lift_off_floor(rig, pose, (rp, rr), j, parts=[p for p in low_parts if p in _under(rig, j)])
             for j in arms_at: pose[j] = np.asarray(pose.get(j, Z3), float) + (arms_at[j] - pose.get(j, Z3)) * float(down(min(t + .03 * length, length)))      # a little ahead of the body, or it would come down on them
-            for j in hands + necks if guard != "trunk" else ():
+            for j in lifts if guard != "trunk" else ():
+                was = {q: np.array(pose.get(q, Z3), float) for q in [j, *fold_away.get(j, ())]}
                 for e in fold_away.get(j, ()):
                     ps = [p for p in _under(rig, e) if p in firm]
                     if ps and _low(rig, rig.solve(pose, (rp, rr)), ps) < 0: way[e] = clear_floor(rig, pose, (rp, rr), e, ps, way.get(e), least=True)
-                if j in hands: way[j] = clear_floor(rig, pose, (rp, rr), j, carried[j], way.get(j))
+                if j not in necks: way[j] = clear_floor(rig, pose, (rp, rr), j, carried[j], way.get(j))
                 else: lift_off_floor(rig, pose, (rp, rr), j, parts=carried[j])
-        if down and guard == "trunk" and arm_parts:                                      # placed by hand, and a finger or an elbow is a little too low
+                for q, a in was.items(): told(q, a, pose.get(q, Z3), t, "out of the floor") if pose.get(q) is not None else None
+        if down and guard == "trunk" and arm_parts or down and guard is True and arm_parts:                                      # placed by hand, and a finger or an elbow is a little too low
             low = _low(rig, rig.solve(pose, (rp, rr)), [p for p in arm_parts if p in firm])
             if low < -.02:
                 rp[1] += min(-low, .02 * rig.H) * float(down(t))
-                if feet: _plant(rig, pose, (rp, rr), feet, t)
+                if feet: _plant(rig, pose, (rp, rr), feet, t); fold_in(pose, t)
         if down:                                                                         # what could not be turned out of the floor lifts the body, and the legs follow
-            low = _low(rig, rig.solve(pose, (rp, rr)), firm if guard is True else [p for p in firm if p not in arm_parts])
+            low = _low(rig, rig.solve(pose, (rp, rr)), [p for p in firm if p not in arm_parts])
             if low < -.02:
                 rp[1] -= low
-                if feet: _plant(rig, pose, (rp, rr), feet, t)
+                if feet: _plant(rig, pose, (rp, rr), feet, t); fold_in(pose, t)
         return [np.asarray(rp), np.asarray(rr), {j: np.asarray(a, float) for j, a in pose.items()}]
     if prone and getattr(rig, "hull", None): a, b, p = frame_(times[-1], "trunk"); arms_at = {**{j: turn_away(rig, p, (a, b), j) for j in necks}, **{j: lay_down(rig, p, (a, b), j) for j in hands}}
     if probe is not None: short[0] = 0.0; f = frame_(probe); return f, short[0]
-    way.clear(); fr = [frame_(t) for t in times]; miss = short[0]
+    way.clear(); turned.clear(); times = [float(t) for t in times]; fr = [frame_(t) for t in times]; miss = short[0]
     if dang:
-        swing(rig, fr, times, length, loop, dang); keep_clear(rig, fr, times, loop, dang)
-        for j in dang: _off_floor(rig, j, fr)
+        swing(rig, fr, times, length, loop, dang)
+        for why, turn in (("out of the body", lambda: keep_clear(rig, fr, times, loop, dang)), ("out of the floor", lambda: [_off_floor(rig, j, fr) for j in dang])):
+            was = [{j: np.array(f[2].get(j, Z3), float) for j in dang} for f in fr]; turn()
+            for t, a, f in zip(times, was, fr):
+                for j in dang:
+                    if np.abs(a[j] - f[2].get(j, Z3)).max() > 3: told(j, a[j], f[2][j], t, why)
         for t, f in zip(times, fr) if down else ():                                      # a body can come to lie on top of what hangs from it
-            low = _low(rig, rig.solve(f[2], (f[0], f[1])), [p for p in rig.parts if p not in {q for j in ropes for q in _under(rig, j)} and (guard is True or p not in arm_parts)])
+            low = _low(rig, rig.solve(f[2], (f[0], f[1])), [p for p in rig.parts if p not in {q for j in ropes for q in _under(rig, j)} and p not in arm_parts])
             if low < -.03 and down(t) > 0:                                               # by the thickness of a strap or a hem, not by the length of a chain
                 f[0] = f[0] - [0, max(low, -.05 * rig.H), 0]
-                if feet: _plant(rig, f[2], (f[0], f[1]), feet, t)
-    for q in rig.ropes: drag(rig, fr, times, length, loop, q, meta.get("groundSpeed", 0) if not meta.get("glides") else meta["groundSpeed"])
+                if feet: _plant(rig, f[2], (f[0], f[1]), feet, t); fold_in(f[2], t)
+    for q in rig.ropes: q["clip"] = name; drag(rig, fr, times, length, loop, q, meta.get("groundSpeed", 0) if not meta.get("glides") else meta["groundSpeed"])
     J, wide = {}, {}
     for j in rig.order:
         L = np.array([rig.j[j]["limits"][x] for x in "xyz"], float); K = np.array([np.asarray(p.get(j, Z3), float) for _, _, p in fr]); J[j] = [[round(float(x), 2) + 0.0 for x in a] for a in np.clip(K, L[:, 0] - 9, L[:, 1] + 9)]
         for i, x in enumerate("xyz"):
             if K[:, i].min() < L[i, 0] - 9 or K[:, i].max() > L[i, 1] + 9: wide.setdefault(j, {})[x] = [round(float(K[:, i].min())), round(float(K[:, i].max()))]
+    if turned: meta["turnedByKit"] = turned
     if wide: meta["askedFor"] = wide                                                     # what the pose wanted where the clip was cut off 9 degrees past the limit
     return dict(length=round(float(length), 4), loop=loop, times=[round(float(t), 4) for t in times], root=dict(position=[[round(float(x), 4) + 0.0 for x in f[0]] for f in fr], rotation=[[round(float(x), 2) + 0.0 for x in f[1]] for f in fr]), joints=J, **meta), miss
 
 
-def drag(rig, fr, times, T, loop, rope, speed=0.0, hz=90, tight=14):
-    """A rope, chain or train made with rig.rope(): it hangs from its first joint, is pulled along, slides over the floor and keeps out of the body.  Writes its joints into the frames."""
-    N = rope["joints"]; n = len(N); P0 = np.array([rig.j[j]["pos"] for j in N] + [rope["end"]], float); R0 = np.diff(P0, axis=0); L = np.maximum(np.linalg.norm(R0, axis=1), 1e-3); R0 = R0 / L[:, None]; par = rig.j[rig.j[N[0]]["parent"]]["part"]; hull = getattr(rig, "hull", None) or {}; times = np.asarray(times, float)
-    thick = np.array([float(np.percentile(np.linalg.norm(np.cross(hull[p] - P0[i], R0[i]), axis=1), 90)) if (p := rig.j[N[i]]["part"]) in hull else rig.j[N[i]]["r"] for i in range(n)]); low = np.r_[thick[0], np.maximum(thick[1:], thick[:-1]), thick[-1]] + .02
-    m = max(int(round(T * hz)), 2); dt = T / m; at = []; off = loose(rig) | {p for a in rig.arms for p in _under(rig, a["sh"])}; bodies = [b for b in (getattr(rig, "solid", None) or {}) if b not in off]; ctr = {b: rig.hull[b].mean(0) for b in bodies}
-    for t in np.linspace(0, T, m + 1): i = int(np.clip(np.searchsorted(times, t, "right") - 1, 0, len(times) - 2)); u = (t - times[i]) / (times[i + 1] - times[i]); a, b = fr[i], fr[i + 1]; at.append(rig.solve({j: a[2].get(j, np.zeros(3)) * (1 - u) + b[2].get(j, np.zeros(3)) * u for j in set(a[2]) | set(b[2])}, (a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)))
-    hook = np.array([(W[par] @ np.append(P0[0], 1))[:3] for W in at]); p = P0 + (hook[0] - P0[0]); q = p.copy(); rec = np.zeros((m + 1, n + 1, 3))
+def drag(rig, fr, times, T, loop, rope, speed=0.0, hz=120, tight=16):
+    """A rope, chain or train made with rig.rope(): it hangs from its first joint, is pulled along, slides over the floor and keeps out of the body.  Writes its joints into the frames, and adds keys to the clip wherever its links turn fast.
+    A load at its end pulls the links along, a held end follows the part that holds it, a flat rope keeps its upper side up, and every clip but the walk starts in the first pose of the walk and comes back to it: see rig.rope for the settings."""
+    N = rope["joints"]; n = len(N); P0 = np.array([rig.j[j]["pos"] for j in N] + [rope["end"]], float); R0 = np.diff(P0, axis=0); L = np.maximum(np.linalg.norm(R0, axis=1), 1e-3); R0 = R0 / L[:, None]; par = rig.j[rig.j[N[0]]["parent"]]["part"]; hull = getattr(rig, "hull", None) or {}; clip = rope.get("clip"); load, hold, guide = rope.get("load"), rope.get("hold"), rope.get("guide")
+    up = np.array([0, 1.0, 0]); N0 = np.array([unit((up if abs(d[1]) < .8 else np.array([0, 0, 1.0])) - d * ((up if abs(d[1]) < .8 else np.array([0, 0, 1.0])) @ d)) for d in R0]).astype(float)      # the side of every link that faces up, or backwards where it hangs
+    def half(i):                                                                         # half the thickness of a link
+        if rope.get("thick"): return float(rope["thick"])
+        h = hull.get(rig.j[N[i]]["part"])
+        if h is None: return rig.j[N[i]]["r"]
+        h = h - P0[i]; h = h[h @ R0[i] < .6 * L[i]] if load and i == n - 1 and (h @ R0[i] < .6 * L[i]).any() else h; return float(np.percentile(np.abs(h @ N0[i]) if rope.get("flat") else np.linalg.norm(np.cross(h, R0[i]), axis=1), 90))
+    thick = np.array([half(i) for i in range(n)]); low = np.r_[thick[0], np.maximum(thick[1:], thick[:-1]), thick[-1]] + .02; weight = 1.0
+    if load:                                                                             # its size: what lies round the free end
+        h = hull.get(rig.j[N[-1]]["part"]); weight = max(float(load["weight"]), 1.0); far = np.linalg.norm(np.cross(h - P0[n], R0[-1]), axis=1)[(h - P0[n - 1]) @ R0[-1] > .5 * L[-1]] if h is not None else np.zeros(0); low[n] = (load.get("r") or (float(np.percentile(far, 90)) if len(far) else low[n])) + .02
+    m = max(int(round(T * hz)), 2); dt = T / m; at = []; off = loose(rig) | {p for a in rig.arms for p in _under(rig, a["sh"])}; bodies = [b for b in (getattr(rig, "solid", None) or {}) if b not in off]; ctr = {b: rig.hull[b].mean(0) for b in bodies}; ts = np.linspace(0, T, m + 1)
+    def frame_at(t): i = int(np.clip(np.searchsorted(times, t, "right") - 1, 0, len(times) - 2)); u = (t - times[i]) / (times[i + 1] - times[i]); a, b = fr[i], fr[i + 1]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, {j: np.asarray(a[2].get(j, np.zeros(3))) * (1 - u) + np.asarray(b[2].get(j, np.zeros(3))) * u for j in set(a[2]) | set(b[2])}]
+    for t in ts: a, b, s = frame_at(t); at.append(rig.solve(s, (a, b)))
+    hook = np.array([(W[par] @ np.append(P0[0], 1))[:3] for W in at]); hand = np.array([(W[hold[0]] @ np.append(hold[1], 1))[:3] for W in at]) if hold else None; rest = rope.get("rest") if rope.get("home", True) and not loop else None; fast = rope.get("top", 11.0) * dt; rec = np.zeros((m + 1, n + 1, 3)); w_ = np.ones(n + 1); w_[0] = 0; w_[n] = 0 if hold else 1 / weight
+    pins = [{int(k): b2r(np.asarray(q, float)) for k, q in (guide(clip, float(t)) or {}).items()} if guide else {} for t in ts]
 
-    def push(p, W, i):                                                                   # nodes inside the body move away from its middle
+    def exact(p, i, rounds=8):                                                           # link lengths to the last digit, beginning at the hook; a link that would dip into the floor lies on it
+        p = p.copy()
+        for r in range(rounds if hold else 1):
+            if hold and r < rounds - 1:
+                p[n] = hand[i]
+                for k in range(n - 1, 0, -1): d = p[k] - p[k + 1]; p[k] = p[k + 1] + d * L[k] / max(np.linalg.norm(d), 1e-9)
+            p[0] = hook[i]
+            for k in range(n):
+                d = p[k + 1] - p[k]; q = p[k] + d * L[k] / max(np.linalg.norm(d), 1e-9)
+                if q[1] < low[k + 1] and not (hold and k == n - 1):                      # turned up about the node before, sideways the same way
+                    y = max(low[k + 1] - p[k][1], -L[k] * .999); h = np.array([d[0], 0, d[2]]); h = h / np.linalg.norm(h) if np.linalg.norm(h) > 1e-6 else np.array([0, 0, 1.0]); q = p[k] + h * np.sqrt(max(L[k] ** 2 - y * y, 0)) + [0, min(y, L[k]), 0]
+                p[k + 1] = q
+        return p
+    if rest is not None: p = exact(rest, 0)
+    else: p = P0 + (hook[0] - P0[0]); p = exact(p, 0) if hold else p
+    q = p.copy()
+
+    def push(p, W):                                                                      # nodes inside the body move away from its middle
         for b in bodies:
             lo, vox, g = rig.solid[b]; Q = (p[1:] - W[b][:3, 3]) @ W[b][:3, :3]; k = np.round((Q - lo) / vox).astype(int); ok = ((k >= 0) & (k < g.shape)).all(1); ins = np.zeros(n, bool); ins[ok] = g[tuple(k[ok].T)]
             for e in np.nonzero(ins)[0]:
+                if not w_[e + 1]: continue
                 d = p[e + 1] - (W[b][:3, :3] @ ctr[b] + W[b][:3, 3]); d[1] *= .3; p[e + 1] += d / max(np.linalg.norm(d), 1e-6) * vox * 1.5
-    for c, i in [(-1, 0)] * hz + [(c, i) for c in range(3 if loop else 1) for i in range(m + 1)]:
+    air = np.tile([.92, .97, .955], (n + 1, 1)) ** (90 * dt); air[n] = air[n] ** (1 / weight ** .5); slip = np.full(n + 1, .15); slip[n] = .15 if weight < 2 else .5
+    for c, i in [(-1, 0)] * (hz if rest is None else 0) + [(c, i) for c in range(3 if loop else 1) for i in range(m + 1)]:
         if c > 0 and i == 0: continue                                                    # the first and the last key of a loop are the same moment
-        vel = np.clip(p - q, -.12, .12) * [.92, .97, .955]; g = p[:, 1] <= low + .02; vel[g] = vel[g] * [.15, 1, .15] + np.array([0, 0, speed * dt]) * .85; q = p.copy(); p = p + vel + [0, -32 * dt * dt, 0]
+        if c == 0 and i == 0 and rest is not None: rec[0] = p; continue
+        vel = np.clip(p - q, -fast, fast) * air; g = p[:, 1] <= low + .02; vel[g] = vel[g] * np.stack([slip[g], slip[g] * 0 + 1, slip[g]], 1) + np.array([0, 0, speed * dt]) * .85; q = p.copy(); p = p + vel + [0, -32 * dt * dt, 0]; pin = pins[i]; w = w_.copy(); w[list(pin)] = 0
         for r in range(tight):
             p[0] = hook[i]
-            for k in range(n): d = p[k + 1] - p[k]; e = max(np.linalg.norm(d), 1e-9); w = 0 if k == 0 else .5; d = d * (e - L[k]) / e; p[k] += d * w; p[k + 1] -= d * (1 - w)
-            if bodies and r % 4 == 3: push(p, at[i], i)
-            p[1:, 1] = np.maximum(p[1:, 1], low[1:])
+            for k, x in pin.items(): p[k] = x
+            if hold: p[n] = hand[i]
+            for k in range(n):
+                d = p[k + 1] - p[k]; e = max(np.linalg.norm(d), 1e-9); a, b = w[k], w[k + 1]
+                if a + b: d = d * (e - L[k]) / e / (a + b); p[k] += d * a; p[k + 1] -= d * b
+            if bodies and r % 4 == 3: push(p, at[i])
+            f = slice(1, n if hold else None); p[f, 1] = np.maximum(p[f, 1], low[f])
         if c >= 0: rec[i] = p
     if loop: rec[0] = rec[m]
-    last = [np.zeros(3)] * n
-    for t, f in zip(times, fr):
-        x = min(t / dt, m); i = min(int(x), m - 1); q = rec[i] * (1 - x + i) + rec[i + 1] * (x - i); R = rig.solve(f[2], (f[0], f[1]))[par][:3, :3]
-        for k, j in enumerate(N):
-            d = q[k + 1] - q[k]; d = d / max(np.linalg.norm(d), 1e-9); a = R @ R0[k]; w = np.cross(a, d); s = np.linalg.norm(w); G = (axis_rot(w / s, np.degrees(np.arctan2(s, a @ d))) if s > 1e-7 else np.eye(3)) @ R; e = to_euler(R.T @ G)
-            e = min((c - 360 * np.round((c - last[k]) / 360) for c in (e, np.array([e[0] + 180, 180 - e[1], e[2] + 180]))), key=lambda c: float(np.abs(c - last[k]).sum())); last[k] = e; f[2][j] = e; R = G
-    if loop: fr[-1][2].update({j: fr[0][2][j].copy() for j in N})
+    k_ = np.array([1, 2, 3, 2, 1]) / 9; pad = np.concatenate([rec[-3:-1], rec, rec[1:3]] if loop else [rec[:1]] * 2 + [rec] + [rec[-1:]] * 2); soft = sum(a * pad[i:i + m + 1] for i, a in enumerate(k_))      # links that flicker at every step
+    if not loop: soft[0] = rec[0]
+    if rest is not None and clip != "death":                                             # home again: from the hook outwards, link after link, a little off the floor when it is far
+        goal = exact(rest, m); far = np.linalg.norm(goal - soft[m], axis=1); D = min(max(.8, float(far.max()) / 7) if rope["home"] is True else float(rope["home"]), .6 * T)
+        for i in range(m + 1):
+            for k in range(1, n + 1): lag = .35 * D * k / n; s = float(ease(ts[i], T - D + lag, T - .35 * D + lag)); soft[i, k] = soft[i, k] * (1 - s) + goal[k] * s + [0, min(.22 * far[k], 1.2) * np.sin(np.pi * s) * (k < n or weight < 2), 0]
+    rec = np.array([exact(p, i) for i, p in enumerate(soft)])
+    if loop: rec[m] = rec[0]
+    if hold: gap = float(np.linalg.norm(rec[:, n] - hand, axis=1).max()); gap > .05 and _note(rig, (clip, rope["name"]), "note: %s: the rope %s is %.1f studs too short to reach from its hook to %s at every moment: more or longer links, or less movement" % (clip, rope["name"], gap, hold[0]))
+
+    def links(q, W, last):                                                               # node positions -> joint angles
+        R = W[par][:3, :3]; out = []
+        for k in range(n):
+            d = q[k + 1] - q[k]; d = d / max(np.linalg.norm(d), 1e-9); a = R @ R0[k]; w = np.cross(a, d); s = np.linalg.norm(w); G = (axis_rot(w / s, np.degrees(np.arctan2(s, a @ d))) if s > 1e-7 else np.eye(3)) @ R
+            if rope.get("flat"):                                                         # turned round its own length until the right side is up, the more the flatter it lies
+                f = up - d * d[1]
+                if np.linalg.norm(f) > .35: f = f / np.linalg.norm(f); u = G @ N0[k]; G = axis_rot(d, np.degrees(np.arctan2(np.cross(u, f) @ d, u @ f)) * float(ease(np.linalg.norm([d[0], d[2]]), .35, .75))) @ G
+            e = to_euler(R.T @ G); e = min((c - 360 * np.round((c - last[k]) / 360) for c in (e, np.array([e[0] + 180, 180 - e[1], e[2] + 180]))), key=lambda c: float(np.abs(c - last[k]).sum())); out.append(e); R = G
+        return np.array(out)
+    E = []; last = np.zeros((n, 3))
+    for i in range(m + 1): last = links(rec[i], at[i], last); E.append(last)
+    E = np.array(E)
+    if loop: E[m] = E[0] + 360 * np.round((E[m] - E[0]) / 360)
+    ends = lambda W, K: _ends(W[par] @ np.append(P0[0], 1), W[par][:3, :3], K, R0, L)
+    def near(t): x = min(max(t / dt, 0), m); i = min(int(x), m - 1); u = x - i; return E[i] * (1 - u) + E[i + 1] * u
+    keys = [(float(t), near(t)) for t in times]; tol = max(.06, .012 * rig.H); i = 0
+    while i < len(keys) - 1 and len(keys) < 40 * T + 60:                                 # a key more wherever straight lines between two keys lead a link astray
+        (t0, a), (t1, b) = keys[i], keys[i + 1]; ins = [x for x in range(int(np.ceil(t0 / dt + .3)), int(np.floor(t1 / dt - .3)) + 1)]; bad = None
+        for x in ins[:: max(len(ins) // 6, 1)]:
+            u = (ts[x] - t0) / (t1 - t0); g = float(np.linalg.norm(ends(at[x], a * (1 - u) + b * u) - rec[x][1:], axis=1).max())
+            if g > tol and (bad is None or g > bad[0]): bad = (g, x)
+        if bad is None or t1 - t0 < 3 * dt: i += 1; continue
+        keys.insert(i + 1, (float(ts[bad[1]]), E[bad[1]]))
+    fresh = [(t, frame_at(t)) for t, _ in keys]; times[:] = [t for t, _ in keys]; fr[:] = [f for _, f in fresh]
+    for f, (_, K) in zip(fr, keys): f[2].update({j: K[k].copy() for k, j in enumerate(N)})
+    if loop: fr[-1][2].update({j: fr[0][2][j] + 360 * np.round((fr[-1][2][j] - fr[0][2][j]) / 360) for j in N})
+    if clip == "walk": rope["rest"] = np.concatenate([hook[:1], ends(at[0], keys[0][1])])
+
+
+def _ends(p, R, K, R0, L):
+    """The far end of every link, from joint angles."""
+    p = np.asarray(p, float)[:3]; out = []
+    for a, d, s in zip(K, R0, L): R = R @ euler(a); p = p + R @ d * s; out.append(p)
+    return np.array(out)
+
+
+def _note(rig, key, text):
+    """A remark that is printed once with the finished clips, however often a clip is tried."""
+    rig.__dict__.setdefault("notes", {})[key] = text
+
+
+def homeward(rig, A, walk, joints, lag=1.0, lead=0.0):
+    """For chains, whips and trains that a script moves itself: the last `lag` seconds of clip A bring them into the first pose of the walk, one joint after the other from the hook outwards; with lead > 0 the first seconds start from there.  joints: from the hook to the tip.  walk: the finished walk clip.  Directions are blended in the creature's space, so the body may stand differently."""
+    W0 = rig.solve(*sample(walk, 0)); part = [rig.j[j]["part"] for j in joints]; goal = [W0[p][:3, :3] for p in part]; T = A["length"]; n = len(joints); last = None; par = rig.j[rig.j[joints[0]]["parent"]]["part"]
+    for i, t in enumerate(A["times"]):
+        W = rig.solve({j: k[i] for j, k in A["joints"].items()}, (A["root"]["position"][i], A["root"]["rotation"][i])); up = W[par][:3, :3]; new = []
+        for k, j in enumerate(joints):
+            a = max(float(ease(t, T - lag * (1 - .4 * k / n), T - .4 * lag * (1 - k / n))), 1 - float(ease(t, .4 * lead * k / n, lead * (.6 + .4 * k / n))) if lead else 0.0); G = _slerp(W[part[k]][:3, :3], goal[k], a); e = to_euler(up.T @ G); q = np.array(A["joints"][j][i], float) if last is None else last[k]; new.append(min((c - 360 * np.round((c - q) / 360) for c in (e, np.array([e[0] + 180, 180 - e[1], e[2] + 180]))), key=lambda c: float(np.abs(c - q).sum()))); up = G
+        last = new
+        for j, e in zip(joints, new): A["joints"][j][i] = [round(float(x), 2) + 0.0 for x in e]
+    return A
+
+
+def _slerp(A, B, g):
+    """The rotation g (0..1) of the way from A to B."""
+    R = A.T @ B; a = np.degrees(np.arccos(np.clip((np.trace(R) - 1) / 2, -1, 1)))
+    if a < .05 or g <= 0: return A
+    u = np.array([R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]])
+    if a > 179: k = int(np.argmax(np.diag(R))); u = R[:, k] + np.eye(3)[k]
+    return A @ axis_rot(u / np.linalg.norm(u), a * g)
 
 
 def swing(rig, fr, times, T, loop, dang):
@@ -348,11 +488,12 @@ def keep_clear(rig, fr, times, loop, dang, step=4.0, rate=70.0):
         P = skin[part]; J = np.array(q["pos"], float); P0 = P[np.linalg.norm(P - J, axis=1) > .25 * np.linalg.norm(P - J, axis=1).max()]; free = {b: ~inside(np.eye(4), P0, b) for b in bodies}; lim = np.array([[q["limits"][a][0], q["limits"][a][1]] for a in "xyz"], float)
         def pose_at(t):
             i = int(np.clip(np.searchsorted(times, t, "right") - 1, 0, len(times) - 2)); u = (t - times[i]) / (times[i + 1] - times[i]); a, b = fr[i], fr[i + 1]; return a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, {k: a[2].get(k, np.zeros(3)) * (1 - u) + b[2].get(k, np.zeros(3)) * u for k in set(a[2]) | set(b[2])}
-        def hits(W, a): M = W[par] @ about(euler(a), J); return sum(int((inside(np.linalg.inv(W[b]) @ M, P0, b) & free[b]).sum()) for b in bodies)
+        far = float(np.linalg.norm(P0 - J, axis=1).max()); mid_ = {b: solid[b][0] + solid[b][1] * np.array(solid[b][2].shape) / 2 for b in bodies}; rad = {b: solid[b][1] * float(np.linalg.norm(solid[b][2].shape)) / 2 for b in bodies}
+        def hits(W, a): M = W[par] @ about(euler(a), J); return sum(int((inside(I @ M, P0, b) & free[b]).sum()) for b, I in W["near"])
         todo = []
         for t in mid:
-            a, b, s = pose_at(t); W = rig.solve(s, (a, b)); a0 = np.asarray(s.get(j, np.zeros(3)), float)
-            if hits(W, a0) > .05 * len(P0): todo.append((t, W, a0))
+            a, b, s = pose_at(t); W = dict(rig.solve(s, (a, b))); a0 = np.asarray(s.get(j, np.zeros(3)), float); at = (W[par] @ np.append(J, 1))[:3]; W["near"] = [(b, np.linalg.inv(W[b])) for b in bodies if np.linalg.norm(W[b][:3, :3] @ mid_[b] + W[b][:3, 3] - at) < far + rad[b]]
+            if W["near"] and hits(W, a0) > .05 * len(P0): todo.append((t, W, a0))
         if not todo: continue
         best = None
         for ax, sg in ((0, 1), (0, -1), (2, 1), (2, -1)):
@@ -378,13 +519,16 @@ def sample(A, t):
 
 
 def fit(make, rig, name):
-    """make(sink, reach) -> clip, miss.  Bends the legs a little more and shortens the movement until every foot reaches its target."""
-    sink, reach = 0.0, 1.0
+    """make(sink, reach) -> clip, miss.  Until every foot reaches its place the movement gets smaller, and the hips a little lower when a leg is too short, or a little higher when it is folded as far as it goes."""
+    sink, reach, best = 0.0, 1.0, None
     for _ in range(9):
-        A, miss = make(sink, reach)
+        A, miss = make(sink, reach); fold = getattr(miss, "fold", False)
+        if best is None or miss < best[1]: best = (A, miss)
         if miss < .012: break
-        sink += .030 * leg_len(rig); reach *= .94
-    if miss >= .02: print("   note: %s: a leg is %.2f studs short of its target; use a smaller stride or a lower hip" % (name, miss))
+        sink = max(sink - .030 * leg_len(rig), -.10 * leg_len(rig)) if fold else sink + .030 * leg_len(rig); reach *= .94
+    A, miss = best
+    if miss >= .02 and getattr(miss, "fold", False): a, b = max(((np.linalg.norm(np.subtract(rig.j[l["low"]]["pos"], rig.j[l["up"]]["pos"])), np.linalg.norm(np.subtract(rig.j[l["foot"]]["pos"], rig.j[l["low"]]["pos"]))) for l in rig.legs), key=lambda q: abs(q[0] - q[1])); print("   note: %s: a leg would have to fold %.2f studs closer than it can (thigh %.1f, shin %.1f studs).  Raise the hips, lift the feet less, or make thigh and shin more alike; a smaller stride does not help" % (name, miss, a, b))
+    elif miss >= .02: print("   note: %s: a leg is %.2f studs short of its target; use a smaller stride or a lower hip" % (name, miss))
     return A
 
 
@@ -432,22 +576,40 @@ def _swept(Q, axis, most):
     return axis + np.array(best[1:3]), best[3]
 
 
-def mark_hit(rig, A, t, parts, radius=None, window=None, into=None, path=None):
+def mark_hit(rig, A, t, parts, radius=None, window=None, into=None, path=None, at=None):
     """Writes hitPoint, hitRadius and hitReach (in the creature's own space) for the blow at time t.  parts: what strikes: names of rig parts ("RightHand": with everything it carries) or of single meshes ("Weapon_Mace").
-    A blow on the spot (slam, bite, stomp): hitPoint is the middle of the lowest .5 studs of those parts at time t.  A swing (path=True, chosen when the hit window is longer than .4 s): the circle that fits the ground it passes over; a swing right round the body gives a circle round the body.
+    A blow on the spot (slam, bite, stomp): hitPoint is the middle of the lowest .5 studs of those parts at time t, or, when that makes the circle much larger than it has to be (long jaws that point down, two arms of different length, wings that clap shut), the middle of everything that strikes.  A swing (path=True, chosen when the hit window is longer than .4 s): the circle that fits the ground it passes over; a swing right round the body gives a circle round the body.
     hitRadius: how far round hitPoint a player is hurt: the striking parts where they land (less than 3 studs above the lowest point), or the ground of a swing, plus half a player.
+    at: the middle by hand, in the creature's own space (Roblox axes): (x, y, z), or (x, z) on the ground.  hitRadius is then measured from there.
     hitReach: only how far forward of the creature's centre the blow gets; it is not a radius.  into: a dict to write to instead of the clip (see second_hit)."""
     P = _strikes(rig, A, t, parts); o = A if into is None else into; c = P[P[:, 1] < P[:, 1].min() + .5].mean(0); w = o["hitWindow"] = [round(float(x), 3) for x in (window or o.get("hitWindow") or (max(t - .06, 0), min(t + .12, A["length"])))]; top = c[1] + 5.5; R = 0.0; most = max(7.0, .62 * rig.H)
     if path is None: path = w[1] - w[0] > .4
     W = [_strikes(rig, A, u, parts) for u in np.linspace(max(w[0], 0), min(w[1], A["length"]), 25 if path else 7)]
-    if path and getattr(rig, "hull", None):
+    if at is not None: c = np.array([at[0], at[1] if len(at) > 2 else c[1], at[-1]], float)
+    if path and at is not None:
+        q = np.concatenate(W); q = q[q[:, 1] < max(5.5, q[:, 1].min() + .5)]; R = float(np.percentile(np.hypot(q[:, 0] - c[0], q[:, 2] - c[2]), 75))
+    elif path and getattr(rig, "hull", None):
         Q = np.concatenate(W); tops = max(5.5, min(q[:, 1].min() for q in W) + .5); Q = Q[Q[:, 1] < tops]; root = rig.j[rig.order[0]]; m = (rig.solve(*sample(A, t))[root["part"]] @ np.append(root["pos"], 1))[[0, 2]]      # what passes over a player's head does not count
         if len(Q) > 4: m, R = _swept(Q[:, [0, 2]], m, most); c = np.array([m[0], c[1], m[1]])
     if not R:
-        for q in [P] + W[-3:]:                                                           # where the blow has landed, not the way there
-            q = q[(q[:, 1] < c[1] + 3) & (q[:, 2] < max(c[2] + 1.0, 0) + 1e-6)] if len(q) > 4 else q                                           # low enough to hit anyone, and not the shoulder behind it
+        G = [q[(q[:, 1] < c[1] + 3) & (q[:, 2] < max(c[2] + 1.0, 0) + 1e-6)] if len(q) > 4 else q for q in [P] + W[-3:]]      # where the blow has landed, not the way there; low enough to hit anyone, and not the shoulder behind it
+        for q in G:
             if len(q): R = max(R, float(np.percentile(np.hypot(q[:, 0] - c[0], q[:, 2] - c[2]), 80)))
+        G = np.concatenate(G)
+        if at is None and len(G) > 4:                                                    # the lowest points can be the far end of something long: then the middle of all of it makes a smaller circle
+            m, _ = _round(G[:, [0, 2]]); r = float(np.percentile(np.hypot(*(G[:, [0, 2]] - m).T), 90))
+            if r < .75 * R: c, R = np.array([m[0], c[1], m[1]]), r
     o["hitPoint"] = [round(float(x), 2) for x in c]; o["hitRadius"] = round(float(radius if radius is not None else np.clip(R, .5, most) + HALF_PLAYER), 2); o["hitReach"] = round(float(-min(q[:, 2].min() for q in ([P] + W if path else [P]))), 2); o["hitParts"] = [parts] if isinstance(parts, str) else list(parts); return A
+
+
+def room(rig, A):
+    """How much space a clip needs, in studs: width (its middle has to pass, so twice the farther side), ahead and behind (from its middle), height."""
+    lo, hi = np.full(3, 9e9), np.full(3, -9e9)
+    for t in np.linspace(0, A["length"], max(int(A["length"] * 16), 12)):
+        W = rig.solve(*sample(dict(A, loop=False), t))
+        for p, P in rig.hull.items():
+            if p in W: q = P @ W[p][:3, :3].T + W[p][:3, 3]; lo, hi = np.minimum(lo, q.min(0)), np.maximum(hi, q.max(0))
+    return dict(width=round(float(2 * max(-lo[0], hi[0])), 1), ahead=round(float(-lo[2]), 1), behind=round(float(hi[2]), 1), height=round(float(hi[1]), 1))
 
 
 def in_reach(rig, A):
@@ -458,9 +620,9 @@ def in_reach(rig, A):
     return A
 
 
-def second_hit(rig, A, t, parts, window=None, radius=None, path=None):
-    """A second blow in the same clip: written to A["secondHit"] with the same fields as the first (hitTime, hitWindow, hitPoint, hitRadius, hitReach).  Further blows go to the list A["moreHits"]."""
-    w = [round(float(x), 3) for x in (window or (t - .06, t + .10))]; o = dict(hitTime=round(float(t), 3), hitWindow=w); mark_hit(rig, A, t, parts, radius, w, o, path)
+def second_hit(rig, A, t, parts, window=None, radius=None, path=None, at=None):
+    """A second blow in the same clip: written to A["secondHit"] with the same fields as the first (hitTime, hitWindow, hitPoint, hitRadius, hitReach).  Further blows go to the list A["moreHits"].  The other settings are those of mark_hit."""
+    w = [round(float(x), 3) for x in (window or (t - .06, t + .10))]; o = dict(hitTime=round(float(t), 3), hitWindow=w); mark_hit(rig, A, t, parts, radius, w, o, path, at)
     if "secondHit" in A: A.setdefault("moreHits", []).append(o)
     else: A["secondHit"] = o
     return A
@@ -512,7 +674,22 @@ def _step(rig, l, t, T, sweep, duty, lift, heel, centre=0.0, out=0.0):
     """One foot: slides back at ground speed while planted, swings forward in an arc."""
     u = (t / T - l["phase"]) % 1; z0 = -sweep / 2 + centre
     if u < duty: w = u / duty; return roll(rig, l, (l["side"] * out, 0, z0 + sweep * w), heel * ease(w, .70, 1.0))
-    w = (u - duty) / (1 - duty); k = w * w * (3 - 2 * w); o, p = roll(rig, l, (l["side"] * out, 0, z0 + sweep * (1 - k)), heel * (1 - ease(w, 0, .38))); o = o + [0, lift * np.sin(np.pi * w) ** .9, 0]; return o, p - .6 * heel * np.sin(np.pi * ease(w, 0, .75)) * (1 - w) + 6 * np.sin(np.pi * ease(w, .55, 1))
+    w = (u - duty) / (1 - duty); k = w * w * (3 - 2 * w); o, p = roll(rig, l, (l["side"] * out, 0, z0 + sweep * (1 - k)), heel * (1 - ease(w, 0, .38))); o = o + [0, lift * np.sin(np.pi * w) ** .9, 0]; p = p - .6 * heel * np.sin(np.pi * ease(w, 0, .75)) * (1 - w) + 6 * np.sin(np.pi * ease(w, .55, 1))
+    if (h := (getattr(rig, "hull", None) or {}).get(l["part"])) is not None:             # the tip of a stiff sole comes off the floor at once instead of scraping along it for the first tenth of a second
+        A = np.array(rig.j[l["foot"]]["pos"], float); gap = float(((h - A) @ euler((p, 0, 0)).T)[:, 1].min() + A[1] + o[1]); o = o + [0, max(min(.16 * lift, 2.2 * lift * w) - gap, 0) * (1 - ease(w, .45, .75)), 0]
+    return o, p
+
+
+def _mild(rig, body):
+    """The kit's own clips swing the tail; one with narrow limits only gets as far as it goes."""
+    if "Tail" not in rig.j or rig.j["Tail"].get("dangle"): return body
+    L = np.array([rig.j["Tail"]["limits"][x] for x in "xyz"], float)
+
+    def body_(t):
+        q = body(t)
+        if "Tail" in q: q["Tail"] = np.clip(np.asarray(q["Tail"], float), L[:, 0], L[:, 1])
+        return q
+    return body_
 
 
 def _steps(rig, T, name="FootDown"): return [dict(t=round((l["phase"] % 1) * T, 3), name=name, part=l["part"]) for l in rig.legs]
@@ -532,7 +709,7 @@ def _walk_quad(rig, pace, stride, lift, bob, sway, neck, head, jaw, speed, duty=
             a = 2 * np.pi * (t / T - lead); y = -(.18 * L + sink) - .09 * L * bob * np.cos(2 * (a - .55)); r = 4.2 * sway
             return dict(pos=(.10 * L * sway * np.sin(a + .2), y, 0), rot=(1.6 * np.sin(2 * a), 3 * np.cos(a - .4), -r * np.sin(a + .2)), Spine=(1.8 * np.sin(2 * a + 1.2), -5.5 * np.cos(a - .4), 1.1 * r * np.sin(a + .2)), Neck=(nk + 3.6 * np.sin(2 * a - .8), -2.5 * np.cos(a - .4), 1.5 * np.sin(a)),
                         Head=(head + 3.2 * np.sin(2 * a - 1.5), -2.5 * np.cos(a - .9), 2.2 * np.sin(a - .5)), Jaw=(jaw - 4 * (1 + np.sin(2 * a - 1.9)), 0, 0), Tail=(4 * np.sin(2 * a), 9 * np.sin(a - 1), 0), ArmR=(8 + 6 * np.cos(a), 0, 8), ArmL=(8 - 6 * np.cos(a), 0, 8), ElbowR=(30, 0, 0), ElbowL=(30, 0, 0))
-        return bake(rig, "walk", T, np.linspace(0, T, 33), body, lambda l, t: _step(rig, l, t, T, sw, duty, .55 * L * lift, 24, c["Front" in l["name"]]), True, groundSpeed=round(sw / (duty * T), 3), stridePerCycle=round(sw / duty, 3), dutyFactor=duty, events=_steps(rig, T, "PawDown"))
+        return bake(rig, "walk", T, np.linspace(0, T, 33), _mild(rig, body), lambda l, t: _step(rig, l, t, T, sw, duty, .55 * L * lift, 24, c["Front" in l["name"]]), True, groundSpeed=round(sw / (duty * T), 3), stridePerCycle=round(sw / duty, 3), dutyFactor=duty, events=_steps(rig, T, "PawDown"))
     return fit(make, rig, "walk")
 
 
@@ -588,7 +765,7 @@ def bite(rig, pace=1.15, reach=1.0, neck=None, rear=17, rear_head=-8, gape=46, s
             q = tracks(t, pos=k([(0, (0, y, 0)), (.75, (0, y - .42 * L, .62 * r)), (1.05, (0, y - .47 * L, .70 * r)), (1.32, (0, y - .06 * L, -1.22 * r), "in"), (1.60, (0, y - .22 * L, -1.15 * r)), (1.95, (0, y - .18 * L, -.95 * r)), (2.6, (0, y, 0))]), rot=k([(0, 0), (.75, -5), (1.05, -6), (1.26, 7), (1.36, -4), (1.75, -5), (2.6, 0)]), Spine=k([(0, 0), (.8, 7), (1.05, 8), (1.30, -9), (1.8, -3), (2.6, 0)]),
                        Neck=k([(0, n0), (.8, rear), (1.05, rear + 2), (1.28, n0 + 5), (1.40, n0 - 6), (1.95, n0 - 8), (2.6, n0)]), Head=k([(0, h0), (.8, rear_head), (1.05, rear_head + 2), (1.26, 17), (1.40, h0 - 6), (1.95, h0 + 1), (2.6, h0)]), Jaw=k([(0, -6), (.45, -10), (1.0, -.74 * gape), (1.26, -gape), (1.33, 1), (1.75, 0), (2.6, -6)]), Tail=k([(0, 0), (.9, 26), (1.3, -10), (2.6, 0)]))
             q["rot"] = q["rot"] + [0, s, 0]; q["Head"] = q["Head"] + [0, 0, w]; return q
-        return bake(rig, "bite", T, grid(T, (up, 1.45 * p), hit), body, feet if rig.legs else None, windUpEnds=round(up, 3), hitTime=round(hit, 3), hitWindow=[round(1.26 * p, 3), round(1.45 * p, 3)], events=[dict(t=round(.30 * p, 3), name="Growl"), dict(t=round(up, 3), name="LungeStart"), dict(t=round(hit, 3), name="Bite"), dict(t=round(T, 3), name="Recovered")])
+        return bake(rig, "bite", T, grid(T, (up, 1.45 * p), hit), _mild(rig, body), feet if rig.legs else None, windUpEnds=round(up, 3), hitTime=round(hit, 3), hitWindow=[round(1.26 * p, 3), round(1.45 * p, 3)], events=[dict(t=round(.30 * p, 3), name="Growl"), dict(t=round(up, 3), name="LungeStart"), dict(t=round(hit, 3), name="Bite"), dict(t=round(T, 3), name="Recovered")])
     A = fit(make, rig, "bite"); return mark_hit(rig, A, hit, [rig.j[h["head"]]["part"] for h in rig.heads])
 
 
@@ -600,7 +777,7 @@ def howl(rig, pace=1.1, neck=None, up=34, up_head=33, crouch=1.0, gape=40):
         def body(t):
             u = t / p; k = float(curve(u, [(0, 0), (1.1, 1), (2.7, 1), (3.6, 0)])[0]); s = np.sin(t * 31) * ease(u, 1, 1.3) * (1 - ease(u, 2.4, 2.7)); c = k * crouch * rc
             return dict(pos=(0, -.10 * L - sink - .16 * L * c, .34 * L * c), rot=(13 * c, 0, 0), Spine=(-13 * c, 0, 0), Neck=(n0 + up * k + .5 * s, 0, 0), Head=(3 + up_head * k + .8 * s, 0, 0), Jaw=curve(u, [(0, -6), (.8, -8), (1.25, -gape), (2.5, -gape * .9), (2.9, -8), (3.6, -6)]), Tail=(-22 * k, 0, 0))
-        return bake(rig, "howl", T, np.linspace(0, T, 28), body, (lambda l, t: (np.zeros(3), 0)) if rig.legs else None, events=[dict(t=round(1.2 * p, 3), name="HowlStart"), dict(t=round(2.6 * p, 3), name="HowlEnd")])
+        return bake(rig, "howl", T, np.linspace(0, T, 28), _mild(rig, body), (lambda l, t: (np.zeros(3), 0)) if rig.legs else None, events=[dict(t=round(1.2 * p, 3), name="HowlStart"), dict(t=round(2.6 * p, 3), name="HowlEnd")])
     return fit(make, rig, "howl")
 
 
@@ -669,7 +846,7 @@ def stomp(rig, pace=1.0, name="stomp", rise=1.0):
             k = float(curve(t, [(.55 * p, 0), (up, 1), (hit, 0, "in")])[0]); return np.array([0, 2.1 * L * rise * rc * k, -.55 * L * k]), -34 * k
         def body(t):
             y = -.12 * L - sink; return tracks(t, pos=[(0, (0, y, 0)), (.5 * p, (0, y - .42 * L, .25 * L)), (up, (0, y + (.85 if quad else .10) * L * rise * rc, .55 * L * rc)), (hit, (0, y - .30 * L, 0), "in"), (hit + .5 * p, (0, y - .24 * L, 0)), (T, (0, y, 0))], rot=[(0, 0), (.5 * p, -4), (up, a if quad else 6), (hit, -3, "in"), (T, 0)], Spine=[(0, 0), (up, -10), (hit, 4, "in"), (T, 0)], Waist=[(0, -6), (up, 14), (hit, -26, "in"), (T, -6)], Neck=[(0, -4), (up, 12), (hit, -16, "in"), (T, -4)], Head=[(0, 3), (up, 6), (hit, 12), (T, 3)], Jaw=[(0, -6), (up, -36), (hit, -4), (T, -6)], ArmR=[(0, A0), (up, (110, 0, 30)), (hit, (20, 0, 30), "in"), (T, A0)], ArmL=[(0, A0), (up, (110, 0, 30)), (hit, (20, 0, 30), "in"), (T, A0)], ElbowR=[(0, E0), (up, 50), (T, E0)], ElbowL=[(0, E0), (up, 50), (T, E0)], Tail=[(0, 0), (up, -24), (hit, 18), (T, 0)])
-        return bake(rig, name, T, grid(T, (up, hit + .1 * p), hit), body, feet if rig.legs else None, windUpEnds=round(up, 3), hitTime=round(hit, 3), hitWindow=[round(hit - .04 * p, 3), round(hit + .12 * p, 3)], events=[dict(t=round(up, 3), name="Swing"), dict(t=round(hit, 3), name="Slam"), dict(t=round(T, 3), name="Recovered")])
+        return bake(rig, name, T, grid(T, (up, hit + .1 * p), hit), _mild(rig, body), feet if rig.legs else None, windUpEnds=round(up, 3), hitTime=round(hit, 3), hitWindow=[round(hit - .04 * p, 3), round(hit + .12 * p, 3)], events=[dict(t=round(up, 3), name="Swing"), dict(t=round(hit, 3), name="Slam"), dict(t=round(T, 3), name="Recovered")])
     A = fit(make, rig, name); return mark_hit(rig, A, hit, [l["part"] for l in rig.legs] or rig.parts[:1])
 
 
@@ -687,16 +864,26 @@ def stagger(rig, pace=1.0, back=1.0):
             q = tracks(t, pos=k([(0, (0, y, 0)), (.18, (0, y + .08 * L, .30 * r)), (.55, (.12 * r, y - .18 * L, .95 * r)), (1.0, (-.10 * r, y - .42 * L, 1.15 * r)), (1.6, (0, y - .60 * L, 1.0 * r)), (2.6, (0, y - .56 * L, .90 * r)), (3.5, (0, y, 0))]), rot=k([(0, 0), (.18, (9, 6, 0)), (.55, (11, 9, -4)), (1.0, (4, -6, 4)), (1.6, -8), (2.6, -7), (3.5, 0)]), Spine=k([(0, 0), (.25, (-8, 6, 0)), (1.0, (6, -8, 4)), (1.8, 4), (3.5, 0)]), Waist=k([(0, -8), (.18, (20, 12, 0)), (.55, (17, 14, 5)), (1.0, (2, -8, -4)), (1.6, -20), (2.6, -18), (3.5, -8)]),
                        Neck=k([(0, 5), (.14, -10), (.45, (24, 10, 6)), (1.0, (8, -14, -6)), (1.6, -20), (2.5, -16), (3.0, 10), (3.5, 5)]), Jaw=k([(0, -6), (.3, -30), (1.5, -14), (2.6, -12), (3.5, -6)]), ArmR=arm(0), ArmL=arm(8), ElbowR=k([(0, E0), (.22, 44), (.6, 30), (1.05, 42), (1.6, 28), (2.6, 28), (3.5, E0)]), ElbowL=k([(0, E0), (.22, 40), (.6, 30), (1.05, 60), (1.6, 40), (2.6, 40), (3.5, E0)]), WristR=k([(0, W0), (.3, -26), (1.6, 10), (3.5, W0)]), WristL=k([(0, W0), (.3, -22), (1.6, 12), (3.5, W0)]), Tail=k([(0, 0), (.3, 30), (1.2, -20), (3.5, 0)]))
             q["Waist"] = q["Waist"] + [br, 0, 0]; return q
-        return bake(rig, "stagger", T, grid(T, (0, .6 * p), *([(.5 * p, 1.1 * p)] if rig.base == "quad" else [])), body, feet if rig.legs else None, weakSpotOpen=ex, events=[dict(t=0.0, name="Hit"), dict(t=ex[0], name="WeakSpotOpen"), dict(t=ex[1], name="WeakSpotClosing"), dict(t=round(T, 3), name="Recovered")])
+        return bake(rig, "stagger", T, grid(T, (0, .6 * p), *([(.5 * p, 1.1 * p)] if rig.base == "quad" else [])), _mild(rig, body), feet if rig.legs else None, weakSpotOpen=ex, events=[dict(t=0.0, name="Hit"), dict(t=ex[0], name="WeakSpotOpen"), dict(t=ex[1], name="WeakSpotClosing"), dict(t=round(T, 3), name="Recovered")])
     return fit(make, rig, "stagger")
 
 
 # ================================================================ deaths
-def death(rig, pace=1.0, lean=None, slide=None):
+def death(rig, pace=1.0, lean=None, slide=None, side=None, pose=None):
     """Staggers, the legs give way, the body comes down and stays lying on its own shape; the last pose is held.  Until `legsGiveWay` (seconds, written to the clip) planted feet do not move at all.
     Dogs: sink on to the belly, the paws slide out by at most `slide` studs.  Two legs: down on the knees, then forward on to the chest.  Skirts: tip over the front edge of the hem.  Many legs: the body drops between the feet and the trunk folds forward.
-    lean: final sideways roll in degrees."""
-    A = dict(quad=_death_quad, biped=_death_biped, skirt=_death_skirt, multi=_death_multi)[rig.base](rig, pace, lean, slide)[0]; return A
+    lean: final sideways roll in degrees.
+    side="Right" or "Left" (four legs): it falls over on to that side and its legs come to lie on the floor.  pose={joint: angles}: where ears, wings, ruffs and the like end up.  A dog whose legs do not fit under its belly falls on its side by itself; side=False keeps it on its belly."""
+    if rig.base == "quad" and side: return _within(rig, *_death_side(rig, pace, side, pose))[0]
+    assert not side, "side= is for bodies on four legs; use lean= for the others"
+    A = dict(quad=_death_quad, biped=_death_biped, skirt=_death_skirt, multi=_death_multi)[rig.base](rig, pace, lean, slide)[0]
+    if rig.base == "quad" and rig.legs and getattr(rig, "hull", None):
+        if max((np.abs(np.diff(np.array(A["joints"][l[k]]), axis=0)).max() for l in rig.legs for k in ("up", "low", "foot")), default=0) > 45: no_flip(rig, A)
+        if _low(rig, rig.solve(*sample(dict(A, loop=False), A["length"])), [l["part"] for l in rig.legs]) < -.05 or min(_low(rig, rig.solve(*sample(dict(A, loop=False), t)), [l["part"] for l in rig.legs]) for t in A["times"]) < -.12: soles_up(rig, A)
+        if side is None and lean is None and (bad := _unwell(rig, A)) > .05:
+            B = min((_within(rig, *_death_side(rig, pace, q, pose))[0] for q in ("Right", "Left")), key=lambda B: _unwell(rig, B))
+            if _unwell(rig, B) < .6 * bad: _note(rig, "death", "note: death: its legs do not fit under its belly, so it falls on its side (death=dict(side=False) keeps it on its belly, side=\"Left\" or \"Right\" chooses the side)"); A = B
+    return A
 
 
 def _splay(rig, amount, turn=lambda t: 0.0):
@@ -764,6 +951,128 @@ def _head_down(rig, body, T, feet, g):
                 q[hd] = (np.array([y, h0[1], z]) if n else np.array([y, h0[1], z])) * m; W = rig.solve(q, (a, b)); H = [rig.hull[p] @ W[p][1, :3] + W[p][1, 3] for p in ps]; low = min(float(e.min()) for e in H); c = float(np.mean([e.mean() for e in H])) + 8 * max(-.01 - low, 0) + .004 * (abs(x - n0[0]) + abs(y - h0[0]) + .5 * abs(z - h0[2]))
                 if best is None or c < best[0]: best = (c, x, y, z)
     _, x, y, z = best; return dict(Neck=(float(x), n0[1], n0[2]), Head=(float(y), h0[1], float(z))) if n else dict(Neck=(0, 0, 0), Head=(float(y), h0[1], float(z)))
+
+
+def _leg_axes(rig, l):
+    """The knee's axis and the one across it, as solve_leg uses them."""
+    h = np.array(l["hinge"], float); return h, np.cross(h, [0, 1.0, 0])
+
+
+def lay_legs(rig, pose, root, stood=None, tries=3):
+    """For a body that lies on its side, its back or its belly with the trunk already on the floor: turns every leg until all of it rests on the floor, with the paws as close as possible to where they stood and the legs beside each other instead of inside each other.
+    -> {joint: angles}, (sideways, back) by which the body should be moved so that the paws end nearest to where they stood"""
+    hull = rig.hull; Lg = leg_len(rig); out = {}; line = {}; W0 = rig.solve({}); foot = lambda l, M: (M @ np.append(rig.j[l["foot"]]["pos"], 1))[:3]; at0 = {l["name"]: np.array(rig.j[l["foot"]]["pos"], float) for l in rig.legs}; shift = np.zeros(3); W = rig.solve(pose, root)
+    def order(l): return float((W[rig.j[l["up"]]["part"]] @ np.append(rig.j[l["up"]]["pos"], 1))[1])                                   # from the bottom up: first the legs that lie on the floor, then those that fall over them
+    legs = sorted((l for l in rig.legs if all(rig.j[l[k]]["part"] in hull for k in ("up", "low", "foot"))), key=order); r_ = {l["name"]: [float(rig.j[l[k]]["r"]) for k in ("up", "low", "foot")] for l in legs}
+    for again in range(tries):
+        for l in legs:
+            js = [l["up"], l["low"], l["foot"]]; ps = [rig.j[j]["part"] for j in js]; c = [np.array(rig.j[j]["pos"], float) for j in js]; lim = [np.array([rig.j[j]["limits"][x] for x in "xyz"], float) for j in js]; Wp = W[rig.j[rig.j[l["up"]]["parent"]]["part"]]; h, n = _leg_axes(rig, l); best = None; rest = [line[q["name"]] for q in legs if q is not l and q["name"] in line]; H = [np.c_[hull[p], np.ones(len(hull[p]))] for p in ps]; toe = c[2] + [0, -c[2][1], -l["toe"]]
+
+            def cost(a, b, k, d):
+                R = [axis_rot(h, a) @ axis_rot(n, b), axis_rot(h, k), axis_rot(h, d)]; e = [to_euler(q) for q in R]; over = sum(float((np.maximum(m[:, 0] - x, 0) + np.maximum(x - m[:, 1], 0)).sum()) for x, m in zip(e, lim)); M = Wp; ys = []; Ms = []
+                for q, p in zip(R, c): M = M @ about(q, p); Ms.append(M)
+                ys = [(q @ m[1]) for q, m in zip(H, Ms)]; low = min(float(y.min()) for y in ys); up = float(np.mean([y.mean() for y in ys[1:]])); A, K, F_, E = ((m @ np.append(p, 1))[:3] for m, p in ((Ms[0], c[0]), (Ms[1], c[1]), (Ms[2], c[2]), (Ms[2], toe))); P = np.concatenate([A + (K - A) * np.linspace(.35, 1, 5)[:, None], K + (F_ - K) * np.linspace(.2, 1, 5)[:, None], F_ + (E - F_) * np.linspace(.4, 1, 3)[:, None]]); near = 0.0
+                for Q, q in rest: near += max(0.0, .8 * (r_[l["name"]][1] + q) - float(np.sqrt(((P[:, None] - Q[None]) ** 2).sum(2)).min()))
+                g = foot(l, Ms[2]) - at0[l["name"]] - shift; return 14 * max(-.02 - low, 0) + 2.2 * max(up, 0) + 1.2 * max(float(ys[2].min()) - .03, 0) + 4 * near + .22 * float(np.hypot(g[0], g[2])) * (again > 0) + .05 * over + .004 * abs(a) + .003 * abs(k) + .003 * abs(d) + .002 * abs(b), e, P
+            grid_ = [(a, b, k, d) for a in range(-45, 46, 15) for b in range(-20, 81, 20) for k in range(-75, 76, 25) for d in (-30, 0, 30)] if again == 0 else []
+            for q in grid_ + ([(a, -b, k, d) for a, b, k, d in grid_ if b > 20]) if not l.get("_lay") else [l["_lay"]]:
+                x = cost(*q)
+                if best is None or x[0] < best[0]: best = (*x, q)
+            for step in (10, 5, 2.5):                                                    # downhill from the best of the grid
+                moved = True; turns = 0
+                while moved and turns < 12:
+                    moved = False; turns += 1
+                    for i in range(4):
+                        for sg in (step, -step):
+                            q = list(best[3]); q[i] += sg; x = cost(*q)
+                            if x[0] < best[0] - 1e-4: best = (*x, tuple(q)); moved = True
+            l["_lay"] = best[3]; out.update({j: tuple(float(np.clip(round(float(x), 1), *m)) for x, m in zip(e, L)) for j, e, L in zip(js, best[1], lim)}); line[l["name"]] = (best[2], r_[l["name"]][1])
+        now = rig.solve({**pose, **{j: np.array(a) for j, a in out.items()}}, root); shift = np.mean([foot(l, now[l["part"]]) - at0[l["name"]] for l in legs], 0) if legs else np.zeros(3)
+    [l.pop("_lay", None) for l in rig.legs]; return out, (float(shift[0]), float(shift[2]))
+
+
+def rest_on_floor(rig, pose, root, joint, parts=None, axes="xyz", most=70, step=14, firm=.004):
+    """Angles for one joint (a neck, a tail, an ear) that let what it carries come down on to the floor without going into it, as near to the given pose as possible."""
+    off = loose(rig); ps = parts or [p for p in _under(rig, joint) if p in rig.hull and p not in off] or [p for p in _under(rig, joint) if p in rig.hull]; a0 = np.array(pose.get(joint, Z3), float); L = np.array([rig.j[joint]["limits"][x] for x in "xyz"], float)
+    if not ps: return a0
+    W = rig.solve(pose, root); par = W[rig.j[rig.j[joint]["parent"]]["part"]]; own = rig.j[joint]["part"]; rel = {p: np.linalg.inv(W[own]) @ W[p] for p in ps}; J = rig.j[joint]["pos"]; H = {p: np.c_[rig.hull[p], np.ones(len(rig.hull[p]))] for p in ps}
+
+    def cost(a): M = par @ about(euler(a), J); y = [H[p] @ (M @ rel[p])[1] for p in ps]; return 9 * max(-.01 - min(float(q.min()) for q in y), 0) + float(np.mean([q.mean() for q in y])) + 1.0 * max(min(float(q.min()) for q in y), 0) + firm * float(np.abs(a - a0).sum())
+    best = (cost(a0), a0); g = lambda i: np.unique(np.clip(a0[i] + np.arange(-most, most + 1, step), *L[i])) if "xyz"[i] in axes else [a0[i]]
+    for x in g(0):
+        for y in g(1):
+            for z in g(2):
+                a = np.array([x, y, z], float); c = cost(a)
+                if c < best[0]: best = (c, a)
+    for s in (step / 2, step / 4, step / 8):
+        for _ in range(4):
+            for i in range(3):
+                for sg in (s, -s):
+                    if "xyz"[i] in axes: a = best[1].copy(); a[i] = np.clip(a[i] + sg, *L[i]); c = cost(a); best = (c, a) if c < best[0] else best
+    return best[1]
+
+
+def _death_side(rig, pace, side, pose=None, spine=None):
+    """Four legs: one last snarl, the front sinks, then the whole weight goes over on to one side; the legs come to lie on the floor, the head drops last."""
+    s = 1 if side in ("Right", "right", 1) else -1; p = 1.2 * pace * slow(rig); T = 3.9 * p; a, b = 1.05, 2.05; L = scale(rig); k_ = lambda q: [(x * p, *y) for x, *y in q]; extra = {j: np.asarray(x, float) for j, x in (pose or {}).items()}; low_ = trunk(rig); hullok = bool(getattr(rig, "hull", None)); has = lambda j: j in rig.j; sp = {"Spine": np.array([3.0, 0, -3.0 * s])} if has("Spine") and rig.j["Spine"]["parent"] else {}
+    turn = 84.0
+    if hullok and low_:                                                                  # the angle at which the trunk lies lowest: flat on its flank, whatever its shape
+        def height(r): W = rig.solve({**sp, **extra}, ((0, 0, 0), (0, 0, -s * r))); y = [rig.hull[q] @ W[q][1, :3] + W[q][1, 3] for q in low_ if q in rig.hull]; m = min(float(x.min()) for x in y); return float(np.mean([x.mean() for x in y])) - m + .0006 * abs(r - 86) * rig.H
+        turn = float(min(np.arange(66, 109, 3.0), key=height))
+    end = {**sp, **extra}; root = ((0, 0, 0), (0, 0, -s * turn)); lie, shift, heads = {}, (0.0, 0.0), {}
+    if hullok and low_:
+        root = ((0, -_low(rig, rig.solve(end, root), low_), 0), root[1]); lie, shift = lay_legs(rig, end, root) if rig.legs else ({}, shift); end.update({j: np.array(x) for j, x in lie.items() if j not in extra})
+        for h in rig.heads:
+            for j in (h["neck"], h["head"]):
+                if j and j not in extra: end[j] = heads[j] = rest_on_floor(rig, end, root, j, axes="xyz" if j == h["neck"] or not h["neck"] else "xz", most=56 if j == h["neck"] or not h["neck"] else 30, firm=.003 * rig.H / 4)
+        for j in [q for q in rig.order if q.startswith("Tail") and not rig.j[q].get("dangle") and q not in extra]: end[j] = heads[j] = rest_on_floor(rig, end, root, j, most=42)
+        for r in rig.arms:
+            if r["sh"] not in extra: lie[r["sh"]] = tuple(lay_down(rig, end, root, r["sh"]))
+    up = {h[k]: k for h in rig.heads for k in ("neck", "head") if h[k]}; g = lambda t: float(curve(t / p, [(a, 0), (b, 1, "in")])[0])
+
+    def body(t):
+        e = T / p; u = g(t); q = tracks(t, pos=k_([(0, (0, -.10 * L, 0)), (.45, (0, -.04 * L, .10 * L)), (a, (0, -.26 * L, 0)), (e, (0, -.26 * L, 0))]), rot=k_([(0, 0), (.45, (6, 0, 2 * s)), (a, (-7, 0, -4 * s)), (b, (-1, 0, -s * (turn + 3)), "in"), (2.30, (0, 0, -s * (turn - 3))), (2.55, (0, 0, -s * turn)), (e, (0, 0, -s * turn))]), Jaw=k_([(0, -6), (.45, -34), (a, -22), (b, -6), (2.55, -18), (e, -15)]))
+        if sp: q["Spine"] = curve(t, k_([(0, 0), (.45, -5), (a, 5), (b, tuple(sp["Spine"])), (e, tuple(sp["Spine"]))]))
+        for j, f in heads.items():
+            m = up.get(j); w = dict(neck=(-7, 14, -8), head=(3, 16, 2)).get(m, (0, 14, 4)); q[j] = curve(t, k_([(0, w[0]), (.45, w[1]), (a, w[2]), (b, tuple(np.asarray(f) * .45)), (2.42, tuple(f), "in"), (2.60, tuple(np.asarray(f) * .93)), (2.85, tuple(f)), (e, tuple(f))]))
+        for j, x in extra.items(): q[j] = np.asarray(q.get(j, Z3), float) * (1 - u) + x * u
+        q["pos"] = q["pos"] - np.array([shift[0], 0, shift[1]]) * u; return q
+
+    def feet(l, t): return np.array([0, .10 * L * bump(t / p, a + .10, b + .05), 0]), 0  # the paws let go of the floor a little as the body goes over, so they are not dragged
+    ts = grid(T, (a * p, 2.6 * p), b * p, n=36); legs_ = {j: x for j, x in lie.items() if j not in extra}
+    return bake(rig, "death", T, ts, body, feet if rig.legs else None, settle=lambda t: float(ease(t / p, a, b)), fold=lambda t: (g(t), legs_), guard=False, holds=True, legsGiveWay=round(a * p, 3), events=[dict(t=round(.35 * p, 3), name="LastSnarl"), dict(t=round(b * p, 3), name="BodyDown"), dict(t=round(2.6 * p, 3), name="FadeGlow")])
+
+
+def no_flip(rig, A, jump=45):
+    """A folding leg passes a point where its knee could go either way, and the solver changes its mind.  The keys on both sides of that moment are joined directly instead."""
+    ts = np.array(A["times"])
+    for l in rig.legs:
+        js = [l["up"], l["low"], l["foot"]]; K = {j: np.array(A["joints"][j], float) for j in js}; bad = [i for i in range(1, len(ts)) if max(abs(K[j][i] - K[j][i - 1]).max() for j in js) > jump]
+        if not bad: continue
+        a, b = max(min(bad) - 1, 0), min(max(bad), len(ts) - 1)
+        for j in js:
+            for i in range(a + 1, b): u = ease(ts[i], ts[a], ts[b]); A["joints"][j][i] = [round(float(x), 2) for x in K[j][a] * (1 - u) + K[j][b] * u]
+    return A
+
+
+def soles_up(rig, A, most=.05):
+    """While the legs fold, a paw that would dip into the floor is turned back towards flat, only as far as needed."""
+    for i, t in enumerate(A["times"]):
+        W = rig.solve(*sample(dict(A, loop=False), t))
+        for l in rig.legs:
+            n, sh = l["foot"], rig.j[l["low"]]["part"]; H = rig.hull.get(l["part"])
+            if H is None: continue
+            J = np.array(rig.j[n]["pos"], float); now = euler(A["joints"][n][i]); y0 = float((W[sh] @ np.append(J, 1))[1]); low = lambda R: float(((H - J) @ (W[sh][:3, :3] @ R).T)[:, 1].min() + y0)
+            if low(now) >= -most: continue
+            f = W[sh][:3, :3] @ now @ [0, 0, -1.0]; flat = W[sh][:3, :3].T @ euler((0, np.degrees(np.arctan2(-f[0], -f[2])), 0)); best = max(np.linspace(0, 1, 11), key=lambda g: min(low(_slerp(now, flat, g)), -most) - .001 * g); e = to_euler(_slerp(now, flat, best)); q = np.array(A["joints"][n][max(i - 1, 0)], float)
+            A["joints"][n][i] = [round(float(x), 2) + 0.0 for x in min((c - 360 * np.round((c - q) / 360) for c in (e, np.array([e[0] + 180, 180 - e[1], e[2] + 180]))), key=lambda c: float(np.abs(c - q).sum()))]
+    return A
+
+
+def _unwell(rig, A):
+    """What is wrong with a death, in studs: parts deep under the floor while it falls, a body that ends propped up, legs that flip."""
+    big = rig.size.get("shoulder", rig.H) / 4.3; firm = [p for p in rig.parts if p not in loose(rig)]; k = [rig.solve(*sample(dict(A, loop=False), t)) for t in A["times"]]; under = -min(_low(rig, W, firm) for W in k); up = _low(rig, k[-1], trunk(rig)); W0 = rig.solve({}); mean = lambda W: float(np.mean([(rig.hull[p] @ W[p][1, :3]).mean() + W[p][1, 3] for p in trunk(rig) if p in rig.hull] or [0])); tall = mean(k[-1]) / max(mean(W0), 1e-6)
+    return max(under - .28 * big, 0) + max(up - .30 * big, 0) + max(tall - .74, 0) * big * 2
 
 
 def _death_quad(rig, pace, lean, slide):
@@ -875,20 +1184,25 @@ DOG = dict(walk=walk, bite=bite, howl=howl, death=death)
 BOSS = dict(walk=walk, slam=slam, sweep=sweep, stagger=stagger, death=death)
 
 
+def _by_hand(rig, A, radius=None, point=None):
+    """The settings hitRadius and hitPoint of an attack."""
+    if point is not None: mark_hit(rig, A, A["hitTime"], A["hitParts"], at=point)
+    if radius is not None: A["hitRadius"] = round(float(radius), 2)
+    return A
+
+
 def _with(fn, settings):
     """A rig's own clip with other settings."""
-    hr = settings.get("hitRadius"); kw = {k: x for k, x in settings.items() if k != "hitRadius"}
+    hr, hp = settings.get("hitRadius"), settings.get("hitPoint"); kw = {k: x for k, x in settings.items() if k not in ("hitRadius", "hitPoint")}
 
     def make(rig):
-        r = fn(rig, **kw); A = r[0] if isinstance(r, tuple) else r
-        if hr is not None: A["hitRadius"] = round(float(hr), 2)
-        return A
+        r = fn(rig, **kw); return _by_hand(rig, r[0] if isinstance(r, tuple) else r, hr, hp)
     return make
 
 
 def clips(rig, kind, change=None):
     """The default set for a "dog" or "boss".  change: {clip: dict(settings)} adjusts a default, {clip: function(rig)} replaces it or adds a new one, {clip: None} leaves it out.
-    Any attack also takes hitRadius=<studs> among its settings, to set the radius by hand.
+    Any attack also takes hitRadius=<studs> and hitPoint=(x, y, z) or (x, z) among its settings (Roblox axes: -z is ahead), to set them by hand.
     A rig may bring clips of its own in rig.clips, written the same way.  They count as the defaults for that rig: change can adjust them ({"slam": dict(pace=1.2)} goes to the rig's own slam), replace them or leave them out."""
     base = dict(DOG if kind == "dog" else BOSS); own = dict(getattr(rig, "clips", None) or {}); change = {**own, **(change or {})}
     for n, c in own.items():
@@ -896,13 +1210,13 @@ def clips(rig, kind, change=None):
         if u is c or callable(u) or u is None: continue
         change[n] = {**c, **u} if isinstance(c, dict) else _with(c, u) if callable(c) else u
     if kind != "dog" and not rig.arms and rig.base == "quad": base = dict(walk=walk, stomp=stomp, bite=bite, stagger=stagger, death=death)
-    out = {}
+    out = {}; rig.toe_notes = measure_toes(rig)
     for n in list(base) + [c for c in change if c not in base]:
         c = change.get(n, {})
         if c is None: continue
-        hr = None if callable(c) else (c := dict(c)).pop("hitRadius", None)
+        hr, hp = (None, None) if callable(c) else ((c := dict(c)).pop("hitRadius", None), c.pop("hitPoint", None))
         r = c(rig) if callable(c) else globals()[n](rig, **c) if n not in base else base[n](rig, **c); out[n] = r[0] if isinstance(r, tuple) else r
-        if hr is not None: out[n]["hitRadius"] = round(float(hr), 2)
+        _by_hand(rig, out[n], hr, hp)
     return out
 
 

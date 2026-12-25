@@ -61,12 +61,18 @@ class Rig:
         if name not in self.order: self.order.append(name)
         return self
 
-    def rope(self, name, parent, pts, r=.15):
+    def rope(self, name, parent, pts, r=.15, open=False, load=None, hold=None, flat=False, thick=None, top=11, guide=None, home=True):
         """A rope, chain or net train that is dragged along: one joint per point of pts except the last, which is its free end.  Joints and parts are called <name>1, <name>2 ...  The clips simulate it: it hangs, slides over the floor and follows (motion.drag).
-        cr.rope(name, r) models it as a plain rope; for anything else (chain, net, planks) add each part between its two points yourself.  Leave some slack, and let the last pieces lie on the floor.  r: joint radius."""
+        cr.rope(name, r) models it as a plain rope; for anything else (chain, net, planks) add each part between its two points yourself.  Leave some slack, and let the last pieces lie on the floor.  r: joint radius.  open=True: loose links that do not have to cover their joints.
+        load: something heavy at the free end (a ball, a buoy, a bell), as a weight compared with one link (10 is an anchor) or dict(weight=10, r=.6), r being its size, which keeps it on the floor and not in it.  Model it on the last joint.
+        hold: the far end is held as well: a part ("RightHand", at the last point of pts), or (part, point).  The rope hangs between the two and needs some slack.
+        flat: a net, a carpet, a strip: the side that faces up in the sculpt stays up on the floor.  thick: half its thickness, when the measured one is wrong.  top: the fastest any link may move, studs per second; a whip needs 60 or more.
+        guide: function(clip, t) -> None or {link number (0 = the hook, len(pts) - 1 = the end): point}, in Blender axes: takes the rope through those points at that moment (a whip that is thrown, a rope that is grabbed).
+        home: every clip begins in the first pose of the walk and brings the rope back to it at the end (not in a death).  home=.8: within that many seconds."""
         P = [np.asarray(p, float) for p in pts]; N = ["%s%d" % (name, i + 1) for i in range(len(P) - 1)]
-        for i, n in enumerate(N): self.add(n, N[i - 1] if i else parent, P[i], limits=dict(x=(-360, 360), y=(-360, 360), z=(-360, 360)), r=r, dangle=dict(rope=True, clear=False))
-        self.ropes.append(dict(name=name, joints=N, end=[float(x) for x in b2r(P[-1])])); return self
+        for i, n in enumerate(N): self.add(n, N[i - 1] if i else parent, P[i], limits=dict(x=(-360, 360), y=(-360, 360), z=(-360, 360)), r=r, dangle=dict(rope=True, clear=False), open=open)
+        assert hold is None or (hold if isinstance(hold, str) else hold[0]) in self.parts, "rope %s: there is no part %s to hold its end" % (name, hold); hold = None if hold is None else (hold, P[-1]) if isinstance(hold, str) else hold
+        self.ropes.append(dict(name=name, joints=N, end=[float(x) for x in b2r(P[-1])], load=None if load is None else dict(dict(weight=10.0, r=None), **(load if isinstance(load, dict) else dict(weight=float(load)))), hold=None if hold is None else (hold[0], [float(x) for x in b2r(hold[1])]), flat=flat, thick=thick, top=float(top), guide=guide, home=home)); return self
 
     def wheel(self, name, parent, at, radius, r=.2):
         """A wheel that rolls with the body in every clip.  at: its hub; it turns about x and stands on the floor when at[2] = radius."""
@@ -91,10 +97,16 @@ class Rig:
         on = next((j for j in self.order if self.j[j]["part"] == name), None); return "there is no joint %s.  %s" % (name, "The part %s hangs on the joint %s" % (name, on) if on else "The joints are " + " ".join(self.order))
 
     def move(self, name, at=None, by=(0, 0, 0), children=False):
+        """Put a joint somewhere else (Blender axes), at a point or by a distance.  children=True takes everything below it along.  The hinge of a leg is worked out again, unless you gave it yourself."""
         p = (self.at(name) if at is None else np.asarray(at, float)) + np.asarray(by, float); d = p - self.at(name); self.j[name]["pos"] = [round(float(x), 4) for x in b2r(p)]
         if children:
             for k in self.order:
                 if self.j[k]["parent"] == name: self.move(k, by=d, children=True)
+        for l in self.legs:
+            if name not in (l["up"], l["low"], l["foot"]) or not l.get("found") or l["hinge"] != l["found"]: continue      # a hinge that was given, or set by hand since, stays
+            h, plain = _hinge(self.H, *(np.array(self.j[l[k]]["pos"], float) for k in ("up", "low", "foot"))); l["hinge"] = l["found"] = [float(x) for x in h]
+            for k, a, b in zip(("up", "low", "foot"), PLAIN, WIDE) if l["kit_limits"] else ():
+                if self.j[l[k]]["limits"] == {**FREE, **(b if plain else a)}: self.j[l[k]]["limits"] = {**FREE, **(a if plain else b)}
         return self
 
     def limit(self, name, **ax): self.j[name]["limits"] = {**self.j[name]["limits"], **ax}; return self
@@ -141,16 +153,23 @@ class Rig:
 
 # ---------------------------------------------------------------- building blocks
 BIG = dict(x=(-88, 88), y=(-40, 40), z=(-74, 74)); HINGE = dict(x=(-130, 130), y=(-6, 6), z=(-6, 6)); FOOT = dict(x=(-125, 125), y=(-60, 60), z=(-74, 74))      # wide enough to fold up under a body that lies on the floor
+PLAIN = (BIG, HINGE, FOOT); WIDE = (dict(x=(-140, 140), y=(-75, 75), z=(-140, 140)),) * 3      # limits of a leg that bends straight ahead, and of one whose knee points to the side
 
 
-def add_leg(rig, name, parent, hip, knee, ankle, r=(.4, .33, .28), toe=1.0, foot="Foot", up="Upper", low="Lower", phase=0.0, limits=None, hinge=None):
-    """Three-piece leg.  toe: how far the foot rolls ahead of the ankle.  phase: where in the walk cycle (0..1) it lands.
-    hinge: the axis the knee bends round, in Blender axes; worked out from the three joints when left out.  Nearly straight legs should pass hinge=(1, 0, 0), or a small sideways offset turns the knee."""
-    H, K, A = (np.asarray(p, float) for p in (hip, knee, ankle)); a, b, c = b2r(H), b2r(K), b2r(A); h = np.cross(b - a, c - b); h[1] = 0; n = np.linalg.norm(h)
-    out = b2r([(H + K + A)[0], (H + K + A)[1], 0]); h = h / n if n > .02 * rig.H else np.array([1.0, 0, 0]); h = h * (np.sign(h[0]) if abs(h[0]) > .2 else np.sign(h @ np.cross([0, 1, 0], out)) or 1); h = unit(b2r(hinge)).astype(float) if hinge is not None else h; plain = abs(h[0]) > .95; h = np.array([1.0, 0, 0]) if plain else h
-    wide = dict(x=(-140, 140), y=(-75, 75), z=(-140, 140)); L = limits or ((BIG, HINGE, FOOT) if plain else (wide, wide, wide))
-    rig.add(name + up, parent, H, limits=L[0], r=r[0]); rig.add(name + low, name + up, K, limits=L[1], r=r[1]); rig.add(name + foot, name + low, A, limits=L[2], r=r[2])
-    rig.legs.append(dict(name=name, up=name + up, low=name + low, foot=name + foot, part=name + foot, toe=float(toe), hinge=[float(x) for x in h], phase=phase, side=-1 if hip[0] < -.01 else 1 if hip[0] > .01 else 0, front=float(hip[1]))); return rig
+def _hinge(H, a, b, c):
+    """The axis a knee bends round, from hip, knee and ankle (Roblox axes).  -> axis, True if it is simply the sideways one"""
+    h = np.cross(b - a, c - b); h[1] = 0; n = np.linalg.norm(h); out = a + b + c; out = np.array([out[0], 0, out[2]]); h = h / n if n > .02 * H else np.array([1.0, 0, 0]); h = h * (np.sign(h[0]) if abs(h[0]) > .2 else np.sign(h @ np.cross([0, 1, 0], out)) or 1); plain = abs(h[0]) > .95; return (np.array([1.0, 0, 0]) if plain else h), plain
+
+
+def add_leg(rig, name, parent, hip, knee, ankle, r=(.4, .33, .28), toe=None, foot="Foot", up="Upper", low="Lower", phase=0.0, limits=None, hinge=None, guess=False):
+    """Three-piece leg.  phase: where in the walk cycle (0..1) it lands.
+    toe: how far ahead of the ankle the foot rolls, which is the front edge of what touches the floor.  Leave it out and it is measured from the sculpted foot (motion.measure_toes); too short a value makes a planted foot slide.  guess=True: toe is only for the time before there is a foot.
+    hinge: the axis the knee bends round, in Blender axes; worked out from the three joints when left out, and again when rig.move changes them.  Nearly straight legs should pass hinge=(1, 0, 0), or a small sideways offset turns the knee."""
+    H, K, A = (np.asarray(p, float) for p in (hip, knee, ankle)); h, plain = _hinge(rig.H, b2r(H), b2r(K), b2r(A))
+    if hinge is not None: h = unit(b2r(hinge)).astype(float); plain = abs(h[0]) > .95; h = np.array([1.0, 0, 0]) if plain else h
+    L = limits or (PLAIN if plain else WIDE)
+    rig.add(name + up, parent, H, limits=L[0], r=r[0]); rig.add(name + low, name + up, K, limits=L[1], r=r[1]); rig.add(name + foot, name + low, A, limits=L[2], r=r[2]); h = [float(x) for x in h]; toe, guess = (1.0, True) if toe is None else (float(toe), guess)
+    rig.legs.append(dict(name=name, up=name + up, low=name + low, foot=name + foot, part=name + foot, toe=toe, hinge=h, phase=phase, side=-1 if hip[0] < -.01 else 1 if hip[0] > .01 else 0, front=float(hip[1]), guess=toe if guess else None, found=h if hinge is None else None, kit_limits=limits is None)); return rig
 
 
 def _top(H, head, hunch, neck):
@@ -198,8 +217,8 @@ def quadruped(shoulder=4.3, length=1.0, width=1.0, leg=.72, hip=.95, neck=1.0, n
     sw = dict(sprawl=(.20, .335, .345, .18, .325, .32)).get(stance, (.205, .235, .24, .175, .20, .19))
     for s, n in ((-1, "Left"), (1, "Right")):
         f, h = T[0], T[1]; ph = 0.0 if s < 0 else .5
-        add_leg(g, n + "Front", "Root", (s * sw[0] * X, f[0] * Y, fz), (s * sw[1] * X, f[1] * Y, fz * .60), (s * sw[2] * X, f[2] * Y, an), (.105 * S * bulk, .08 * S * bulk, .068 * S * bulk), .22 * S * paw, "Paw", phase=(ph + .10) % 1, hinge=(1, 0, 0) if stance == "column" else None)
-        add_leg(g, n + "Hind", "Spine", (s * sw[3] * X, h[0] * Y, hz), (s * sw[4] * X, h[1] * Y, hz * (.60 if stance != "column" else .56)), (s * sw[5] * X, h[2] * Y, hz * T[2]), (.105 * S * bulk, .072 * S * bulk, .056 * S * bulk), (.245 if stance == "dog" else .21) * S * paw, "Paw", phase=ph, hinge=(1, 0, 0) if stance == "column" else None)
+        add_leg(g, n + "Front", "Root", (s * sw[0] * X, f[0] * Y, fz), (s * sw[1] * X, f[1] * Y, fz * .60), (s * sw[2] * X, f[2] * Y, an), (.105 * S * bulk, .08 * S * bulk, .068 * S * bulk), .22 * S * paw, "Paw", phase=(ph + .10) % 1, hinge=(1, 0, 0) if stance == "column" else None, guess=True)
+        add_leg(g, n + "Hind", "Spine", (s * sw[3] * X, h[0] * Y, hz), (s * sw[4] * X, h[1] * Y, hz * (.60 if stance != "column" else .56)), (s * sw[5] * X, h[2] * Y, hz * T[2]), (.105 * S * bulk, .072 * S * bulk, .056 * S * bulk), (.245 if stance == "dog" else .21) * S * paw, "Paw", phase=ph, hinge=(1, 0, 0) if stance == "column" else None, guess=True)
     return g
 
 
@@ -231,7 +250,7 @@ def humanoid(height=11.0, shoulders=1.0, legs=.36, arms=1.0, hunch=.5, head=1.0,
     if jaw: g.j["Jaw"]["parent"] = "Neck"
     del g.j["Head"]; g.order.remove("Head"); g.order.remove("Neck"); g.order.insert(2, "Neck"); g.heads = [dict(neck=None, head="Neck", jaw="Jaw" if jaw else None, lag=0.0, side=1)]
     for s, n in ((-1, "Left"), (1, "Right")):
-        x = s * .089 * H * stance; add_leg(g, n, "Root", (x, 0, hz), (x * 1.12, .010 * H, hz * .57), (x * 1.14, -.005 * H, an), (.062 * H * bulk, .056 * H * bulk, .045 * H * bulk), .127 * H * foot, "Foot", "UpperLeg", "LowerLeg", 0.0 if s < 0 else .5)
+        x = s * .089 * H * stance; add_leg(g, n, "Root", (x, 0, hz), (x * 1.12, .010 * H, hz * .57), (x * 1.14, -.005 * H, an), (.062 * H * bulk, .056 * H * bulk, .045 * H * bulk), .127 * H * foot, "Foot", "UpperLeg", "LowerLeg", 0.0 if s < 0 else .5, guess=True)
         g.limit(n + "UpperLeg", x=(-70, 110)).limit(n + "LowerLeg", x=(-138, 14))
     return g
 
@@ -255,7 +274,7 @@ def multileg(height=11.0, legs=6, body=.40, reach=.32, knee=.55, arms=1, gap=96,
     g.add("Root", None, (0, 0, bz), "Body", dict(x=(-60, 60), y=(-180, 180), z=(-60, 60)), r=.14 * H)
     for i in range(legs):
         a = np.radians(90 - gap / 2 - (360 - gap) * i / max(legs - 1, 1)); d = np.array([np.cos(a), np.sin(a)]); r = .034 * H * thin; ph = (i * (.5 + (1 / legs if legs % 2 else 0)) + (.08 * (i // 2))) % 1
-        add_leg(g, "Leg%d" % (i + 1), "Root", (*(d * hips * H), bz), (*(d * (hips + (reach - hips) * .66) * H), knee * H), (*(d * reach * H), .07 * H), (r * 1.25, r, r * .85), .012 * H, phase=ph)
+        add_leg(g, "Leg%d" % (i + 1), "Root", (*(d * hips * H), bz), (*(d * (hips + (reach - hips) * .66) * H), knee * H), (*(d * reach * H), .07 * H), (r * 1.25, r, r * .85), .012 * H, phase=ph, guess=True)
     if upper: upper_body(g, "Root", (0, 0, bz + .07 * H), _top(H, head, hunch, neck), .16 * H * shoulders, .39 * H * arm, arms, head, hunch, jaw, bulk, neck)
     return g
 

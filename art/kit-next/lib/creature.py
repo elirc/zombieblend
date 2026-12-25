@@ -241,7 +241,9 @@ class Creature:
 
     def final_clips(self):
         """What goes into the JSON: clips() (which a script may have replaced), then swinging parts taken out of the floor and missing hit data filled in."""
-        A = motion.tidy(self.rig, self.clips()); self.hit_notes = motion.fill_hits(self.rig, A); return A
+        self.rig.notes = {}; A = motion.tidy(self.rig, self.clips()); self.hit_notes = motion.fill_hits(self.rig, A) + list(getattr(self.rig, "toe_notes", [])) + list(self.rig.notes.values())
+        if getattr(self.rig, "hull", None): [a.update(room=motion.room(self.rig, a)) for a in A.values()]
+        return A
 
 
 def _detail(n):
