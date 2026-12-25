@@ -1,0 +1,107 @@
+{
+ "id": "coaster_ar",
+ "name": "Coaster AR",
+ "blender": "5.3.1",
+ "axes": "Roblox axes, studs, relative to the grip point: (x, y, z) = Blender (x, z, -y); muzzle = -Z (LookVector), up = +Y, right = +X",
+ "size": {
+  "length": 3.6,
+  "width": 0.32,
+  "height": 1.701
+ },
+ "bounds": {
+  "min": [
+   -0.15,
+   -0.8509,
+   -2.4
+  ],
+  "max": [
+   0.17,
+   0.85,
+   1.2
+  ]
+ },
+ "triangles": {
+  "coaster_ar_Body": 1970,
+  "coaster_ar_Mag": 192,
+  "coaster_ar_Action": 84,
+  "total": 2246
+ },
+ "attachments": {
+  "Muzzle": [
+   0.0,
+   0.47,
+   -2.4
+  ],
+  "Sight": [
+   0.0,
+   0.8,
+   0.04
+  ],
+  "LeftGrip": [
+   0.0,
+   0.3,
+   -1.28
+  ],
+  "Eject": [
+   0.15,
+   0.52,
+   -0.4
+  ]
+ },
+ "parts": {
+  "coaster_ar_Body": {
+   "centre": [
+    0.01,
+    0.215,
+    -0.6
+   ],
+   "size": [
+    0.32,
+    1.27,
+    3.6
+   ]
+  },
+  "coaster_ar_Mag": {
+   "centre": [
+    0.0,
+    -0.3655,
+    -0.6611
+   ],
+   "size": [
+    0.215,
+    0.9709,
+    0.5422
+   ]
+  },
+  "coaster_ar_Action": {
+   "centre": [
+    0.012,
+    0.5438,
+    -0.1362
+   ],
+   "size": [
+    0.264,
+    0.1575,
+    0.7275
+   ]
+  }
+ },
+ "texture": {
+  "file": "textures/coaster_ar.png",
+  "size": [
+   256,
+   256
+  ],
+  "embedded": true
+ },
+ "colours": {
+  "steel": "#505055",
+  "frame": "#42444b",
+  "blue": "#486479",
+  "cream": "#a39476",
+  "hazard": "#6d592b",
+  "bright": "#858a91",
+  "dark": "#0d0e11"
+ },
+ "orientation_check": "ejection port, deflector and forward assist on +X (right); painted coaster loop on -X (left)"
+}

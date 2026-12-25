@@ -1,0 +1,108 @@
+{
+ "id": "rattler_smg",
+ "name": "Rattler",
+ "blender": "5.3.1",
+ "axes": "Roblox axes, studs, relative to the grip point: (x, y, z) = Blender (x, z, -y); muzzle = -Z (LookVector), up = +Y, right = +X",
+ "size": {
+  "length": 2.602,
+  "width": 0.525,
+  "height": 1.691
+ },
+ "bounds": {
+  "min": [
+   -0.19,
+   -0.95,
+   -1.85
+  ],
+  "max": [
+   0.335,
+   0.7408,
+   0.752
+  ]
+ },
+ "triangles": {
+  "rattler_smg_Body": 2136,
+  "rattler_smg_Mag": 140,
+  "rattler_smg_Action": 132,
+  "total": 2408
+ },
+ "attachments": {
+  "Muzzle": [
+   0.0,
+   0.42,
+   -1.85
+  ],
+  "Sight": [
+   0.0,
+   0.703,
+   0.27
+  ],
+  "LeftGrip": [
+   0.0,
+   0.27,
+   -1.2
+  ],
+  "Eject": [
+   0.18,
+   0.46,
+   -0.42
+  ]
+ },
+ "parts": {
+  "rattler_smg_Body": {
+   "centre": [
+    0.0,
+    0.1404,
+    -0.549
+   ],
+   "size": [
+    0.38,
+    1.2008,
+    2.602
+   ]
+  },
+  "rattler_smg_Mag": {
+   "centre": [
+    0.0,
+    -0.4142,
+    -0.5938
+   ],
+   "size": [
+    0.2,
+    1.0716,
+    0.3525
+   ]
+  },
+  "rattler_smg_Action": {
+   "centre": [
+    0.1585,
+    0.515,
+    -0.4675
+   ],
+   "size": [
+    0.353,
+    0.23,
+    0.375
+   ]
+  }
+ },
+ "texture": {
+  "file": "textures/rattler_smg.png",
+  "size": [
+   256,
+   256
+  ],
+  "embedded": true
+ },
+ "colours": {
+  "steel": "#585759",
+  "frame": "#494b4e",
+  "skin": "#595936",
+  "grip": "#404138",
+  "bone": "#aea180",
+  "brass": "#86662e",
+  "bright": "#858a91",
+  "dark": "#0d0e11"
+ },
+ "orientation_check": "ejection port and cocking knob on +X (right)"
+}

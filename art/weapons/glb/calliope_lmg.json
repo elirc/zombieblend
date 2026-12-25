@@ -1,0 +1,107 @@
+{
+ "id": "calliope_lmg",
+ "name": "Calliope",
+ "blender": "5.3.1",
+ "axes": "Roblox axes, studs, relative to the grip point: (x, y, z) = Blender (x, z, -y); muzzle = -Z (LookVector), up = +Y, right = +X",
+ "size": {
+  "length": 4.4,
+  "width": 0.711,
+  "height": 1.545
+ },
+ "bounds": {
+  "min": [
+   -0.306,
+   -0.47,
+   -3.1
+  ],
+  "max": [
+   0.405,
+   1.075,
+   1.3
+  ]
+ },
+ "triangles": {
+  "calliope_lmg_Body": 2046,
+  "calliope_lmg_Mag": 328,
+  "calliope_lmg_Action": 122,
+  "total": 2496
+ },
+ "attachments": {
+  "Muzzle": [
+   0.0,
+   0.5,
+   -3.1
+  ],
+  "Sight": [
+   0.0,
+   1.03,
+   -0.25
+  ],
+  "LeftGrip": [
+   0.0,
+   0.08,
+   -1.28
+  ],
+  "Eject": [
+   0.2,
+   0.47,
+   -0.6
+  ]
+ },
+ "parts": {
+  "calliope_lmg_Body": {
+   "centre": [
+    0.0005,
+    0.3025,
+    -0.9
+   ],
+   "size": [
+    0.369,
+    1.545,
+    4.4
+   ]
+  },
+  "calliope_lmg_Mag": {
+   "centre": [
+    -0.0475,
+    0.1022,
+    -0.6
+   ],
+   "size": [
+    0.517,
+    1.1244,
+    0.7
+   ]
+  },
+  "calliope_lmg_Action": {
+   "centre": [
+    0.2865,
+    0.47,
+    -0.583
+   ],
+   "size": [
+    0.237,
+    0.11,
+    0.234
+   ]
+  }
+ },
+ "texture": {
+  "file": "textures/calliope_lmg.png",
+  "size": [
+   256,
+   256
+  ],
+  "embedded": true
+ },
+ "colours": {
+  "steel": "#505259",
+  "frame": "#45464c",
+  "plum": "#5f2a31",
+  "wood": "#5a371b",
+  "brass": "#8d6b30",
+  "bright": "#83888f",
+  "dark": "#0d0e11"
+ },
+ "orientation_check": "charging handle and ejection port on +X (right); ammunition belt feeds from -X (left)"
+}

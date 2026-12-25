@@ -1,0 +1,107 @@
+{
+ "id": "midway_carbine",
+ "name": "Midway Carbine",
+ "blender": "5.3.1",
+ "axes": "Roblox axes, studs, relative to the grip point: (x, y, z) = Blender (x, z, -y); muzzle = -Z (LookVector), up = +Y, right = +X",
+ "size": {
+  "length": 4.0,
+  "width": 0.515,
+  "height": 1.238
+ },
+ "bounds": {
+  "min": [
+   -0.175,
+   -0.47,
+   -2.65
+  ],
+  "max": [
+   0.34,
+   0.7682,
+   1.35
+  ]
+ },
+ "triangles": {
+  "midway_carbine_Body": 1750,
+  "midway_carbine_Mag": 80,
+  "midway_carbine_Action": 132,
+  "total": 1962
+ },
+ "attachments": {
+  "Muzzle": [
+   0.0,
+   0.5,
+   -2.65
+  ],
+  "Sight": [
+   0.0,
+   0.735,
+   -0.03
+  ],
+  "LeftGrip": [
+   0.0,
+   0.2,
+   -1.15
+  ],
+  "Eject": [
+   0.15,
+   0.52,
+   -0.5
+  ]
+ },
+ "parts": {
+  "midway_carbine_Body": {
+   "centre": [
+    0.0,
+    0.1491,
+    -0.65
+   ],
+   "size": [
+    0.35,
+    1.2382,
+    4.0
+   ]
+  },
+  "midway_carbine_Mag": {
+   "centre": [
+    0.0,
+    -0.07,
+    -0.61
+   ],
+   "size": [
+    0.215,
+    0.46,
+    0.34
+   ]
+  },
+  "midway_carbine_Action": {
+   "centre": [
+    0.2088,
+    0.515,
+    -0.5
+   ],
+   "size": [
+    0.2625,
+    0.092,
+    0.3
+   ]
+  }
+ },
+ "texture": {
+  "file": "textures/midway_carbine.png",
+  "size": [
+   256,
+   256
+  ],
+  "embedded": true
+ },
+ "colours": {
+  "steel": "#555559",
+  "frame": "#474951",
+  "wood": "#613d1e",
+  "stripe": "#a06956",
+  "brass": "#87672e",
+  "bright": "#8a8f96",
+  "dark": "#0d0e11"
+ },
+ "orientation_check": "bolt handle and ejection port on +X (right); painted tin duck on -X (left)"
+}

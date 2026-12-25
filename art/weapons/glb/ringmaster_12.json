@@ -1,0 +1,95 @@
+{
+ "id": "ringmaster_12",
+ "name": "Ringmaster 12",
+ "blender": "5.3.1",
+ "axes": "Roblox axes, studs, relative to the grip point: (x, y, z) = Blender (x, z, -y); muzzle = -Z (LookVector), up = +Y, right = +X",
+ "size": {
+  "length": 3.8,
+  "width": 0.411,
+  "height": 1.135
+ },
+ "bounds": {
+  "min": [
+   -0.2394,
+   -0.44,
+   -2.55
+  ],
+  "max": [
+   0.1714,
+   0.6945,
+   1.25
+  ]
+ },
+ "triangles": {
+  "ringmaster_12_Body": 1842,
+  "ringmaster_12_Action": 600,
+  "total": 2442
+ },
+ "attachments": {
+  "Muzzle": [
+   0.0,
+   0.5,
+   -2.55
+  ],
+  "Sight": [
+   0.0,
+   0.695,
+   -0.16
+  ],
+  "LeftGrip": [
+   0.0,
+   0.16,
+   -1.46
+  ],
+  "Eject": [
+   0.16,
+   0.5,
+   -0.6
+  ]
+ },
+ "parts": {
+  "ringmaster_12_Body": {
+   "centre": [
+    -0.0372,
+    0.1273,
+    -0.65
+   ],
+   "size": [
+    0.4044,
+    1.1345,
+    3.8
+   ]
+  },
+  "ringmaster_12_Action": {
+   "centre": [
+    0.0,
+    0.3416,
+    -1.1475
+   ],
+   "size": [
+    0.3427,
+    0.4088,
+    1.335
+   ]
+  }
+ },
+ "texture": {
+  "file": "textures/ringmaster_12.png",
+  "size": [
+   256,
+   256
+  ],
+  "embedded": true
+ },
+ "colours": {
+  "steel": "#55565d",
+  "frame": "#48494f",
+  "red": "#91271e",
+  "gold": "#9e7831",
+  "shell": "#a1382a",
+  "brass": "#89692e",
+  "bright": "#83888f",
+  "dark": "#0d0e11"
+ },
+ "orientation_check": "ejection port on +X (right); shell carrier with five red shells on -X (left)"
+}

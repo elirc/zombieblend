@@ -1,0 +1,120 @@
+{
+ "id": "high_striker",
+ "name": "High Striker",
+ "blender": "5.3.1",
+ "axes": "Roblox axes, studs, relative to the grip point: (x, y, z) = Blender (x, z, -y); muzzle = -Z (LookVector), up = +Y, right = +X",
+ "size": {
+  "length": 1.81,
+  "width": 0.444,
+  "height": 1.456
+ },
+ "bounds": {
+  "min": [
+   -0.222,
+   -0.6107,
+   -1.415
+  ],
+  "max": [
+   0.222,
+   0.845,
+   0.395
+  ]
+ },
+ "triangles": {
+  "high_striker_Body": 1522,
+  "high_striker_Mag": 404,
+  "high_striker_Action": 260,
+  "total": 2186
+ },
+ "attachments": {
+  "Muzzle": [
+   0.0,
+   0.565,
+   -1.415
+  ],
+  "Sight": [
+   0.0,
+   0.852,
+   0.12
+  ],
+  "LeftGrip": [
+   -0.02,
+   -0.36,
+   -0.06
+  ],
+  "Eject": [
+   0.23,
+   0.4,
+   -0.31
+  ]
+ },
+ "parts": {
+  "high_striker_Body": {
+   "centre": [
+    0.0,
+    0.1171,
+    -0.5575
+   ],
+   "size": [
+    0.444,
+    1.4557,
+    1.715
+   ]
+  },
+  "high_striker_Mag": {
+   "centre": [
+    0.0,
+    0.4,
+    -0.3185
+   ],
+   "size": [
+    0.436,
+    0.436,
+    0.385
+   ]
+  },
+  "high_striker_Action": {
+   "centre": [
+    0.0,
+    0.591,
+    0.2443
+   ],
+   "size": [
+    0.16,
+    0.3421,
+    0.3013
+   ]
+  }
+ },
+ "texture": {
+  "file": "textures/high_striker.png",
+  "size": [
+   256,
+   256
+  ],
+  "embedded": true
+ },
+ "colours": {
+  "steel": "#5a5a60",
+  "frame": "#4a4d54",
+  "wood": "#5e301b",
+  "red": "#923428",
+  "brass": "#87672e",
+  "bright": "#82888f",
+  "dark": "#0d0e11"
+ },
+ "orientation_check": "single frame screw on +X (right); cylinder release latch on -X (left)",
+ "cylinder_axis": {
+  "object": "high_striker_Mag",
+  "centre": [
+   0.0,
+   0.4,
+   -0.315
+  ],
+  "axis": [
+   0,
+   0,
+   -1
+  ]
+ }
+}

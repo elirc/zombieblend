@@ -1,0 +1,106 @@
+{
+ "id": "ticket_puncher",
+ "name": "Ticket Puncher",
+ "blender": "5.3.1",
+ "axes": "Roblox axes, studs, relative to the grip point: (x, y, z) = Blender (x, z, -y); muzzle = -Z (LookVector), up = +Y, right = +X",
+ "size": {
+  "length": 1.419,
+  "width": 0.375,
+  "height": 1.579
+ },
+ "bounds": {
+  "min": [
+   -0.1875,
+   -0.836,
+   -1.02
+  ],
+  "max": [
+   0.1875,
+   0.7425,
+   0.3989
+  ]
+ },
+ "triangles": {
+  "ticket_puncher_Body": 1162,
+  "ticket_puncher_Mag": 56,
+  "ticket_puncher_Action": 488,
+  "total": 1706
+ },
+ "attachments": {
+  "Muzzle": [
+   0.0,
+   0.52,
+   -1.02
+  ],
+  "Sight": [
+   0.0,
+   0.75,
+   0.4
+  ],
+  "LeftGrip": [
+   -0.02,
+   -0.4,
+   -0.06
+  ],
+  "Eject": [
+   0.16,
+   0.56,
+   -0.35
+  ]
+ },
+ "parts": {
+  "ticket_puncher_Body": {
+   "centre": [
+    0.0,
+    -0.103,
+    -0.3105
+   ],
+   "size": [
+    0.375,
+    1.466,
+    1.4189
+   ]
+  },
+  "ticket_puncher_Mag": {
+   "centre": [
+    0.0,
+    -0.1425,
+    0.1
+   ],
+   "size": [
+    0.29,
+    0.665,
+    0.4
+   ]
+  },
+  "ticket_puncher_Action": {
+   "centre": [
+    0.0,
+    0.5513,
+    -0.3235
+   ],
+   "size": [
+    0.335,
+    0.3825,
+    1.283
+   ]
+  }
+ },
+ "texture": {
+  "file": "textures/ticket_puncher.png",
+  "size": [
+   256,
+   256
+  ],
+  "embedded": true
+ },
+ "colours": {
+  "steel": "#55575e",
+  "frame": "#494c53",
+  "grip": "#78261f",
+  "brass": "#88682e",
+  "bright": "#898e95",
+  "dark": "#0d0e11"
+ },
+ "orientation_check": "ejection port opening on +X (right); slide stop and magazine button on -X (left)"
+}
