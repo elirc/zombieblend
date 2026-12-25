@@ -2,7 +2,7 @@
 usage: python tools/catalogue_assets.py"""
 import os, time
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "art"); rows = []; missing = []
-SKIP = {"versions", "logs", "scripts", "kit", "sheets"}
+SKIP = {"versions", "logs", "scripts", "kit", "kit-versions", "sheets"}
 for d, sub, files in os.walk(root):
     sub[:] = [x for x in sub if x not in SKIP]
     if os.path.basename(d) != "glb": continue
