@@ -1,6 +1,6 @@
 # Blender assets
 
-87 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
+88 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
 
 | Folder | Model | KB | Saved | Preview | Older versions |
 |---|---|---|---|---|---|
@@ -26,6 +26,7 @@
 | bosses/03-drowned-pier/skiffbill | [skiffbill](bosses/03-drowned-pier/skiffbill/glb/skiffbill.glb) | 2329 | 2026-12-25 09:22 | [picture](bosses/03-drowned-pier/skiffbill/previews/hero.png) | 2 |
 | bosses/03-drowned-pier/the-capsized-belle | [the-capsized-belle](bosses/03-drowned-pier/the-capsized-belle/glb/the-capsized-belle.glb) | 2261 | 2026-12-25 02:34 | [picture](bosses/03-drowned-pier/the-capsized-belle/previews/hero.png) | 5 |
 | bosses/03-drowned-pier/the-lamprey-queen | [the-lamprey-queen](bosses/03-drowned-pier/the-lamprey-queen/glb/the-lamprey-queen.glb) | 2497 | 2026-12-25 05:10 | [picture](bosses/03-drowned-pier/the-lamprey-queen/previews/hero.png) | 4 |
+| bosses/03-drowned-pier/the-mooring-party | [the-mooring-party](bosses/03-drowned-pier/the-mooring-party/glb/the-mooring-party.glb) | 2653 | 2026-12-25 10:15 | [picture](bosses/03-drowned-pier/the-mooring-party/previews/hero.png) | 1 |
 | bosses/03-drowned-pier/the-pier-king | [the-pier-king](bosses/03-drowned-pier/the-pier-king/glb/the-pier-king.glb) | 2627 | 2026-12-25 03:10 | [picture](bosses/03-drowned-pier/the-pier-king/previews/hero.png) | 4 |
 | bosses/04-ink-show/handshadow | [handshadow](bosses/04-ink-show/handshadow/glb/handshadow.glb) | 2048 | 2026-12-25 06:00 | [picture](bosses/04-ink-show/handshadow/previews/hero.png) | 3 |
 | bosses/04-ink-show/ten-in-one | [ten-in-one](bosses/04-ink-show/ten-in-one/glb/ten-in-one.glb) | 1987 | 2026-12-25 05:39 | [picture](bosses/04-ink-show/ten-in-one/previews/hero.png) | 1 |
@@ -36,7 +37,7 @@
 | bosses/05-frostbite-menagerie/old-two-step | [old-two-step](bosses/05-frostbite-menagerie/old-two-step/glb/old-two-step.glb) | 3232 | 2026-12-25 08:38 | [picture](bosses/05-frostbite-menagerie/old-two-step/previews/hero.png) | 4 |
 | bosses/05-frostbite-menagerie/the-bearkeeper | [the-bearkeeper](bosses/05-frostbite-menagerie/the-bearkeeper/glb/the-bearkeeper.glb) | 2680 | 2026-12-25 08:56 | [picture](bosses/05-frostbite-menagerie/the-bearkeeper/previews/hero.png) | 3 |
 | bosses/05-frostbite-menagerie/the-sleigh-engine | [the-sleigh-engine](bosses/05-frostbite-menagerie/the-sleigh-engine/glb/the-sleigh-engine.glb) | 2507 | 2026-12-25 09:05 | [picture](bosses/05-frostbite-menagerie/the-sleigh-engine/previews/hero.png) | 3 |
-| bosses/05-frostbite-menagerie/topplefin | [topplefin](bosses/05-frostbite-menagerie/topplefin/glb/topplefin.glb) | 2512 | 2026-12-25 10:06 | [picture](bosses/05-frostbite-menagerie/topplefin/previews/hero.png) | 1 |
+| bosses/05-frostbite-menagerie/topplefin | [topplefin](bosses/05-frostbite-menagerie/topplefin/glb/topplefin.glb) | 2569 | 2026-12-25 10:17 | [picture](bosses/05-frostbite-menagerie/topplefin/previews/hero.png) | 4 |
 | bosses/humanoid | [boss_ottokar](bosses/humanoid/glb/boss_ottokar.glb) | 2274 | 2026-12-24 15:55 | [picture](bosses/humanoid/previews/boss_ottokar_hero.png) | 1 |
 | bosses/machine | [grand_cacophony](bosses/machine/glb/grand_cacophony.glb) | 1927 | 2026-12-24 15:14 | [picture](bosses/machine/previews/grand_cacophony_hero.png) | 0 |
 | hounds | [hound_cinderjowl](hounds/glb/hound_cinderjowl.glb) | 752 | 2026-12-24 14:55 | [picture](hounds/previews/hound_cinderjowl_hero.png) | 0 |
@@ -61,7 +62,7 @@
 | hounds/05-frostbite-menagerie/cagebreaker | [cagebreaker](hounds/05-frostbite-menagerie/cagebreaker/glb/cagebreaker.glb) | 866 | 2026-12-25 08:59 | [picture](hounds/05-frostbite-menagerie/cagebreaker/previews/hero.png) | 5 |
 | hounds/05-frostbite-menagerie/glacier | [glacier](hounds/05-frostbite-menagerie/glacier/glb/glacier.glb) | 1965 | 2026-12-25 09:30 | [picture](hounds/05-frostbite-menagerie/glacier/previews/hero.png) | 2 |
 | hounds/05-frostbite-menagerie/rimeback | [rimeback](hounds/05-frostbite-menagerie/rimeback/glb/rimeback.glb) | 1903 | 2026-12-25 08:53 | [picture](hounds/05-frostbite-menagerie/rimeback/previews/hero.png) | 5 |
-| hounds/05-frostbite-menagerie/snowmaul | [snowmaul](hounds/05-frostbite-menagerie/snowmaul/glb/snowmaul.glb) | 916 | 2026-12-25 10:03 | [picture](hounds/05-frostbite-menagerie/snowmaul/previews/hero.png) | 1 |
+| hounds/05-frostbite-menagerie/snowmaul | [snowmaul](hounds/05-frostbite-menagerie/snowmaul/glb/snowmaul.glb) | 905 | 2026-12-25 10:15 | [picture](hounds/05-frostbite-menagerie/snowmaul/previews/hero.png) | 2 |
 | props | [arena_gate](props/glb/arena_gate.glb) | 467 | 2026-12-24 14:58 | [picture](props/previews/arena_gate.png) | 0 |
 | props | [barricade_frame](props/glb/barricade_frame.glb) | 120 | 2026-12-24 12:57 | [picture](props/previews/barricade_frame.png) | 0 |
 | props | [board_a](props/glb/board_a.glb) | 49 | 2026-12-24 12:57 | [picture](props/previews/board_a.png) | 0 |
