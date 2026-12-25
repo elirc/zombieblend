@@ -16,7 +16,7 @@ def make():
     piv = rig.at("LeftHand") + v(-.02, .02, -.62)
     for n, r in (("CaliperIn", .25), ("CaliperOut", .27)): rig.add(n, "LeftHand", piv, limits=dict(x=(-5, 5), y=(-5, 5), z=(-45, 45)), r=r)
     st = style("waxworks", pal=dict(hot="#fff2a0", mid="#ffc42a", cool="#f28a10"))
-    cr = Creature("The Unfinished", rig, st, asym="its RIGHT half is finished wax; its LEFT half is bare pipe and wire with steel calipers for a hand", clips=dict(walk=dict(pace=1.3, neck=4), slam=dict(wind=1.95, hold=.9), sweep=dict(arm="Left", wind=1.7, lift=66), snip=snip), hero=dict(clip="sweep", t=1.55, yaw=-29, pitch=4, attack="snip", glow=.6, fill=.97))
+    cr = Creature("The Unfinished", rig, st, asym="its RIGHT half is finished wax; its LEFT half is bare pipe and wire with steel calipers for a hand", clips=dict(walk=dict(pace=1.3, neck=4), slam=dict(wind=1.95, hold=.9), sweep=dict(arm="Left", wind=1.7, lift=66), snip=snip), hero=dict(clip="sweep", t=1.55, yaw=-29, pitch=4, attack="snip", fill=.97))
     rig.layers = [feel]
     iron = ("metal", dict(base="#5a5250", rust="#7a4122", dark="#1c1817", shine="#c5b8a8", rusty=.5, wear=.9)); tin_ = ("metal", dict(base="#a7a49b", rust="#8a5a34", dark="#5a554e", shine="#f2ece0", rusty=.25, wear=.8)); steel = ("metal", dict(base="#8d9298", rust="#7a4d2c", dark="#3a3c40", shine="#eef2f4", rusty=.3, wear=1.0))
     timber = ("wood", dict(base="#a5773f", dark="#4a2c14", light="#d8ac6c", axis=(0, 0, 1))); board = ("wood", dict(base="#8a6238", dark="#3b2413", light="#c79a63", axis=(1, .1, 0))); brass = ("verdigris", dict(base="#b08433", green="#5d8468", dark="#3a2709", shine="#f8dc92", amount=.2))
