@@ -69,6 +69,14 @@ Reported by the builders in their own words. Paths are inside `art/hounds/04-ink
 - One back.png render took 5,865 s instead of about 15 s, then finished normally. I did not find the cause; the PC may have been asleep or fully loaded.
 - The tongues helper in the-chandelier-king/scripts/waxlib.py uses sin(1.7 * angle), which leaves a visible seam at the back of a poured coat. I fixed it in my own copies and left the original alone.
 
+### Repairs to The Paper Ringmaster, The Walking Mural and Snipper
+
+- `rig.rope` and chain clips can't end in the walk's first pose, so every trailing whip, chain or train jumps when a clip hands over. The Paper Ringmaster's `scripts/paperlib.py` has a working way: `trail()` and `lash(rest=, home=)`.
+- The motion check doesn't compare where a clip ends with where the walk begins. List the largest distance for each part, swinging parts included.
+- The walk's step function (`_step` in `lib/motion.py`) lets a stiff toe scrape along the floor for about 0.08 s after it lifts off, which counts as sliding. A short extra lift at the start of the swing brought The Walking Mural's boots from 0.091 to 0.030 studs. Other stiff soles close to the 0.10 limit probably have the same cause.
+- `motion` prints only the worst foot drift, not which foot or when.
+- The "loose piece" message doesn't say when the piece touches a neighbouring part.
+
 ## From the review
 
 - No check notices that a creature reads as the wrong animal. Snipper passed everything and looked like a crocodile, because its blades were longer than its body. Look at the black side view before building.

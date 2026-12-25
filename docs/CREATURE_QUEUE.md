@@ -218,7 +218,7 @@ The user asked for the queue to keep running indefinitely, so it goes on until t
 | 1 | Waxworks | done: 8 of 8, sheet at `art/sheets/01-waxworks.png` |
 | 2 | Clockwork Toybox | done: 8 of 8, sheet at `art/sheets/02-clockwork-toybox.png` |
 | 3 | Drowned Pier | done: 8 of 8, sheet at `art/sheets/03-drowned-pier.png` |
-| 4 | Ink Show | 8 of 8 built and reviewed, 5 kept; The Paper Ringmaster, The Walking Mural and Snipper are being repaired |
+| 4 | Ink Show | done: 8 of 8, sheet at `art/sheets/04-ink-show.png` |
 | 5 | Frostbite Menagerie | building: 12 creatures in three lanes |
 | 6 | Thornwood Harvest | queued |
 | 7 | Sugar Rot | queued |
@@ -229,5 +229,5 @@ The user asked for the queue to keep running indefinitely, so it goes on until t
 | 12 | Porcelain Parlour | queued |
 | 13 | Fallen Planetarium | queued |
 | 14 | The Trophy Room | queued |
-| 1 to 4 | More bosses (16) | one style at a time beside the main waves; Waxworks building (Oxbow and Snuffwing are built, Taperback and The Lying Likeness next, then a review of all four), Clockwork Toybox building beside it, then Drowned Pier, Ink Show; sheets `art/sheets/NN-<style>-more-bosses.png` |
+| 1 to 4 | More bosses (16) | one style at a time beside the main waves; Waxworks building (Oxbow and Snuffwing are built, Taperback and The Lying Likeness next, then a review of all four), Clockwork Toybox and Drowned Pier building beside it, then Ink Show; sheets `art/sheets/NN-<style>-more-bosses.png` |
 | 5 to 14 | More bosses (40) | built together with their wave |
