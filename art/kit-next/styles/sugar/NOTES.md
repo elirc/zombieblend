@@ -2,7 +2,7 @@
 
 Style key `sugar`, code in `art/kit-next/lib/styles/sugar.py`. Every rig, recipe and helper has its settings in its own description there. Write `S = styles.sugar` at the top of your script.
 
-Pictures: `recipes.png` (Blender, every surface on a ball and a plate), `dark.png` (the same in the dark, and as small as at 30 studs), `beside.png` (next to the earlier styles), `shapes.png`, `rigs.png` (rigs on rough stand-ins: rest, walk, attack, end of the death), `swatches.png` and `compare.png` (from `kit.sh swatches`).
+Pictures: `recipes.png` (Blender, every surface on a ball and a plate), `dark.png` (the same in the dark, and as small as at 30 studs), `beside.png` (next to the earlier styles), `shapes.png`, `rigs.png` (rigs on rough stand-ins: rest, walk, attack, end of the death), `swatches.png` and `compare.png` (from `kit.sh swatches`). `example/humbug` is a finished dog: stripes that run on from part to part, a snapped shoulder with boiling sugar in it, a wrapper ear and a bitten lollipop ear.
 
 **The look:** twisted stripes of dirty pink and mint, burnt brown only at broken edges, molten amber glow. Everything is stretched, wound, swollen or snapped off sharp. Nothing drips, or it turns into Waxworks.
 
@@ -69,6 +69,7 @@ These settings passed `precheck` on rough stand-ins. Start from them.
 - The hands of `hauler` and the cane of `stick` stand on the floor in the walk, so the motion check measures how far they slide ("it also stands on ..."). The limit is 0.1, as for feet.
 - `pulled` and `twins` fail the precheck until you sculpt their bodies: the filler closes the gap in the middle of the one and is too thick for the other.
 - In `splinters(..., where=...)` the function gets two arguments, points and normals: `where=lambda P, N: ...`.
+- `scorch` colours whatever lies within 0.1 studs of the cut as broken sugar, because the built mesh is never exactly on it. Aim the cut so that it does not run along the surface for long.
 - `shells` and `layers` need the same `c0` and `band`, and `wear=.35`.
 - A narrow mouth wedge looks like an eye from the front. Open it wide and add teeth.
 - `cloud`: make it lopsided or wider at the top, with many puffs. A round heap with a point is soft ice cream; few, deep folds are a brain; more than 3 tufts are horns.

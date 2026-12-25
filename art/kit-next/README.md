@@ -495,6 +495,7 @@ Drafts are in `previews/draft/` and can be ignored. Logs are in `logs/`.
 - `sweep` puts its `hitTime` where the arm is inside the hit area. On a very long or a very narrow boss it could lie just outside, and the check failed. Bosses that passed keep their clips.
 - Settings given in `studs=` that the kit scales anyway, such as `c0`, were divided by the scale twice on big creatures.
 - The draft pictures had black pixels where a colour went below zero.
+- The precheck prints a `note` when a creature is over its triangle budget. Before, it passed and `verify` refused the model after the build.
 - `swatches` paints a ball and a flat plate, and `swatches <out.png> all` makes the sheet of all styles.
 
 ## What changed since wave 3

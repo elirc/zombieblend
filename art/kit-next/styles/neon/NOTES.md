@@ -2,7 +2,7 @@
 
 Style key `neon`, code in `art/kit-next/lib/styles/neon.py`. Every helper below has its settings in its own description there. Write `E = styles.neon` at the top of your script.
 
-Pictures: `recipes.png` (Blender, 28 pixels per stud), `dark.png` (the same at night, and at the size seen from 30 studs), `beside.png` (next to the earlier styles), `shapes.png`, `rigs.png`, `swatches.png` (all roles).
+Pictures: `recipes.png` (Blender, 28 pixels per stud), `dark.png` (the same at night, and at the size seen from 30 studs), `beside.png` (next to the earlier styles), `shapes.png`, `rigs.png`, `swatches.png` (all roles). `shapes.png` and `rigs.png` still show the older, silvery `zinc` and `concrete`.
 
 **The look:** a black, simple body that you hardly see, and its features drawn on it in a few glowing lines. Draw the eyes, ears, jaw and backbone with `tube`. Pick one main gas per creature (pink, lime or blue) and one other for the accent. If everything is lit, nothing reads.
 

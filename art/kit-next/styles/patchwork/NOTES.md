@@ -2,7 +2,7 @@
 
 Style key `patchwork`, code in `art/kit-next/lib/styles/patchwork.py`. Every helper below has its settings in its own description there. Write `Q = styles.patchwork` at the top of your script.
 
-Pictures: `swatches.png` (Blender, dog scale, with earlier styles in the bottom row), `dark.png` (26 pixels per stud, about 30 studs away), `shapes.png`, `rigs.png` (test pieces on every rig), `worn.png` (the cloths on a test dog in Blender), `board.png` (all roles).
+Pictures: `swatches.png` (Blender, every surface on a ball and a plate), `dark.png` (the same in the dark, and as small as at 30 studs), `board.png` (all roles, from `kit.sh swatches`), `shapes.png`, `rigs.png` (test pieces on every rig), `worn.png` (the cloths on a test dog in Blender). The last three were made before the scraps of `patchwork` got bigger and before `skin` and `skin2` changed places.
 
 **The look:** fat cloth pulled in at coarse seams, faded pastels gone grey, plum-brown in every crease. A pale rose night light shows only where a seam has split. Dim and few: one or two splits per creature. Everything is round. Only needles, pins and claws are sharp.
 

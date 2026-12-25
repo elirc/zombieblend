@@ -2,7 +2,7 @@
 
 Style key `mirrors`, code in `art/kit-next/lib/styles/mirrors.py`. Every helper below has its settings in its own description there. Write `M = styles.mirrors` at the top of your script.
 
-Pictures: `swatches.png` (Blender, boss scale, with earlier styles in the bottom row), `dark.png` (26 pixels per stud, about 30 studs away), `shapes.png`, `rigs.png`, `board.png` (all roles, dog scale).
+Pictures: `swatches.png` (Blender, boss scale, with earlier styles in the bottom row), `dark.png` (26 pixels per stud, about 30 studs away), `shapes.png`, `rigs.png`, `board.png` (all roles, dog scale). `example/cloakroom` is a finished boss: chessboard tail coat, a splintered pane as the weak spot, squeezed limbs, a chrome and gilt hat stand.
 
 **The look:** warped, cracked glass in curving gilt; cold silver and black; magenta only where light leaks out. Outlines sway, swell and pinch. No spikes and no blue, or it turns into Frostbite. One big mirror per creature says more than ten small ones.
 
@@ -67,6 +67,7 @@ cr.add("UpperTorso", W(shapes.torso(plain)), "cloth")
 ## Watch out
 
 - Painted cracks can form letters or stars, and two crossing bands a cross. Look at every pane and change `seed` if they do.
+- `pane().put()` makes the painted cracks of a small mirror (narrower than 2.3 studs) thinner by itself. With the full width they filled it with one magenta star.
 - `plate` on thin limbs is a mess of bits. Use `skin`, `rope` or `lens` there.
 - `skin` sometimes leaves a lone white disc where a muscle bulges. Change `seed`.
 - `gilt` on a big plain area is just yellow. Keep it to frames and curls.

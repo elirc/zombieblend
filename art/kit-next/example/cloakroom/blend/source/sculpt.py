@@ -7,7 +7,7 @@ def make():
     rig = humanoid(height=11.8, shoulders=1.12, legs=.40, arms=1.10, hunch=.60, head=.92, bulk=.92, stance=1.05, jaw=True)
     H, u = rig.H, rig.size["head"]; waist, head, hand = rig.at("Waist"), rig.at("Neck"), rig.at("RightHand")
     cr = Creature("The Cloakroom Man", rig, "mirrors", asym="the hat stand is in its RIGHT hand; a small oval mirror sits on its LEFT shoulder",
-                  clips=dict(slam=dict(wind=1.6), sweep=dict(arm="Right")), hero=dict(clip="slam", t=1.5, yaw=-24, pitch=4))
+                  clips=dict(slam=dict(wind=1.6), sweep=dict(arm="Right")), hero=dict(clip="slam", t=1.05, yaw=-32, pitch=4))
 
     # tail coat: bent chessboard, an even number of squares round the body
     body = shapes.torso(rig, chest=1.0, belly=.92); about = (0, float(waist[1]))
