@@ -1,6 +1,6 @@
 # Blender assets
 
-42 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
+45 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
 
 | Folder | Model | KB | Saved | Preview | Older versions |
 |---|---|---|---|---|---|
@@ -8,6 +8,8 @@
 | bosses/01-waxworks/the-candlewright | [the-candlewright](bosses/01-waxworks/the-candlewright/glb/the-candlewright.glb) | 2191 | 2026-12-24 17:13 | [picture](bosses/01-waxworks/the-candlewright/previews/hero.png) | 8 |
 | bosses/01-waxworks/the-chandelier-king | [the-chandelier-king](bosses/01-waxworks/the-chandelier-king/glb/the-chandelier-king.glb) | 2678 | 2026-12-24 18:18 | [picture](bosses/01-waxworks/the-chandelier-king/previews/hero.png) | 2 |
 | bosses/01-waxworks/the-unfinished | [the-unfinished](bosses/01-waxworks/the-unfinished/glb/the-unfinished.glb) | 2268 | 2026-12-24 17:39 | [picture](bosses/01-waxworks/the-unfinished/previews/hero.png) | 3 |
+| bosses/02-clockwork-toybox/jack-colossus | [jack-colossus](bosses/02-clockwork-toybox/jack-colossus/glb/jack-colossus.glb) | 2616 | 2026-12-24 21:41 | [picture](bosses/02-clockwork-toybox/jack-colossus/previews/hero.png) | 0 |
+| bosses/02-clockwork-toybox/the-brass-rider | [the-brass-rider](bosses/02-clockwork-toybox/the-brass-rider/glb/the-brass-rider.glb) | 2580 | 2026-12-24 21:42 | [picture](bosses/02-clockwork-toybox/the-brass-rider/previews/hero.png) | 0 |
 | bosses/humanoid | [boss_ottokar](bosses/humanoid/glb/boss_ottokar.glb) | 2274 | 2026-12-24 15:55 | [picture](bosses/humanoid/previews/boss_ottokar_hero.png) | 1 |
 | bosses/machine | [grand_cacophony](bosses/machine/glb/grand_cacophony.glb) | 1927 | 2026-12-24 15:14 | [picture](bosses/machine/previews/grand_cacophony_hero.png) | 0 |
 | hounds | [hound_cinderjowl](hounds/glb/hound_cinderjowl.glb) | 752 | 2026-12-24 14:55 | [picture](hounds/previews/hound_cinderjowl_hero.png) | 0 |
@@ -17,6 +19,7 @@
 | hounds/01-waxworks/tallowmaw | [tallowmaw](hounds/01-waxworks/tallowmaw/glb/tallowmaw.glb) | 677 | 2026-12-24 17:07 | [picture](hounds/01-waxworks/tallowmaw/previews/hero.png) | 10 |
 | hounds/01-waxworks/twinwick | [twinwick](hounds/01-waxworks/twinwick/glb/twinwick.glb) | 741 | 2026-12-24 19:07 | [picture](hounds/01-waxworks/twinwick/previews/hero.png) | 8 |
 | hounds/01-waxworks/wickling | [wickling](hounds/01-waxworks/wickling/glb/wickling.glb) | 627 | 2026-12-24 17:05 | [picture](hounds/01-waxworks/wickling/previews/hero.png) | 4 |
+| hounds/02-clockwork-toybox/keywound | [keywound](hounds/02-clockwork-toybox/keywound/glb/keywound.glb) | 721 | 2026-12-24 21:41 | [picture](hounds/02-clockwork-toybox/keywound/previews/hero.png) | 3 |
 | props | [arena_gate](props/glb/arena_gate.glb) | 467 | 2026-12-24 14:58 | [picture](props/previews/arena_gate.png) | 0 |
 | props | [barricade_frame](props/glb/barricade_frame.glb) | 120 | 2026-12-24 12:57 | [picture](props/previews/barricade_frame.png) | 0 |
 | props | [board_a](props/glb/board_a.glb) | 49 | 2026-12-24 12:57 | [picture](props/previews/board_a.png) | 0 |
