@@ -1,6 +1,6 @@
 # Blender assets
 
-49 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
+50 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
 
 | Folder | Model | KB | Saved | Preview | Older versions |
 |---|---|---|---|---|---|
@@ -21,8 +21,9 @@
 | hounds/01-waxworks/tallowmaw | [tallowmaw](hounds/01-waxworks/tallowmaw/glb/tallowmaw.glb) | 677 | 2026-12-24 17:07 | [picture](hounds/01-waxworks/tallowmaw/previews/hero.png) | 10 |
 | hounds/01-waxworks/twinwick | [twinwick](hounds/01-waxworks/twinwick/glb/twinwick.glb) | 741 | 2026-12-24 19:07 | [picture](hounds/01-waxworks/twinwick/previews/hero.png) | 8 |
 | hounds/01-waxworks/wickling | [wickling](hounds/01-waxworks/wickling/glb/wickling.glb) | 627 | 2026-12-24 17:05 | [picture](hounds/01-waxworks/wickling/previews/hero.png) | 4 |
+| hounds/02-clockwork-toybox/boltpup | [boltpup](hounds/02-clockwork-toybox/boltpup/glb/boltpup.glb) | 742 | 2026-12-24 22:54 | [picture](hounds/02-clockwork-toybox/boltpup/previews/hero.png) | 3 |
 | hounds/02-clockwork-toybox/keywound | [keywound](hounds/02-clockwork-toybox/keywound/glb/keywound.glb) | 721 | 2026-12-24 21:41 | [picture](hounds/02-clockwork-toybox/keywound/previews/hero.png) | 3 |
-| hounds/02-clockwork-toybox/pull-along | [pull-along](hounds/02-clockwork-toybox/pull-along/glb/pull-along.glb) | 812 | 2026-12-24 22:29 | [picture](hounds/02-clockwork-toybox/pull-along/previews/hero.png) | 4 |
+| hounds/02-clockwork-toybox/pull-along | [pull-along](hounds/02-clockwork-toybox/pull-along/glb/pull-along.glb) | 812 | 2026-12-24 22:51 | [picture](hounds/02-clockwork-toybox/pull-along/previews/hero.png) | 5 |
 | hounds/02-clockwork-toybox/springjaw | [springjaw](hounds/02-clockwork-toybox/springjaw/glb/springjaw.glb) | 757 | 2026-12-24 21:57 | [picture](hounds/02-clockwork-toybox/springjaw/previews/hero.png) | 2 |
 | props | [arena_gate](props/glb/arena_gate.glb) | 467 | 2026-12-24 14:58 | [picture](props/previews/arena_gate.png) | 0 |
 | props | [barricade_frame](props/glb/barricade_frame.glb) | 120 | 2026-12-24 12:57 | [picture](props/previews/barricade_frame.png) | 0 |
