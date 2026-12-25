@@ -6,7 +6,7 @@ The queue runs in waves. Each wave has its own art style, 4 dogs and 4 bosses. F
 
 ## Rules for every asset
 
-**Files.** Work only in your own asset folders: `art/hounds/<wave>/<asset>/` or `art/bosses/<wave>/<asset>/`, each with `scripts`, `logs`, `blend`, `glb`, `previews`. The shared kit is `art/kit/` (read its README first). Don't edit the kit, other assets, `tools/`, or anything in Studio. If the kit has a bug, work around it in your own folder and report it.
+**Files.** Work only in your own asset folders: `art/hounds/<wave>/<asset>/` or `art/bosses/<wave>/<asset>/`, each with `scripts`, `logs`, `blend`, `glb`, `previews`. The shared kit is `art/kit/`, unless your task names another kit folder (read its README first). Don't edit the kit, other assets, `tools/`, or anything in Studio. If the kit has a bug, work around it in your own folder and report it.
 
 **Known fault.** Sharp creases can leave a sculpted mesh not watertight. If the kit's check reports that, the working repair is in `art/zombies/scripts/zlib_common.py` and `zsdf.py`; copy it into your own folder. Three finished dogs already share one stance (Cinderjowl, Stakejaw, Double Bill, see `art/hounds/previews/silhouette_40_studs.png`), so give new dogs clearly different legs, backs and outlines.
 
@@ -126,7 +126,12 @@ Stuffed, mounted and not finished with you: worn fur in patches, polished wood, 
 
 Finished creatures are pushed to github.com/elirc/zombieblend by `tools/publish.py`, which runs on its own. It waits until a creature's files have been unchanged for 10 minutes. Builders don't run git. Everything there is public, so keep personal details out of every file, and write paths relative to the project folder.
 
-Each wave's builders report faults in the kit. They are saved in `docs/kit-issues/wave-NN.md`, and the next wave starts with one agent fixing them (`kitIssuesFile` in `tools/creature-wave.js`). Earlier states of the kit are kept in `art/kit-versions/`.
+Each wave's builders report faults in the kit. They are saved in `docs/kit-issues/wave-NN.md`. Earlier states of the kit are kept in `art/kit-versions/`.
+
+**Never let builders wait for the kit.** In waves 2 and 3 the kit work came first and took about 2 hours, longer than building all eight creatures. So from wave 4 on:
+- A wave starts as soon as the wave before it has finished building, while that one is still being reviewed and fixed.
+- Kit work happens in a copy, `art/kit-next/` (`tools/kit-next.js`), while waves go on building with the kit they have. Waves 4 to 6 use `art/kit/`, which already has their styles. Waves 7 to 10 use `art/kit-next/`, which must have their four styles and the faults from waves 3 to 5 dealt with by then. Do the same again for waves 11 to 14.
+- A kit folder that builders are using is never edited.
 
 ## After the last planned wave
 

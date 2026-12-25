@@ -9,8 +9,8 @@ export const meta = {
   ],
 }
 
-// root: the project folder. refresh: finished creatures from earlier waves to rebuild with the improved kit, or nothing.
-const { root: ROOT, wave, style, folder, lanes, buildKit, kitIssuesFile, newStyle, refresh } = args
+// root: the project folder. kit: the kit folder to build with. refresh: finished creatures from earlier waves to rebuild with the improved kit, or nothing.
+const { root: ROOT, wave, style, folder, lanes, buildKit, kitIssuesFile, newStyle, refresh, kit: KIT = 'art\\kit' } = args
 
 const COMMON = `Project folder: ${ROOT}
 You are helping build "Midnight Midway", a Roblox co-op zombies game set in an abandoned carnival. The user asked for dozens of bosses and demon dogs in different sizes, shapes and art styles, large and slow-moving, built in Blender.
@@ -116,7 +116,7 @@ const buildPrompt = job => `${COMMON}
 
 Build these creatures for wave ${wave}, "${style}": ${job.names.join(' and ')}. Use the wave's style notes and each one's description in the design list.
 Asset folders: art\\${job.type === 'dog' ? 'hounds' : 'bosses'}\\${folder}\\<asset-name-in-lowercase-with-dashes>\\
-Read art\\kit\\README.md and build with that kit, but push past its defaults. The kit gives you the pipeline, not the design. Look at existing hero renders for the quality to match: art\\hounds\\previews\\hound_cinderjowl_hero.png and art\\bosses\\machine\\previews\\grand_cacophony_tq.png. Match their quality, not their style.
+Read ${KIT}\\README.md and build with that kit, but push past its defaults. The kit gives you the pipeline, not the design. Look at existing hero renders for the quality to match: art\\hounds\\previews\\hound_cinderjowl_hero.png and art\\bosses\\machine\\previews\\grand_cacophony_tq.png. Match their quality, not their style.
 Work on one creature at a time. Get the black silhouette right first, then the forms, then the surface, then the motion. Look at every render and keep improving it.
 Finish the first creature completely before starting the second. Report failed or skipped checks honestly, because the reviewer opens the files.`
 
@@ -141,14 +141,14 @@ if (!built.length) return { wave, style, error: 'Nothing was built', unfinished 
 // Runs beside the review and the fixes, because the kit no longer changes once the builders have finished with it.
 const refreshing = refresh ? agent(`${COMMON}
 
-The shared kit in art\\kit\\ has improved since these finished creatures were built. Rebuild them with it, one at a time, so that they meet the rules as they are now. Their designs were approved, so keep every shape, colour and move that works.
+The shared kit in ${KIT}\\ has improved since these finished creatures were built. Rebuild them with it, one at a time, so that they meet the rules as they are now. Their designs were approved, so keep every shape, colour and move that works.
 ${refresh}
 
 For each creature:
 1. Copy what is there into its next free versions\\vN folder first, as the rules say. Never touch an older version.
 2. Rebuild it from its own scripts, then run verify and motion. Fix what fails, in that creature's own folder.
 3. Compare the old and the new hero and clips pictures side by side. If the new one looks worse and you can't put that right, bring the old files back from the version you saved and say so.
-When all are done, rebuild the contact sheet and the silhouette sheet of each wave you touched in art\\sheets\\, with the same layout. The kit guide is art\\kit\\README.md.`, { label: 'refresh earlier creatures', phase: 'Fix', schema: BUILD_SCHEMA }).catch(e => { log('Refresh failed: ' + e.message); return null }) : null
+When all are done, rebuild the contact sheet and the silhouette sheet of each wave you touched in art\\sheets\\, with the same layout. The kit guide is ${KIT}\\README.md.`, { label: 'refresh earlier creatures', phase: 'Fix', schema: BUILD_SCHEMA }).catch(e => { log('Refresh failed: ' + e.message); return null }) : null
 
 phase('Review')
 const allAssets = built.flatMap(d => d.result.assets)
@@ -159,7 +159,7 @@ ${JSON.stringify(allAssets, null, 1)}
 
 1. Open each hero, silhouette and motion image. Judge the quality against art\\hounds\\previews\\hound_cinderjowl_hero.png and art\\bosses\\machine\\previews\\grand_cacophony_tq.png.
 2. Ask of each: is the silhouette recognisable and different from every other creature so far, including earlier waves? Does a dog read as a dog? Is the style in the shapes, not just the colours? Does it look heavy and menacing? Is it original, and within Roblox's content rules?
-3. Run the kit's checks on the exported GLB files yourself, and compare the results with the builders' numbers.
+3. Run the kit's checks${KIT === 'art\\kit' ? '' : ' (' + KIT + '\\README.md)'} on the exported GLB files yourself, and compare the results with the builders' numbers.
 4. Look at the motion of every clip, including howl, stagger and death, as rendered from the exported GLB, from the side, the front and below. Check large plain surfaces for paint marks that happen to look like a symbol.
 5. Join the hero images into one labelled contact sheet at art\\sheets\\${folder}.png, and the silhouettes into art\\sheets\\${folder}_silhouettes.png. Plain Python is fine for this.
 
@@ -182,7 +182,7 @@ const fixed = (await parallel(fixLanes.map(list => async () => {
     try {
       r = await agent(`${COMMON}
 
-A reviewer sent these wave ${wave} ("${style}") creatures back. Fix every listed problem in the existing asset folders, keep what already works, rerun all the checks on the new GLB, and render all four previews again. If you disagree with a point, explain why in weakPoints instead of ignoring it. The kit guide is art\\kit\\README.md.
+A reviewer sent these wave ${wave} ("${style}") creatures back. Fix every listed problem in the existing asset folders, keep what already works, rerun all the checks on the new GLB, and render all four previews again. If you disagree with a point, explain why in weakPoints instead of ignoring it. The kit guide is ${KIT}\\README.md.
 ${JSON.stringify(assets.map(a => ({ asset: a, problems: toFix.get(a.name.toLowerCase()).problems })), null, 1)}
 When you finish, rebuild art\\sheets\\${folder}.png and art\\sheets\\${folder}_silhouettes.png so they show the new images.`, { label: 'fix ' + assets.map(a => a.name).join(' + '), phase: 'Fix', schema: BUILD_SCHEMA })
     } catch (e) { log('Fix failed: ' + e.message) }
