@@ -74,7 +74,7 @@ def hand_paint(side):
     """Old bills pasted round the heel and the edges of the hand; dark on top, with the tendons cut out of the block."""
     def paint(P, N, _):
         x, y = P[:, 0] * side - 3.0, P[:, 1] - 3.30; a = np.arctan2(x, y); r = np.hypot(x, y); z = P[:, 2]; low = N[:, 2] < -.55
-        up = S["back"](1.4 + x, 4.35 - P[:, 1] + .30); out = S["heel"](4.0 + a * 1.24, z + .30 * np.clip(1.2 - r, 0, 1)); m = step(.50, .56, N[:, 2]) * step(1.12, 1.02, np.abs(x)) * step(-.55, -.45, y)
+        up = S["back"](1.4 + x, 4.35 - P[:, 1] + .30); out = S["heel"](4.0 - side * a * 1.24, z + .30 * np.clip(1.2 - r, 0, 1)); m = step(.50, .56, N[:, 2]) * step(1.12, 1.02, np.abs(x)) * step(-.55, -.45, y)
         c = mix(out, up, m); edge = (np.abs(m - .5) < .42); c = np.where(edge[:, None], W, c); knuckle = (P[:, 1] > 4.02) & (N[:, 2] > .2); c = np.where(knuckle[:, None], C, c); return np.where(low[:, None], K, c).astype(F)
     return paint
 
@@ -88,6 +88,14 @@ def finger_paint(word, side):
         col = np.tile(C, (len(P), 1)); u = .5 - lx * side / (f[:, 3] * 1.86); w = 1.2 * (1.06 - ly) / .54
         for j, q in order.items(): k = (i == j) & top & (u > .01) & (u < .99) & (w > .01) & (w < 1.19); col[k] = S["letter" + q](u[k], w[k])
         bar = (np.abs(ly - .455) < .028) | (np.abs(ly - .37) < .028); col = np.where((bar & top)[:, None], K, col); return np.where((N[:, 2] < -.4)[:, None], K, col).astype(F)
+    return paint
+
+
+def thumb_paint(side):
+    """Two bars across the joint, like the fingers, and a star on the last joint; dark underneath."""
+    def paint(P, N, _):
+        x, y = P[:, 0] * side, P[:, 1]; s = (y - 3.0) * .85 + (2.28 - x) * .50; lat = (x - np.where(y < 4.22, 1.82 - .50 * (y - 3.62), 1.52 - .04 * (y - 4.22))) * .89; col = np.tile(C, (len(P), 1)); col = np.where(((np.abs(s - .84) < .04) | (np.abs(s - .98) < .04))[:, None], K, col)
+        a = np.arctan2(lat, s - 1.46); w = np.pi / 5; a = np.abs((a + w) % (2 * w) - w); l = np.hypot(lat, s - 1.46); d = l * np.cos(a) + l * np.sin(a) * 1.05 - .30 * .62; col = np.where(((d < 0) & (N[:, 2] > .1))[:, None], K, col); return np.where((N[:, 2] < -.4)[:, None], K, col).astype(F)
     return paint
 
 

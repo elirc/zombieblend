@@ -5,6 +5,7 @@ from paperform import *
 SHO, ELB, WRI = A(2.55, 2.35, 8.15), A(3.30, 1.25, 4.85), A(2.98, 2.85, 1.12)                # arm
 HIP, KNE, ANK = A(1.45, -3.65, 7.55), A(2.45, -2.05, 4.40), A(2.20, -4.85, 1.30)              # leg
 KNU = A(3.00, 4.20, .62)                                                                      # line of the knuckles
+BATTEN = A(0, -4.50, 8.86)                                                                    # the slat across the rump that the poster hangs from
 HS = 1.22                                                                                     # size of the head
 HEAD = A(0, 5.15, 6.20); JAW = HEAD + A(0, .30, -.72) * HS
 
@@ -15,6 +16,7 @@ def skeleton():
     g.add("Root", None, (0, .8, 8.0), "Chest", dict(x=(-70, 70), y=(-180, 180), z=(-95, 95)), r=1.5)
     g.add("Spine", "Root", (0, -1.25, 7.9), "Hips", dict(x=(-35, 35), y=(-25, 25), z=(-22, 22)), r=1.5)
     add_head(g, "Root", (0, 3.45, 7.85), HEAD, JAW, r=(1.0, .80, .40)); g.limit("Neck", x=(-60, 65), y=(-60, 60), z=(-35, 35)); g.limit("Head", x=(-60, 60), y=(-60, 60), z=(-45, 45)); g.limit("Jaw", x=(-50, 12), y=(-8, 8), z=(-8, 8))
+    g.add("Flap", "Spine", BATTEN, limits=dict(x=(-88, 12), y=(-12, 12), z=(-25, 25)), r=.40, dangle=dict(stiff=1.1, damp=.55, hang=.85, max=60))      # rear end of the poster: hangs over the rump to the middle of the thighs
     for s, n in ((-1, "Left"), (1, "Right")):
         m = A(s, 1, 1); ph = 0.0 if s < 0 else .5
         add_leg(g, n + "Front", "Root", SHO * m, ELB * m, WRI * m, (.95, .62, .42), toe=1.45, foot="Hand", up="Arm", low="Forearm", phase=(ph + .15) % 1, limits=(wide, hinge, foot), hinge=(1, 0, 0))
@@ -51,11 +53,14 @@ def chest(P):
     return sub(d, capsule(q, (0, -1.2, 9.75), (0, 3.2, 10.6), .14, .20), .10)                 # the groove of the spine
 
 
+def barrel(P, c, r, n=3.0):
+    """A cushion shape: an ellipsoid with fuller corners, no seams or creases."""
+    q = np.abs(P - v(*c)) / F(r); m = (q ** n).sum(1) ** (1 / n); return (m - 1) * float(min(r)) * .92
+
+
 def hips(P):
-    q = sym(P); d = capsule(q, (0, -1.25, 7.9), (0, -3.0, 7.85), 1.40, 1.45)
-    d = smin(d, cut(q, (0, -2.95, 7.95), (1.80, 1.45, 1.42), None, 16, 2), .15)
-    d = smin(d, cut(q, (.86, -3.75, 7.75), (1.08, 1.20, 1.32), rot(12, 0, 0), 15, 5), .06)
-    return smin(d, cut(q, (1.22, -3.2, 7.35), (.98, 1.10, 1.12), None, 14, 7), .10)
+    """One smooth, closed barrel from the belt to the blunt back end.  Nothing on it is modelled in two halves."""
+    d = capsule(P, (0, -1.25, 7.9), (0, -2.6, 7.88), 1.40, 1.45); return smin(d, barrel(P, (0, -3.0, 7.86), (2.12, 1.78, 1.52)), .22)
 
 
 # ================================================================ limbs
@@ -73,11 +78,13 @@ def forearm(P):
 
 
 def palm(P):
-    """Back of the hand: high at the wrist, four knuckles in front, pressed flat on the floor."""
-    c = v(2.98, 3.42, .52); q = P - c; w = 1.06 + .10 * np.clip(q[:, 1], -1, 1); top = .62 - .16 * q[:, 1] - .10 * q[:, 0] ** 2
-    d = smax(smax(np.abs(q[:, 0]) - w, np.abs(q[:, 1] - .02) - .98, .30), smax(q[:, 2] - top, -.60 - q[:, 2], .1), .16) * .92; d = smin(d, cut(P, WRI + A(0, .12, -.05), (.78, .88, .95), None, 14, 18), .20)
+    """Back of the hand: high at the wrist, four knuckles in front.  Behind them it narrows to a rounded heel that stands on two pads, the outer edge of the hand and the ball of the thumb."""
+    d = cut(P, (3.02, 3.62, .56), (1.16, .98, .62), rot(-9, 0, 0), 15, 21); d = smin(d, box(P, (3.0, 3.95, .52), (.98, .42, .46), .26), .16)
+    d = smin(d, cut(P, WRI + A(0, .12, -.05), (.76, .84, .95), None, 14, 18), .22)
+    d = smin(d, ellipsoid(P, (3.44, 3.02, .47), (.52, .98, .52), rot(0, 0, 14)), .26)                       # outer edge of the hand
+    d = smin(d, ellipsoid(P, (2.90, 2.56, .50), (.66, .58, .55)), .34)                                     # the heel, round to the back
     for x, *_ in FING: d = smin(d, cut(P, KNU + A(x * .98, -.10 - .10 * abs(x), .16), (.31, .36, .30), None, 11, 31), .08)
-    return smin(d, cut(P, (2.12, 3.05, .55), (.62, .85, .56), rot(0, 0, 25), 13, 19), .10)                 # ball of the thumb
+    return smin(d, ellipsoid(P, (2.24, 3.02, .47), (.50, .88, .52), rot(0, 0, -24)), .30)                 # ball of the thumb
 
 
 FING = [(-.84, 1.12, 17, .30), (-.29, 1.50, 5, .33), (.29, 1.44, -5, .32), (.82, 1.06, -18, .28)]        # x from the middle, length, splay, half width
@@ -98,9 +105,9 @@ def thumb():
 
 
 def thigh(P):
-    L = KNE - HIP; d = ellipsoid(P, HIP + A(.15, -.1, -.1), (1.22, 1.35, 1.40)); d = smin(d, capsule(P, HIP, KNE, 1.15, .84), .15)
+    L = KNE - HIP; d = ellipsoid(P, HIP + A(.15, .18, -.12), (1.22, 1.08, 1.36)); d = smin(d, capsule(P, HIP + A(0, .22, 0), KNE, 1.02, .84), .15)
     d = smin(d, ellipsoid(P, HIP + L * .50 + A(.18, .38, .28), (.98, .85, 1.65), frame(L)), .08)
-    return smin(d, ellipsoid(P, HIP + L * .45 + A(.0, -.50, -.35), (.85, .72, 1.45), frame(L)), .08)
+    return smin(d, ellipsoid(P, HIP + L * .50 + A(.0, -.42, -.35), (.85, .70, 1.30), frame(L)), .10)
 
 
 def shin(P):
@@ -184,15 +191,16 @@ def body(P): return smin(chest(P), hips(P), .05)
 def torn_chest(P): return sub(chest(P), rip_hole(P), .02)
 
 
-def rip_flaps():
-    """Paper that was torn outwards: four broad pieces of his skin, folded back round the hole."""
+def rip_flaps(rear=False):
+    """Paper that was torn outwards: four broad pieces of his skin, folded back round the hole.  The one behind it (rear=True) grows out of the hips, the others out of the chest."""
     X = np.linspace(-3.6, -.6, 300)
 
     def on(i):
         """The skin straight in from the left at a point of the tear's outline."""
         y, z = RIPS[i] if isinstance(i, int) else i; g = body(np.stack([X, 0 * X + RIP[1] + y, 0 * X + RIP[2] + z], 1).astype(F)); return A(X[int(np.argmax(g < 0))], RIP[1] + y, RIP[2] + z)
     m = None
-    for i, j, up, L, curl, sd in ((3, 6, (0, -.62, .80), .95, 95, 1), (7, 9, (0, .15, 1), .80, 80, 2), (13, 17, (0, .25, -1), 1.15, 80, 3), ((-1.36, -.86), (-1.50, -.16), (0, -1, -.15), .80, 100, 4)):
+    F_ = ((3, 6, (0, -.62, .80), .95, 95, 1), (7, 9, (0, .15, 1), .80, 80, 2), (13, 17, (0, .25, -1), 1.15, 80, 3), ((-1.36, -.86), (-1.50, -.16), (0, -1, -.15), .80, 100, 4))
+    for i, j, up, L, curl, sd in F_[3:] if rear else F_[:3]:
         q = curl_flap(on(i), on(j), (-1, 0, 0), up, L, curl, sd); m = q if m is None else m + q
     return m
 
@@ -204,8 +212,22 @@ def headline(front=True):
     return banner(body, ys, 7.9, -69 if front else -78, 80, 13, .14, .42, 6 if front else 7, .08, .3, (lambda y: .60 * max(y - 2.3, 0) + .10 * (y < -1)) if front else (lambda y: .02 + .55 * max(-3.5 - y, 0)), (1, 1), .26)
 
 
+def rear_flap():
+    """The tail end of his poster: stiff paper that hangs from a slat over the rump and covers it down to the middle of the thighs.  Its sides bend forward round the thighs, its lower edge is torn and the lower left corner is gone."""
+    rows = []; tear = (.70, .22, .40, -.12, .16, -.24, .06); side = np.random.default_rng(4)
+    for k, (z, y, w) in enumerate(((8.92, -4.66, 2.08), (8.30, -5.02, 2.26), (7.30, -5.26, 2.42), (6.25, -5.38, 2.56), (5.18, -5.48, 2.62))):
+        row = []
+        for j in range(7):
+            x = -1 + j / 3; e = side.uniform(-.10, .06) if abs(x) > .99 and k else 0; row.append(A(x * (w + e), y + (.30, .42, .70, 1.15, 1.35)[k] * abs(x) ** 2.6, z + (tear[j] if k == 4 else 0)))
+        rows.append(row)
+    return mesh.sheet(rows, .11)
+
+
+def slat(): return mesh.rod(BATTEN + A(-2.30, 0, -.03), BATTEN + A(2.30, 0, .03), .21, n=6)
+
+
 def strips():
     """Loose ends of old bills: part, sculpt, start, direction, length, width, hug, curl, seed."""
     arm_, fore, th, sh = arm, forearm, thigh, shin
     return [("RightFrontArm", arm_, (3.9, 2.0, 9.0), (.2, -1, .1), 2.1, .85, .34, 95, 1), ("RightFrontForearm", fore, (3.9, 1.2, 4.2), (.1, -.8, .6), 1.5, .62, .34, 120, 2), ("LeftFrontArm", arm_, (3.8, 1.2, 7.4), (.1, -1, -.3), 1.7, .75, .34, 110, 3), ("LeftFrontForearm", fore, (3.6, 2.1, 3.2), (.2, -1, .3), 1.35, .55, .34, 100, 4),
-            ("RightHindThigh", th, (2.7, -3.5, 7.2), (.0, -1, .15), 1.9, .85, .34, 100, 5), ("LeftHindShin", sh, (2.9, -3.2, 3.4), (.1, -1, .6), 1.5, .65, .34, 100, 6)]
+            ("RightHindThigh", th, (2.8, -2.9, 7.1), (.05, -.25, -1), 1.5, .75, .34, 95, 5), ("LeftHindShin", sh, (2.9, -3.2, 3.4), (.1, -1, .6), 1.5, .65, .34, 100, 6)]

@@ -81,10 +81,10 @@ def palm(P):
     """Back of the hand: high at the wrist, four knuckles in front.  Behind them it narrows to a rounded heel that stands on two pads, the outer edge of the hand and the ball of the thumb."""
     d = cut(P, (3.02, 3.62, .56), (1.16, .98, .62), rot(-9, 0, 0), 15, 21); d = smin(d, box(P, (3.0, 3.95, .52), (.98, .42, .46), .26), .16)
     d = smin(d, cut(P, WRI + A(0, .12, -.05), (.76, .84, .95), None, 14, 18), .22)
-    d = smin(d, ellipsoid(P, (3.44, 3.02, .47), (.52, .98, .52), rot(0, 0, 14)), .14)                       # outer edge of the hand
-    d = smin(d, ellipsoid(P, (2.94, 2.58, .50), (.56, .56, .55)), .16)                                     # the heel, round to the back
+    d = smin(d, ellipsoid(P, (3.44, 3.02, .47), (.52, .98, .52), rot(0, 0, 14)), .26)                       # outer edge of the hand
+    d = smin(d, ellipsoid(P, (2.90, 2.56, .50), (.66, .58, .55)), .34)                                     # the heel, round to the back
     for x, *_ in FING: d = smin(d, cut(P, KNU + A(x * .98, -.10 - .10 * abs(x), .16), (.31, .36, .30), None, 11, 31), .08)
-    return smin(d, ellipsoid(P, (2.24, 3.02, .47), (.50, .88, .52), rot(0, 0, -24)), .14)                 # ball of the thumb
+    return smin(d, ellipsoid(P, (2.24, 3.02, .47), (.50, .88, .52), rot(0, 0, -24)), .30)                 # ball of the thumb
 
 
 FING = [(-.84, 1.12, 17, .30), (-.29, 1.50, 5, .33), (.29, 1.44, -5, .32), (.82, 1.06, -18, .28)]        # x from the middle, length, splay, half width
@@ -191,15 +191,16 @@ def body(P): return smin(chest(P), hips(P), .05)
 def torn_chest(P): return sub(chest(P), rip_hole(P), .02)
 
 
-def rip_flaps():
-    """Paper that was torn outwards: four broad pieces of his skin, folded back round the hole."""
+def rip_flaps(rear=False):
+    """Paper that was torn outwards: four broad pieces of his skin, folded back round the hole.  The one behind it (rear=True) grows out of the hips, the others out of the chest."""
     X = np.linspace(-3.6, -.6, 300)
 
     def on(i):
         """The skin straight in from the left at a point of the tear's outline."""
         y, z = RIPS[i] if isinstance(i, int) else i; g = body(np.stack([X, 0 * X + RIP[1] + y, 0 * X + RIP[2] + z], 1).astype(F)); return A(X[int(np.argmax(g < 0))], RIP[1] + y, RIP[2] + z)
     m = None
-    for i, j, up, L, curl, sd in ((3, 6, (0, -.62, .80), .95, 95, 1), (7, 9, (0, .15, 1), .80, 80, 2), (13, 17, (0, .25, -1), 1.15, 80, 3), ((-1.36, -.86), (-1.50, -.16), (0, -1, -.15), .80, 100, 4)):
+    F_ = ((3, 6, (0, -.62, .80), .95, 95, 1), (7, 9, (0, .15, 1), .80, 80, 2), (13, 17, (0, .25, -1), 1.15, 80, 3), ((-1.36, -.86), (-1.50, -.16), (0, -1, -.15), .80, 100, 4))
+    for i, j, up, L, curl, sd in F_[3:] if rear else F_[:3]:
         q = curl_flap(on(i), on(j), (-1, 0, 0), up, L, curl, sd); m = q if m is None else m + q
     return m
 
@@ -212,12 +213,12 @@ def headline(front=True):
 
 
 def rear_flap():
-    """The tail end of his poster: stiff paper that hangs from a slat over the rump and covers it down to the middle of the thighs.  Its lower edge is torn, the lower left corner is gone."""
+    """The tail end of his poster: stiff paper that hangs from a slat over the rump and covers it down to the middle of the thighs.  Its sides bend forward round the thighs, its lower edge is torn and the lower left corner is gone."""
     rows = []; tear = (.70, .22, .40, -.12, .16, -.24, .06); side = np.random.default_rng(4)
-    for k, (z, y, w) in enumerate(((8.92, -4.66, 2.08), (8.30, -5.04, 2.26), (7.30, -5.30, 2.38), (6.25, -5.46, 2.46), (5.18, -5.62, 2.50))):
+    for k, (z, y, w) in enumerate(((8.92, -4.66, 2.08), (8.30, -5.02, 2.26), (7.30, -5.26, 2.42), (6.25, -5.38, 2.56), (5.18, -5.48, 2.62))):
         row = []
         for j in range(7):
-            x = -1 + j / 3; e = side.uniform(-.10, .06) if abs(x) > .99 and k else 0; row.append(A(x * (w + e), y + (.62 if k else .30) * abs(x) ** 2.4, z + (tear[j] if k == 4 else 0)))
+            x = -1 + j / 3; e = side.uniform(-.10, .06) if abs(x) > .99 and k else 0; row.append(A(x * (w + e), y + (.30, .42, .70, 1.15, 1.35)[k] * abs(x) ** 2.6, z + (tear[j] if k == 4 else 0)))
         rows.append(row)
     return mesh.sheet(rows, .11)
 

@@ -25,7 +25,7 @@ def make():
     cr.add("RightFrontArm", arm, wc(onlimb("armR", SHO, ELB, (1, .35, 0), 1, 1.12, .25), axis_(SHO, ELB)), crease=30); cr.add("LeftFrontArm", fl(arm), wc(onlimb("armL", SHO * m, ELB * m, (-1, .35, 0), -1, 1.12, .25), axis_(SHO * m, ELB * m)), crease=30)
     cr.add("RightFrontForearm", forearm, wc(snake, axis_(ELB, WRI), light=.4), crease=30); cr.add("LeftFrontForearm", fl(forearm), wc(onlimb("foreL", ELB * m, WRI * m, (-.72, .70, 0), -1, .92, .15), axis_(ELB * m, WRI * m)), crease=30)
     for n, w, q in (("Right", "SHOW", 1), ("Left", "TIME", -1)):
-        cr.add(n + "FrontHand", palm if q > 0 else fl(palm), wc(hand_paint(q), lambda P: P[:, 1], .20, dark=.55, light=0), uv=1.25, crease=35); t = thumb(); cr.add(n + "FrontHand", t if q > 0 else t.flip(), wc(flat(C), lambda P: P[:, 1], .22))
+        cr.add(n + "FrontHand", palm if q > 0 else fl(palm), wc(hand_paint(q), lambda P: P[:, 1], .20, dark=.55, light=0), uv=1.25, crease=35); t = thumb(); cr.add(n + "FrontHand", t if q > 0 else t.flip(), wc(thumb_paint(q), lambda P: P[:, 1], .22, dark=.4, light=0), uv=1.3)
         g = fingers(); cr.add(n + "FrontFingers", g if q > 0 else g.flip(), wc(finger_paint(w, q), lambda P: P[:, 1], .20, dark=.30, light=0), uv=1.7)
     cr.pair("*HindThigh", thigh, wc(thigh_paint(), axis_(HIP, KNE)), crease=30); cr.pair("*HindShin", shin, wc(onlimb("shin", KNE, ANK, (1, .1, 0), 1, .92, .1), axis_(KNE, ANK)), crease=30); cr.pair("*HindBoot", boot, wc(boot_paint, lambda P: P[:, 1] + P[:, 2], .24))
     # ---- torn ends
@@ -36,7 +36,7 @@ def make():
     cuffs("*HindThigh", ring(HIP + (KNE - HIP) * .62, KNE - HIP, 1.22, 1.50, .75, 14, seed=3), R, C, 14); cuffs("*HindBoot", ring(ANK + A(.02, .18, .55), KNE - ANK, .66, 1.02, .85, 12, seed=4), R, R)
     cuffs("Chest", ring((0, 3.55, 7.95), HEAD - A(0, 3.4, 8.0), 1.20, 1.95, 1.0, 17, seed=5), R, C, 17, False)
     # ---- the tear, and the headline he took along
-    cr.add("Chest", rip_flaps(), white); cr.add("Weak_Rip", lambda P: ellipsoid(P, (-1.15, -.15, 7.65), (.80, 1.05, .95)), ember, on="Chest")
+    cr.add("Chest", rip_flaps(), white); cr.add("Hips", rip_flaps(True), white); cr.add("Weak_Rip", lambda P: ellipsoid(P, (-1.15, -.15, 7.65), (.80, 1.05, .95)), ember, on="Chest")
     for n, f, o in (("Armor_TitleFront", True, "Chest"), ("Armor_TitleRear", False, "Hips")): cr.add(n, headline(f), wc(title_paint, along_y, light=0), on=o, uv=1.3)
     cr.add("Flap", slat(), wc(flat(K), lambda P: P[:, 0], .3), ball=False); cr.add("Flap", rear_flap(), wc(flap_paint, lambda P: P[:, 2], light=0, dark=.4), uv=1.3, ball=False)
     for i, (part, f, p, d, L, w, hug, curl, sd) in enumerate(strips()):

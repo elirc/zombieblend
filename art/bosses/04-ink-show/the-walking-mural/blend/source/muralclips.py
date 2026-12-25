@@ -25,7 +25,9 @@ def walk(rig):
         def body(t):
             a = 2 * np.pi * t / T; b2 = np.cos(2 * (a - .95))
             return dict(pos=(-.34 * np.sin(a - .30), -.38 - sink - .17 * b2, .10 * np.sin(2 * a)), rot=(1.5 * np.sin(2 * a - .4), 4.5 * np.cos(a - .5), 4.2 * np.sin(a - .30)), Spine=(1.5 * np.sin(2 * a + .8), -9.0 * np.cos(a - .5), -5.0 * np.sin(a - .30)), Neck=(2 + 3.4 * np.sin(2 * a - 1.0), -5 * np.cos(a - .9), -2.0 * np.sin(a - .3)), Head=(-1 + 3.2 * np.sin(2 * a - 1.9), 2.5 * np.sin(a - .6), -3.0 * np.sin(a - .8)), Jaw=(-7 - 4 * np.sin(2 * a - 2.2), 0, 0))
-        def feet(l, t): return _step(rig, l, t, T, w, duty, 1.35 if hand(l) else 1.05, 34 if hand(l) else 30, -.50 * reach if hand(l) else .45 * reach, .10)
+        def feet(l, t):
+            o, p = _step(rig, l, t, T, w, duty, 1.35 if hand(l) else 1.05, 34 if hand(l) else 30, -.50 * reach if hand(l) else .45 * reach, .10); u = ((t / T - l["phase"]) % 1 - duty) / (1 - duty)
+            return o + np.array([0, (.18 if hand(l) else .36) * np.sin(np.pi * np.clip(u / .5, 0, 1)), 0]), p      # the tip comes off the floor at once, instead of scraping along it for the first tenth of a second
         return bake(rig, "walk", T, np.linspace(0, T, 41), body, feet, True, groundSpeed=round(w / (duty * T), 3), stridePerCycle=round(w / duty, 3), dutyFactor=duty, events=[dict(t=round((l["phase"] % 1) * T, 3), name="HandDown" if hand(l) else "FootDown", part=l["part"]) for l in rig.legs])
     return fingers(rig, fit(make, rig, "walk"))
 

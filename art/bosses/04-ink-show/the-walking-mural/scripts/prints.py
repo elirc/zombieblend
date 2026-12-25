@@ -115,7 +115,7 @@ def wall(w, h, seed=0, dark=.25, red=.25, size=(1.8, 3.0), ground=C):
 def big_top(c, ground=K, a=C, b=R):
     """The tent by night.  3.2 wide, 4 high."""
     for x, y, r in ((.35, 3.62, .17), (2.75, 3.70, .20), (2.95, 2.75, .12), (.30, 2.62, .12), (1.02, 3.80, .10), (2.25, 3.42, .10)): c.star((x, y), r, a, a=x * 40)
-    c.disc((.86, 3.15), .34, a); c.disc((1.00, 3.24), .30, ground)
+    c.disc((.84, 3.12), .29, a)
     top, roof = (1.65, 3.05), [(.10, 1.72), (.42, 1.80), (.74, 1.70), (1.03, 1.80), (1.34, 1.70), (1.65, 1.80), (1.96, 1.70), (2.27, 1.80), (2.56, 1.70), (2.88, 1.80), (3.18, 1.72)]
     for i in range(10): c.poly([top, roof[i], ((roof[i][0] + roof[i + 1][0]) / 2, min(roof[i][1], roof[i + 1][1]) - .20), roof[i + 1]], a if i % 2 == 0 else b)
     for i in range(9): c.poly([(.40 + i * .28, .42), (.54 + i * .275, .42), (.60 + i * .262, 1.62), (.46 + i * .268, 1.62)], a)
@@ -207,6 +207,7 @@ def sheets():
     # left forearm: the flyer
     c = wall(5.6, 4.6, 15, .42, .38, ground=K); bill(c, 1.30, .20, 4.30, 4.45, R, 9); o = np.array((2.80, 1.90)); c.disc(o, 1.10, K); c.disc(o, 1.02, C)
     for i in range(18): t = np.pi * (i + .5) / 9; e = np.array((np.sin(t), np.cos(t))); n = np.array((e[1], -e[0])) * .08; c.poly([o + e * 1.18 - n, o + e * 1.18 + n, o + e * 1.48], C)
+    c.disc(o, .84, K, .77); [c.star((o[0] + .55 * np.sin(np.radians(q)), o[1] + .55 * np.cos(np.radians(q))), .19, K if j % 2 else R, a=q) for j, q in enumerate((62, 112, 162, 292))]
     flyer(c.at(1.66, .22, 1.06)); S["foreL"] = c
     # flanks: u along the body from hip to neck (as read from outside), v from belly to spine
     c = wall(9.6, 7.2, 21, .22, .22); bill(c, 2.95, .10, 6.75, 4.15, C, 11); wheel(c.at(3.15, .30, .86)); S["flankR"] = c
@@ -217,12 +218,19 @@ def sheets():
     for k, words, _ in (("titleR", (("MIDN", .28, 2.95), ("IGHT", 3.92, 2.35)), 0), ("titleL", (("MID", 1.25, 2.20), ("WAY", 4.95, 2.45)), 0)):
         c = Canvas(8.2, 3.9, C); c.line([(0, .16), (8.2, .16)], .14, R); c.line([(0, .33), (8.2, .33)], .06, K); [c.text(s, u, .46, 1.36, K, fit=w, t=.44) for s, u, w in words]; c.line([(0, 1.94), (8.2, 1.94)], .06, K); c.poly([(0, 2.06), (8.2, 2.06), (8.2, 2.70), (0, 2.70)], R); c.line([(0, 2.82), (8.2, 2.82)], .06, K); c.poly([(0, 2.92), (8.2, 2.92), (8.2, 3.9), (0, 3.9)], K)
         for i in range(11): c.star((.42 + i * .74, 2.38), .23, C)
-        for i in range(14): c.poly([(.30 + i * .60, 3.08), (.52 + i * .60, 3.36), (.30 + i * .60, 3.64), (.08 + i * .60, 3.36)], C)
+        for i in range(16): c.disc((.26 + i * .53, 3.38), .15, C)                                  # a row of show lamps
         S[k] = c
     # one letter on every finger: u to the reader's right, v away from him
     for q in "SHOWTIME": c = Canvas(1.0, 1.2, C); g = WIDE.get(q, 1.0); w_ = .66 if q == "I" else .92; c.text(q, .5 - w_ / 2 if q != "I" else .5 - .17, .08, 1.04, K, fit=w_ if q != "I" else .34, t=.40 if q not in "MW" else .30); S["letter" + q] = c
     # round the hand: old bills, from the floor (v = 0) up; and the back of the hand, v towards the wrist
-    c = wall(8.0, 1.7, 44, .30, .42, (.95, 1.5), ground=K); c.poly([(0, 0), (8, 0), (8, .20), (0, .20)], K); [c.poly([(i * .40 + .02, .02), (i * .40 + .38, .02), (i * .40 + .20, .34)], C) for i in range(20)]; S["heel"] = c
+    c = Canvas(8.0, 1.7, K)
+    for i, (x, w, a, col, kind) in enumerate(((-.10, 1.15, 4, C, "star"), (1.00, .95, -6, R, "FAIR"), (1.88, 1.05, 5, C, "bars"), (2.95, .9, -4, R, "star"), (3.9, 1.0, 3, C, "RIDE"), (4.85, 1.0, -5, R, "bars"), (5.80, 1.05, 5, C, "ring"), (6.90, 1.2, -4, R, "star"))):
+        d = c.at(x, .16, 1, a); h = 1.02 + .12 * (i % 3); bill(d, 0, 0, w, h, col, 300 + i * 7, .05); ink = C if col is R else K
+        if kind == "star": d.star((w / 2, h / 2), .43, ink, a=8)
+        elif kind == "ring": d.disc((w / 2, h / 2), .40, ink); d.disc((w / 2, h / 2), .25, col); d.disc((w / 2, h / 2), .11, ink)
+        elif kind == "bars": [d.poly([(.10 + k * .24, .08), (.22 + k * .24, .08), (.22 + k * .24, h - .08), (.10 + k * .24, h - .08)], ink) for k in range(int((w - .1) / .24))]
+        else: d.text(kind, .10, .42, .50, ink, fit=w - .2, t=.40); d.line([(.12, .20), (w - .12, .20)], .10, ink)
+    c.poly([(0, 0), (8, 0), (8, .20), (0, .20)], K); [c.poly([(i * .40 + .02, .02), (i * .40 + .38, .02), (i * .40 + .20, .34)], C) for i in range(20)]; S["heel"] = c
     c = Canvas(2.8, 2.6, K); [c.poly([(1.4 + .30 * x - .05, 2.6), (1.4 + .30 * x + .05, 2.6), (1.4 + 1.02 * x + .15, .35), (1.4 + 1.02 * x - .15, .35)], C) for x in (-.84, -.29, .29, .82)]; [c.poly([(1.4 + .30 * x - .03, 2.6), (1.4 + .30 * x + .03, 2.6), (1.4 + 1.02 * x + .09, .30), (1.4 + 1.02 * x - .09, .30)], R) for x in (-.56, 0, .56)]; S["back"] = c
     # the flap over the rump: u to the right as seen from behind, v up
     c = Canvas(5.2, 4.2, C); c.poly([(.34, .30), (4.86, .30), (4.86, 2.62), (.34, 2.62)], K); big_top(c.at(1.66, .34, .56))
