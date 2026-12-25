@@ -51,7 +51,7 @@ def make():
     rig.layers = [carry]
     st = style("waxworks", pal=dict(hot="#fff2a0", mid="#ffc42a", cool="#f28a10"))
     cr = Creature("The Candlewright", rig, st, asym="the ladle is in its RIGHT hand; the fingers of its LEFT hand are lit candles",
-                  clips=dict(walk=dict(pace=1.35, neck=6), slam=dict(wind=1.9, hold=.9), sweep=dict(arm="Left", wind=1.6), cast=cast), hero=dict(clip="walk", t=.35, yaw=-35, attack="cast", glow=.55))
+                  clips=dict(walk=dict(pace=1.35, neck=6), slam=dict(wind=1.9, hold=.9), sweep=dict(arm="Left", wind=1.6), cast=cast), hero=dict(clip="walk", t=.35, yaw=-35, attack="cast"))
     N, HR, HL, W = rig.at("Neck"), rig.at("RightHand"), rig.at("LeftHand"), rig.at("Waist"); u = 1.12
     iron = ("metal", dict(base="#443d3a", rust="#7a4122", dark="#171314", shine="#b3a596", rusty=.55, wear=.8)); copper = ("verdigris", dict(base="#8a4e2a", green="#5a8a74", dark="#26140c", shine="#e8a878", amount=.42)); brass = ("verdigris", dict(base="#a87c30", green="#5d8468", dark="#3a2709", shine="#f4d88c", amount=.28))
     leather = leathery(); wood = ("wood", dict(axis=(1, 0, .05))); strapp = leathery("#33211a", "#86603f", 3, splash=.12); molten = dict(hot="#fff2a0", mid="#ffc42a", cool="#f28a10")
