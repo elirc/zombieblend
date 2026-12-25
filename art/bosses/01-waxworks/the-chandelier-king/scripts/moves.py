@@ -10,7 +10,7 @@ def reach(out=0, twist=0, fwd=0, side=1):
     return to_euler(euler((fwd, 0, 0)) @ euler((0, 0, side * out)) @ euler((0, side * twist, 0)))
 
 
-CARRY = {"RightUpperArm": reach(18, 4, 46), "RightLowerArm": (50, 0, 0), "RightHand": (-4, 0, 27), "LeftUpperArm": reach(74, -80, 10, -1), "LeftLowerArm": (84, 0, 0), "LeftHand": (-14, 0, 0)}
+CARRY = {"RightUpperArm": reach(18, 4, 46), "RightLowerArm": (50, 0, 0), "RightHand": (-4, 0, 27), "LeftUpperArm": reach(74, -80, 10, -1), "LeftLowerArm": (106, 0, 0), "LeftHand": (-14, 0, 0)}      # the left elbow is bent far enough for it to walk through a 12 stud gate
 
 
 def court(name, t, T, pose):
@@ -63,17 +63,23 @@ def stagger(rig):
 
 
 def death(rig):
-    """One leg after another gives way and steps outwards, the bowl comes down between the folded arms, and the king slumps over it."""
-    T = 5.2; t0 = dict(zip(("Leg1", "Leg4", "Leg6", "Leg2", "Leg5", "Leg3"), (.75, .90, 1.05, 1.25, 1.40, 1.55))); drop = 1.52
+    """One leg after another buckles, then the whole chandelier crashes down: the arms are flung out flat, the bowl tips over forwards on its rim, the lamp rolls out behind it
+    and the king lands on his face with the crown in front of him."""
+    T = 5.4; t0 = dict(zip(("Leg1", "Leg4", "Leg6", "Leg2", "Leg5", "Leg3"), (.75, .87, .99, 1.11, 1.23, 1.35))); fall, down_at, tip = 1.60, 2.20, -44; far = {}
+    end = rig.solve({}, ((0, 0, 0), (tip, 0, 0))); low = motion._low(rig, end, motion.trunk(rig))                             # how far the tipped bowl is above the floor before it drops
+    for l in rig.legs:                                                                   # where a foot has to lie so that its long shin fits beside the fallen bowl
+        u, k, w = (np.array(rig.j[l[q]]["pos"], float) for q in ("up", "low", "foot")); p = (end["Body"] @ np.append(u, 1))[:3] - [0, low, 0]; a, b = np.linalg.norm(k - u), np.linalg.norm(w - k); d = w * [1, 0, 1]; d = d / np.linalg.norm(d); r = .90 * (a + b)
+        h = p * [1, 0, 1]; m = float(h @ d); far[l["name"]] = d * (m + np.sqrt(max(r * r - (p[1] - w[1]) ** 2 - (h @ h - m * m), 0))) - w * [1, 0, 1]
 
     def feet(l, t):
-        a = t0[l["name"]]; d = np.array(rig.j[l["foot"]]["pos"], float); d[1] = 0; k = float(ease(t, a, a + .42)); return d / np.linalg.norm(d) * 1.05 * k + np.array([0, .75 * bump(t, a, a + .42), 0]), 0
+        a = t0[l["name"]]; d = far[l["name"]]; one = d / np.linalg.norm(d); c = fall + .05 * (a - .75); k, g = float(ease(t, a, a + .36)), float(ease(t, c, down_at + .12)); return one * .55 * k * (1 - g) + d * g + np.array([0, .45 * bump(t, a, a + .36) + 1.1 * bump(t, c, down_at + .12), 0]), 0
 
     def body(t):
-        return tracks(t, pos=[(0, (0, -.12, 0)), (.45, (0, .25, .12)), (.9, (.20, -.30, -.10)), (1.35, (-.20, -.8, -.10)), (2.0, (0, -drop, 0), "in"), (2.25, (0, -drop + .18, 0)), (2.55, (0, -drop, 0)), (T, (0, -drop, 0))], rot=[(0, 0), (.45, (5, 5, 0)), (.9, (-3, -5, -6)), (1.35, (3, 4, 6)), (2.0, (-4, 0, 3), "in"), (T, (-4, 0, 3))],
-                      Waist=[(0, -6), (.45, (-4, 8, 3)), (1.35, (-12, -6, 4)), (2.0, -16, "in"), (2.4, -8), (3.5, (-40, 6, 5), "in"), (3.9, (-36, 6, 5)), (T, (-38, 6, 5))], Neck=[(0, 5), (.45, 8), (1.35, 2), (2.0, -10, "in"), (2.4, 6), (3.6, (-24, 8, 8), "in"), (T, (-24, 8, 9))], Head=[(0, 2), (.45, 6), (2.4, 4), (3.6, (-16, 6, 8), "in"), (T, (-16, 6, 9))],
-                      ArmR=[(0, 0), (.45, (40, 0, 60)), (1.4, (24, 0, 58)), (2.1, (34, 0, 52)), (3.6, (30, 0, 46)), (T, (30, 0, 46))], ElbowR=[(0, 40), (.6, 30), (2.1, 46), (3.6, 16), (T, 16)], WristR=[(0, 0), (.6, -20), (3.6, -40), (T, -40)], ArmL=[(0, 0), (.45, (70, 0, 70)), (1.4, (50, 0, 70)), (2.1, (40, 0, 60)), (3.6, (36, 0, 40)), (T, (36, 0, 40))], ElbowL=[(0, 40), (.6, 70), (2.1, 50), (3.6, 22), (T, 22)], WristL=[(0, 0), (3.6, 20), (T, 20)])
-    return bake(rig, "death", T, motion.grid(T, (.7, 2.1), n=36), body, feet, holds=True, events=[dict(t=.75, name="FirstLegFails"), dict(t=2.0, name="BowlHitsGround"), dict(t=3.6, name="FadeGlow"), dict(t=T, name="End")])
+        return tracks(t, pos=[(0, (0, -.12, 0)), (.45, (0, .20, .12)), (.9, (.18, -.30, -.05)), (1.25, (-.18, -.62, .05)), (fall, (.05, -.95, .10)), (down_at, (0, -.95, -.55), "in"), (T, (0, -.95, -.55))], rot=[(0, 0), (.45, (5, 5, 0)), (.9, (-3, -5, -6)), (1.25, (3, 4, 6)), (fall, (7, 0, -3)), (down_at, (tip, 0, 2), "in"), (2.45, (tip + 5, 0, 3)), (2.7, (tip, 0, 4)), (T, (tip, 0, 4))],
+                      Waist=[(0, -6), (.45, (-4, 8, 3)), (1.25, (-8, -6, 4)), (fall, (14, 0, 0)), (down_at, (-6, 0, 0), "in"), (2.75, (-40, 4, 3), "in"), (3.0, (-35, 4, 3)), (3.25, (-40, 4, 3)), (T, (-40, 4, 3))], Neck=[(0, 5), (.45, 8), (1.25, 2), (fall, 16), (down_at, -4, "in"), (2.85, (12, 14, 10), "in"), (T, (10, 16, 12))], Head=[(0, 2), (.45, 6), (fall, 10), (down_at, 4), (2.9, (4, 10, 10), "in"), (T, (4, 12, 12))],
+                      ArmR=[(0, 0), (.45, (40, 0, 60)), (1.25, (24, 0, 58)), (fall, (50, 0, 70)), (down_at, (70, 0, 50)), (2.8, (110, 0, 40)), (T, (110, 0, 40))], ElbowR=[(0, 40), (.6, 30), (fall, 46), (2.8, 16), (T, 16)], WristR=[(0, 0), (.6, -20), (2.8, -40), (T, -40)], ArmL=[(0, 0), (.45, (70, 0, 70)), (1.25, (50, 0, 70)), (fall, (80, 0, 74)), (down_at, (90, 0, 50)), (2.8, (120, 0, 36)), (T, (120, 0, 36))], ElbowL=[(0, 40), (.6, 70), (fall, 40), (2.8, 22), (T, 22)], WristL=[(0, 0), (2.8, 20), (T, 20)])
+    down = lambda t: float(key(t, [(fall, 0), (down_at, 1, "in"), (T, 1)])[0])
+    return bake(rig, "death", T, motion.grid(T, (.7, 1.6), (fall, down_at + .1), (2.3, 3.2), n=40), body, feet, down=down, prone=True, holds=True, legsGiveWay=.75, events=[dict(t=.75, name="FirstLegFails"), dict(t=down_at, name="BowlHitsGround"), dict(t=2.75, name="FadeGlow"), dict(t=T, name="End")])
 
 
 def drape(cr, joint, part, body, field, extra=(), gap=.04):

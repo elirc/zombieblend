@@ -31,7 +31,7 @@ def make():
         for j, p, r in (("UpperArm", (1.80, -.05, 8.35), .60), ("LowerArm", (2.42, -.22, 6.45), .46), ("Hand", (2.52, .08, 4.60), .34)): rig.move(n + j, at=(s * p[0], p[1], p[2])); rig.j[n + j]["r"] = r
     rig.add("Globe", "Root", (0, 0, 3.75), limits=dict(x=(-95, 95), y=(-30, 30), z=(-95, 95)), r=.18, dangle=dict(stiff=.9, damp=.15, hang=.8, max=32), open=True)
     st = style("waxworks", pal=dict(hot="#fff2a0", mid="#ffc42a", cool="#f28a10"))
-    cr = Creature("The Chandelier King", rig, st, asym="the candelabrum sceptre is in its RIGHT hand", clips=dict(walk=dict(pace=1.15, stride=1.0), slam=dict(wind=1.9, hold=.9), sweep=dict(arm="Right", wind=1.7, lift=50), rear=rear, stagger=stagger, death=death), hero=dict(clip="walk", t=.4, yaw=-22, pitch=2, glow=.6, attack="rear"))
+    cr = Creature("The Chandelier King", rig, st, asym="the candelabrum sceptre is in its RIGHT hand", clips=dict(walk=dict(pace=1.15, stride=1.0), slam=dict(wind=1.9, hold=.9), sweep=dict(arm="Right", wind=1.7, lift=50), rear=rear, stagger=stagger, death=death), hero=dict(clip="walk", t=.4, yaw=-22, pitch=2, attack="rear"))
     rig.add("CeilingChain", "Head", (0, -1.36, 11.62), limits=dict(x=(-120, 3), y=(-20, 20), z=(-35, 35)), r=.10, dangle=dict(stiff=.8, damp=.18, hang=.85, max=70), open=True); rig.layers = [court]
     gold, old = gilt(.10), gilt(.32, 4); wx = lambda kind=IVORY, **kw: waxy(**{**kind, **kw}); molten = dict(hot="#ffe27a", mid="#ff9d20", cool="#c9480a"); CANDLE = dict(base="#f4e8c4", deep="#c99a58", light="#fffaf0", under=.2)
 
