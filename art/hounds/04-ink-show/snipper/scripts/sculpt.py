@@ -29,7 +29,7 @@ def skeleton():
 
 def make():
     rig = skeleton(); st = style("ink", look=Look(ao=.45, cav=.0, edge=.0, top=.16, cool=(1, .95, .90), steps=0, relief=.2))
-    cr = Creature("Snipper", rig, st, size="S", asym="the loop that is its RIGHT ear is snapped open", hero=dict(clip="bite", t=.95, yaw=-46, pitch=4), clips=dict(walk=dict(pace=1.9, stride=.72, lift=1.15, neck=0, head=0, jaw=0), bite=moves.bite, howl=moves.howl, death=moves.death)); rig.layers = [moves.snips]
+    cr = Creature("Snipper", rig, st, size="S", asym="the loop that is its RIGHT ear is snapped open", hero=dict(clip="bite", t=.72, yaw=-52, pitch=4), clips=dict(walk=dict(pace=1.9, stride=.72, lift=1.15, neck=0, head=0, jaw=0), bite=moves.bite, howl=moves.howl, death=moves.death)); rig.layers = [moves.snips]
     B = lambda n, m, p, on=None, **k: cr.add(n, m, p, on=on, **{"crease": 20, "ball": False, **k})
     D = lambda n, m, p, on=None, **k: (cr.pair if "*" in n else cr.add)(n, m if "*" in n else m + m.flip(), p, on=on, **{"crease": 20, "ball": False, **k})
 
@@ -86,9 +86,9 @@ def make():
     whole = [(-.16, .13), (-.16, -.13), (.40, -.10), (.64, -.13)] + ro + [(.64, .10), (.40, .09)]
     wc = ec(whole, [loop((1.27, -.05), .36, .28, 13)[:-1]]); lac = lacquer(wc, 31); B("Jaw", wc.mesh().flip(), lambda P, N, c: lac(P * np.array([-1, 1, 1], F), N * np.array([-1, 1, 1], F), c))
     out_, in_ = (lambda a0, a1, n: loop((1.26, -.04), .56, .46, n, a0, a1)), (lambda a0, a1, n: loop((1.27, -.05), .36, .28, n, a0, a1))
-    # the snapped one: the ring has cracked straight through beside its tip; both faces of the break carry the same jags, a finger's breadth apart
-    crack, gap = 318, .17; b0, b1 = (E(q(crack, crack, 1)[0], float) for q in (out_, in_)); along = unit(np.array([-(b1 - b0)[1], (b1 - b0)[0]])); along = along if along[0] > 0 else -along
-    face_ = lambda s: [tuple(b0 + (b1 - b0) * k + along * (s * gap / 2 + j)) for k, j in ((0, 0), (.36, -.040), (.64, .040), (1, 0))]
+    # the snapped one: the ring has cracked straight through beside its tip; both faces of the break carry the same jags, a hair's breadth apart, and the tip has sprung outwards a little.  A wider gap makes a crescent on a stem of it
+    crack, gap = 318, .085; spring = .045; b0, b1 = (E(q(crack, crack, 1)[0], float) for q in (out_, in_)); along = unit(np.array([-(b1 - b0)[1], (b1 - b0)[0]])); along = along if along[0] > 0 else -along
+    face_ = lambda s: [tuple(b0 + (b1 - b0) * k + along * (s * gap / 2 + j) - unit(b1 - b0) * spring * max(s, 0)) for k, j in ((0, -.02), (.34, -.055), (.60, .055), (1, .01))]
     snapped = [(-.16, .13), (-.16, -.13), (.40, -.10), (.64, -.13)] + out_(196, 299, 7) + face_(-1) + in_(294, -14, 13) + face_(1)[::-1] + [(2.02, -.02)] + out_(20, 164, 8) + [(.64, .10), (.40, .09)]
     sc = ec(snapped, []); B("Jaw", sc.mesh(), lacquer(sc, 33))
     def chin(P, N, c):
