@@ -1,5 +1,5 @@
 """The Lamprey Queen: a lamprey that has learned to stand.  Two short webbed feet, a stem that leans back like a court lady, and then one long flare into a ring mouth as wide as a cart.
-She wears what lay under the boardwalk: a corset of rotten planks laced with mooring rope, a tiara torn from the ticket booth's railing, a scallop on one shoulder and a train of net with the season's catch still in it."""
+She wears what lay under the boardwalk: a corset of rotten planks laced with mooring rope, a ragged apron of kelp and torn net down to her knees, a tiara torn from the ticket booth's railing, a scallop on one shoulder and a train of net with the season's catch still in it."""
 from kit import *
 from queenlib import *
 import mesh as M
@@ -14,6 +14,7 @@ rim = lambda r, phi, h: HEAD + AX * h + (XV * sn(phi) + UPV * cs(phi)) * r      
 SH, EL, WR = A(1.00, -1.30, 4.98), A(3.00, -1.92, 5.72), A(3.66, .12, 3.16); TIP = A(3.80, .78, 1.42)
 FX = unit(TIP - WR); FS = unit(A(.35, 1, .25) - FX * (A(.35, 1, .25) @ FX)); PALM = np.cross(FS, FX); PALM = PALM * (1 if PALM[0] < 0 else -1)               # her right hand: along the fingers, across them, out of the palm
 NET = [A(0, -1.90, 4.02), A(0, -2.72, 2.42), A(0, -4.10, .98), A(0, -5.98, .17), A(0, -7.92, .15), A(0, -9.80, .14)]; NW = [.60, .98, 1.46, 1.92, 2.28, 2.50]; SLV = EL + (WR - EL) * .42 + A(0, -.06, -.02)
+APRON = Apron(3)
 STEM = [HIP, WAIST, A(0, -1.24, 4.62), NECK, HEAD]; STEM_R = [R_HIP, R_WAIST, .93, R_NECK, R_HEAD]
 _S = spline(STEM, 8).astype(F)
 
@@ -48,13 +49,16 @@ def build_rig():
         r.arms.append(dict(side=s, sh=n + "UpperArm", el=n + "LowerArm", wr=n + "Hand", hand=n + "Hand", lag=0.0, gain=1.0, splay=0.0))
         r.add(n + "Sleeve", n + "LowerArm", SLV * m, limits=dict(x=(-80, 80), y=(-60, 60), z=(-80, 80)), r=.10, dangle=dict(stiff=.75, damp=.22, hang=.85, max=70, clear=False))
         add_leg(r, n, "Root", (s * .48, -.10, 1.96), (s * .68, .34, 1.18), (s * .74, -.08, .46), (.44, .40, .34), 1.62, "Foot", "UpperLeg", "LowerLeg", 0.0 if s < 0 else .5, hinge=(1, 0, 0)); r.limit(n + "UpperLeg", x=(-125, 125), z=(-80, 80)); r.limit(n + "LowerLeg", x=(-150, 30))
+    r.add("Apron", "Root", APRON.at(0, .04, -.04), limits=dict(x=(-80, 75), y=(-20, 20), z=(-40, 40)), r=.10, dangle=dict(stiff=1.05, damp=.32, hang=.80, max=70))
+    for s, n in ((-1, "Left"), (1, "Right")): r.add(n + "Apron", "Root", APRON.at(88 * s, .04, -.04), limits=dict(x=(-70, 70), y=(-20, 20), z=(-75, 75)), r=.10, dangle=dict(stiff=1.15, damp=.32, hang=.80, max=70))
     r.rope("Net", "Waist", NET, r=.12); r.ropes[-1].update(thick=.13); return r
 
 
 def paints():
     st = style("pier", k=1.5, look=Look(ao=.66, cav=.46, edge=.40, top=.16, cool=(.84, .95, 1.12), relief=.60)); bk = dict(k=1.35, middle=middle)
-    p = dict(skin=eel(seed=4, crust=.45, reach=.53, **bk), crust=eel(seed=4, crust=.55, reach=.47, **bk), limb=eel(back="#2f383b", flank="#66623f", belly="#b9ab86", seed=9, k=1.0, crust=.35, reach=.55, tide=1.7), leg=eel(back="#2f383b", flank="#66623f", belly="#b9ab86", seed=9, k=1.0, crust=.35, reach=.55, tide=1.9, middle=lambda P: np.stack([np.sign(P[:, 0]) * F(.62), P[:, 0] * 0 - F(.12), P[:, 2]], 1)), brass=st("verdigris", 4, base="#a27a34", amount=.42, green="#5f8f86", dark="#2c2210", shine="#e9cc86"), horn=st("bone", 5, base="#d69a45", root="#5a3216"), shell=st("bone", 3, base="#c9bd9f", root="#4a4637"),
-             barn=st("bone", 7, base="#c6bca0", root="#3c3a30"), mussel=st("plain", 2, base="#1f2634", var=.6), rope=st("rope", 2, base="#93815a", dark="#2b241a", twist=2.4), cork=st("plain", 3, base="#a5673a", var=.5), kelp=st("kelp", 3, base="#3d4a24", light="#8a8c44", dark="#161a0f"), glow=st("glow", 2, hot="#8cc4ff", mid="#3f9bff", cool="#1a4fd0", freq=.9), lamp=st("glow", 5, hot="#a6d0ff", mid="#4fa3ff", cool="#1d5ae0", freq=.8), gill=st("glow", 3, hot="#7dbbff", mid="#3f9bff", cool="#1a50cc", freq=1.2), pupil=st("plain", 1, base="#0b1016"), net=st("rope", 6, base="#8d8364", dark="#3a3528", twist=2.0))
+    front = lambda P: .34 + .34 * step(8.2, 5.2, P[:, 2]).astype(F)          # the lower on her body, the further the dark back reaches round to the front
+    p = dict(skin=eel(seed=4, crust=.45, reach=.53, belly="#a7a27c", wrap=front, **bk), crust=eel(seed=4, crust=.60, reach=.47, belly="#8f8d68", wrap=.80, **bk), limb=eel(back="#2f383b", flank="#66623f", belly="#b9ab86", seed=9, k=1.0, crust=.35, reach=.55, tide=1.7), leg=eel(back="#253030", flank="#465038", belly="#6d6c48", spot="#10181a", seed=9, k=.9, crust=.70, reach=.50, wrap=.55, middle=lambda P: np.stack([np.sign(P[:, 0]) * F(.62), P[:, 0] * 0 - F(.12), P[:, 2]], 1)), brass=st("verdigris", 4, base="#a27a34", amount=.42, green="#5f8f86", dark="#2c2210", shine="#e9cc86"), horn=st("bone", 5, base="#d69a45", root="#5a3216"), shell=st("bone", 3, base="#c9bd9f", root="#4a4637"),
+             barn=st("bone", 7, base="#c6bca0", root="#3c3a30"), mussel=st("plain", 2, base="#1f2634", var=.6), rope=st("rope", 2, base="#93815a", dark="#2b241a", twist=2.4), cork=st("plain", 3, base="#a5673a", var=.5), kelp=st("kelp", 3, base="#3d4a24", light="#8a8c44", dark="#161a0f"), weed=weed(APRON), glow=st("glow", 2, hot="#8cc4ff", mid="#3f9bff", cool="#1a4fd0", freq=.9), lamp=st("glow", 5, hot="#a6d0ff", mid="#4fa3ff", cool="#1d5ae0", freq=.8), gill=st("glow", 3, hot="#7dbbff", mid="#3f9bff", cool="#1a50cc", freq=1.2), pupil=st("plain", 1, base="#0b1016"), net=st("rope", 6, base="#8d8364", dark="#3a3528", twist=2.0))
     return st, p
 
 
@@ -123,9 +127,9 @@ folds = lambda P: .034 * np.sin(P[:, 2] * 8.6 + .5 * np.sin(P[:, 0] * 2.5)) * st
 def stem(cr, p, st):
     def part(i, j, extra=None):
         pts = _S[i * 8:j * 8 + 1:2]; z = np.linspace(i, j, len(pts)); rs = np.interp(z, range(5), STEM_R); g = lambda P: curve(P, pts, list(rs), 2); return (lambda P: extra(P, g(P))) if extra else g
-    low = part(0, 1); cr.add("LowerTorso", lambda P: smin(low(P), ellipsoid(sym(P), (.42, -.12, 1.92), (.50, .60, .58)), .30) + lumps(P, 3, .06, 1.3) - warts(P, 2.0, .10, 3, .42), p["crust"], voxel=.075)
-    mid = part(1, 3); sh = SH.astype(F); cr.add("UpperTorso", lambda P: smin(mid(P), ellipsoid(sym(P), sh + v(-.12, .02, .02), (.52, .50, .50)), .40) + lumps(P, 6, .06, 1.2) - warts(P, 2.0, .10, 5, .44), p["crust"], voxel=.08)
-    G = [(z, ang) for z, ang in zip(np.linspace(6.06, 7.86, 7), np.linspace(2, 12, 7))]; pts = []                  # seven gill ports a side
+    low = part(0, 1); cr.add("LowerTorso", lambda P: smin(low(P), ellipsoid(sym(P), (.40, -.16, 1.98), (.46, .56, .46)), .30) + lumps(P, 3, .06, 1.3) - warts(P, 2.0, .10, 3, .42), p["crust"], tris=300, voxel=.075)          # nearly all of it is behind the apron
+    mid = part(1, 3); sh = SH.astype(F); cr.add("UpperTorso", lambda P: smin(mid(P), ellipsoid(sym(P), sh + v(-.12, .02, .02), (.52, .50, .50)), .40) + lumps(P, 6, .06, 1.2) - warts(P, 2.0, .10, 5, .44), p["crust"], tris=350, voxel=.08, focus=lambda P: .25 + .75 * step(4.7, 5.0, P[:, 2]))          # the corset hides the lower half
+    G = [(z, ang) for z, ang in zip(np.linspace(6.06, 7.86, 7), np.linspace(33, 22, 7))]; pts = []                  # seven gill ports a side
     up_ = part(3, 4)
     for z, ang in G:
         y = float(np.interp(z, _S[:, 2], _S[:, 1])); c = A(0, y, z); d = A(cs(np.radians(ang)), sn(np.radians(ang)), .0); pts.append((snap(up_, c + d * 1.7), unit(d)))
@@ -136,9 +140,9 @@ def stem(cr, p, st):
         return d
     cr.add("Neck", lambda P: gills(P, up_(P) + folds(P)) - warts(P, 2.2, .08, 8, .47), p["skin"], tris=760, voxel=.06)
     cr.add("Glow_Gills", sum((M.lathe((c - n * .10) * A(s, 1, 1), (c + n * .07) * A(s, 1, 1), [(0, .13), (.55, .17), (1, 0)], 7) for c, n in pts for s in (-1, 1)), None), p["gill"], on="Neck")
-    cr.add("LowerTorso", *barnacles(low, (-1.4, -1.6, 1.3), (1.4, 1.2, 3.2), 6, (.14, .27), 21, lambda P, N: P[:, 2] > 1.5, .30), crease=62)
-    # a double belt of mooring rope over the waist joint, knotted at the front left
-    d = unit(WAIST - HIP); path = coil(WAIST + d * .02, d, .97, .97, .16, 2.0, 12, 5, .02, 3); cr.add("LowerTorso", ropemesh(path, .16, 4), twisted(st, path, twist=1.7), crease=60); k = path[3] + A(0, .06, 0); cr.add("LowerTorso", M.ball(k, (.30, .26, .30), 7, 4) + sum((M.sweep([k, k + A(x * .5, .20, -.42), k + A(x, .16, -1.0 - .2 * x), k + A(x * 1.05, .04, -1.5 - .3 * x)], [.13, .13, .12, .15], 5) for x in (-.16, .22)), None), p["rope"], crease=60)
+    cr.add("LowerTorso", *barnacles(low, (-1.4, -1.8, 1.3), (1.4, .2, 3.2), 3, (.16, .28), 21, lambda P, N: (P[:, 2] > 1.5) & (N[:, 1] < -.3), .30), crease=62)
+    # a double belt of mooring rope over the waist joint; the apron hangs from it
+    d = unit(WAIST - HIP); path = coil(WAIST + d * .02, d, .97, .97, .16, 2.0, 12, 5, .02, 3); cr.add("LowerTorso", ropemesh(path, .16, 4), twisted(st, path, twist=1.7), crease=60)
     return mid, up_
 
 
@@ -163,7 +167,7 @@ def jewels(cr, p, st, mid, up_):
     cage = sum((M.ring(g, .435, .045, x, 9, 3) for x in ((1, 0, 0), (.5, .87, 0), (-.5, .87, 0))), None) + M.rod(g + A(0, 0, .36), at(0) + A(0, .02, .05), .10, .14, 6); cr.add("Neck", cage, p["net"], crease=60)
     for a, r, k in ((.42, .24, "cork"), (-.42, .24, "cork"), (.78, .20, "brass"), (-.78, .20, "brass"), (1.10, .19, "cork"), (-1.10, .19, "cork")): cr.add("Neck", M.ball(at(a, R + .10, -.10), (r, r, r * 1.06), 6, 4), p[k], crease=70)
     # the scallop on her LEFT shoulder: a fan that stands up like half a collar
-    s0 = SH * A(-1, 1, 1) + A(-.02, -.18, .24); up = unit(A(-.62, -.10, 1.0)); fr = unit(A(-.72, .62, -.25)); fr = unit(fr - up * (fr @ up)); sd = np.cross(up, fr); n = 9; rows = []
+    s0 = SH * A(-1, 1, 1) + A(-.02, -.18, .24); up = unit(A(-.62, -.10, 1.0)); fr = unit(A(-.42, .88, -.10)); fr = unit(fr - up * (fr @ up)); sd = np.cross(up, fr); n = 9; rows = []
     for t in (.10, .55, .90, 1.0):
         r = 1.50 * t; row = []
         for j in range(2 * n + 1): b = np.radians(-78 + 156 * j / (2 * n)); q = r * (1 + (.035 if j % 2 else -.02) * (t > .9)); row.append(s0 + up * (q * cs(b) + .06) + sd * (q * sn(b) + .16 * sn(b)) + fr * (.30 * sn(pi * min(t, 1) * .85) + (.055 if j % 2 else -.055) * t))
@@ -177,8 +181,8 @@ def jewels(cr, p, st, mid, up_):
 
 # ---------------------------------------------------------------- limbs
 def arms(cr, p, st):
-    d = unit(EL - SH); cr.pair("*UpperArm", lambda P: smin(curve(P, [SH, (SH + EL) / 2 + A(.10, .02, .16), EL], [.44, .38, .33], 3), ellipsoid(P, SH + d * .85 + A(0, .10, .02), (.36, .38, .60), frame(d)), .3) + lumps(P, 4, .035, 2.0), p["limb"], detail=.8)
-    e = unit(WR - EL); cr.pair("*LowerArm", lambda P: smin(curve(P, [EL, EL + (WR - EL) * .30 + A(.06, 0, .10), (EL + WR) / 2 + A(.04, .02, .06), WR], [.36, .42, .35, .28], 3), ellipsoid(P, EL + A(.10, -.16, .10), (.28, .32, .30)), .15) + lumps(P, 7, .03, 2.0), p["limb"], detail=.8)
+    d = unit(EL - SH); cr.pair("*UpperArm", lambda P: smin(curve(P, [SH, (SH + EL) / 2 + A(.10, .02, .16), EL], [.44, .38, .33], 3), ellipsoid(P, SH + d * .85 + A(0, .10, .02), (.36, .38, .60), frame(d)), .3) + lumps(P, 4, .035, 2.0), p["limb"], tris=160)
+    e = unit(WR - EL); cr.pair("*LowerArm", lambda P: smin(curve(P, [EL, EL + (WR - EL) * .30 + A(.06, 0, .10), (EL + WR) / 2 + A(.04, .02, .06), WR], [.36, .42, .35, .28], 3), ellipsoid(P, EL + A(.10, -.16, .10), (.28, .32, .30)), .15) + lumps(P, 7, .03, 2.0), p["limb"], tris=160)
     # hand: four long webbed fingers and a thumb, hooked at the ends
     x, side, pal, W = FX, FS, PALM, WR; q = lambda a, b, c: W + side * a + x * b + pal * c; F4 = [(-.58, 1.62), (-.20, 1.95), (.20, 1.98), (.58, 1.66)]; path = lambda a, L: [A(*z) for z in (q(a * .42, .42, .02), q(a * .95, .42 + .42 * (L - .42), -.12), q(a * 1.32, .42 + .78 * (L - .42), .02), q(a * 1.42, L, .30))]
 
@@ -198,23 +202,37 @@ def arms(cr, p, st):
 
 def legs(cr, p, st):
     H, K_, N_ = A(.48, -.10, 1.96), A(.68, .34, 1.18), A(.74, -.08, .46)
-    cr.pair("*UpperLeg", lambda P: smin(capsule(P, H, K_, .46, .42), ellipsoid(P, (H + K_) / 2 + A(.06, .06, 0), (.42, .48, .56)), .2) + lumps(P, 2, .03, 2), p["leg"], detail=.6)
-    cr.pair("*LowerLeg", lambda P: smin(capsule(P, K_, N_, .46, .37), ellipsoid(P, (K_ + N_) / 2 + A(.02, -.08, .05), (.40, .46, .44)), .2) + lumps(P, 5, .03, 2), p["leg"], detail=.6)
+    d, e = unit(K_ - H), unit(N_ - K_); u, l = np.linalg.norm(K_ - H), np.linalg.norm(N_ - K_)
+    cr.pair("*UpperLeg", stump(H - d * .30, K_ + d * .30, [(0, .26), (.10, .44), (.40, .56), (.44, .44), (.76, .55), (.80, .42), (1, .26)], 8, .11, 4), p["leg"], crease=32)
+    cr.pair("*LowerLeg", stump(K_ - e * .34, N_ + e * .22, [(0, .24), (.10, .42), (.32, .56), (.36, .44), (.60, .53), (.64, .41), (.86, .50), (.90, .38), (1, .26)], 8, .13, 6), p["leg"], crease=32)
+    shin = lambda P: capsule(P, K_, N_, .50, .46); cr.pair("*LowerLeg", *barnacles(shin, (.2, -.6, .55), (1.4, .9, 1.35), 3, (.13, .21), 17, lambda P, N: N[:, 1] > .1, .34), crease=62)
     toes = [(-.52, .98, .20), (-.02, 1.30, .22), (.50, 1.02, .20)]
 
     def foot(P):
         q = P - v(N_[0], N_[1], 0); d = capsule(q, (0, 0, .46), (0, .20, .26), .38, .34); d = smin(d, ellipsoid(q, (0, .22, .16), (.52, .62, .26)), .2)
         for x_, y_, r_ in toes: d = smin(d, chain(q, [(x_ * .45, .28, .24), (x_ * .85, y_ * .68, .23), (x_, y_, .13)], [.24, r_, r_ * .85], .05), .09)
-        web = smax(poly2(q[:, :2], [(-.30, .1), (-.58, .82), (-.30, .74), (-.02, 1.02), (.28, .76), (.56, .86), (.30, .1)]), np.abs(q[:, 2] - .13) - .06, .03); return smin(d, web, .05)
+        web = smax(poly2(q[:, :2], [(-.30, .1), (-.58, .82), (-.30, .74), (-.02, 1.02), (.28, .76), (.56, .86), (.30, .1)]), np.abs(q[:, 2] - .13) - .06, .03); return smin(d, web, .05) - .035 * np.abs(np.sin(np.arctan2(q[:, 0], q[:, 1] + .3) * 5)) * step(.2, .5, q[:, 2])
     cr.pair("*Foot", foot, p["leg"], tris=320, voxel=.05)
     cr.pair("*Foot", sum((M.spike(A(N_[0] + x_, N_[1] + y_ + r_ * .55, .17), A(N_[0] + x_ * 1.06, N_[1] + y_ + r_ + .22, .04), .10, 5) for x_, y_, r_ in toes), None), "claw", crease=50)
+
+
+def apron(cr, p, st):
+    """Weed and torn net from the belt to the knees, in three panels that swing: one across the front, one over each hip.  At the back the train takes over."""
+    ap = APRON; J = [ap.at(a, .04, -.04) for a in (0, 88)]
+    cr.add("Apron", ap.cloth(-57, 57, 11), p["weed"], crease=40, ball=False); cr.add("Apron", M.ball(J[0], .13, 6, 3), p["rope"], ball=False)
+    cr.add("Apron", ap.net(-50, 50, 6), p["net"], crease=70, ball=False)
+    for i, (a, L, w) in enumerate(((-39, .98, .20), (8, .84, .22), (41, 1.04, .19))): cr.add("Apron", ap.frond(a, L, w, seed=i + 2), p["kelp"], crease=60, ball=False)
+    for i, (a, t, k) in enumerate(((-48, .80, "cork"), (-17, .92, "brass"), (24, .82, "cork"), (52, .90, "cork"))): cr.add("Apron", M.ball(ap.at(a, t, .16), (.15, .15, .17), 6, 4), p[k], crease=70, ball=False)
+    for a, t, L in ((-6, .47, .40), (-1, .53, .34), (3, .45, .36)): c = ap.at(a, t, .13); n = unit(A(sn(np.radians(a)), cs(np.radians(a)), .1)); cr.add("Apron", mussel(c, A(.25 * a / 6, .25, -1), n, L, .13), p["mussel"], crease=50, ball=False)
+    cr.pair("*Apron", ap.cloth(47, 142, 8, -.06, (1.22, 1.80)), p["weed"], crease=40, ball=False); cr.pair("*Apron", M.ball(J[1], .13, 6, 3), p["rope"], ball=False)
+    cr.pair("*Apron", ap.net(62, 136, 4, .80, .07), p["net"], crease=70, ball=False); cr.pair("*Apron", ap.frond(84, .96, .21, .08, 9), p["kelp"], crease=60, ball=False)
 
 
 def train(cr, p, st):
     """The catch of the season: torn net, floats along the hem, and what was in it."""
     tears = {2: ((0, 0), (1, 0)), 4: ((1, 3), (0, 3)), 1: ((1, 3),)}
     for i in range(5):
-        a, b = NET[i], NET[i + 1]; d = unit(b - a); up = np.cross(d, XV); up = up * (1 if up[2] > 0 else -1); n = "Net%d" % (i + 1); lines, L_, R_ = netlines(a, b, NW[i], NW[i + 1], 4, 2, tears.get(i, ()), i, up)
+        a, b = NET[i], NET[i + 1]; d = unit(b - a); up = np.cross(d, XV); up = up * (1 if up[2] > 0 else -1); n = "Net%d" % (i + 1); lines, L_, R_ = netlines(a, b, NW[i], NW[i + 1], 4 if i < 4 else 3, 2, tears.get(i, ()), i, up)
         cr.add(n, sum((M.sweep(q, .062, 3) for q in lines), None), p["net"], crease=70, ball=False)
         for e in (L_, R_): x = unit(e[-1] - e[0]); cr.add(n, M.sweep([e[0] - x * .05, e[1], e[2] + x * .05], .11, 5), p["rope"], crease=70, ball=False)
         cr.add(n, M.rod(a - XV * NW[i], a + XV * NW[i], .10, n=4), p["rope"], ball=False)
@@ -222,7 +240,7 @@ def train(cr, p, st):
         if i == 0: cr.add(n, M.rod(a - XV * (NW[0] + .22), a + XV * (NW[0] + .22), .15, n=6, ch=.04) + sum((M.ball(a + XV * s * (NW[0] + .24), .21, 6, 4) for s in (-1, 1)), None), p["brass"], ball=False)
     f = lambda i, t, x, z=.0: NET[i] + (NET[i + 1] - NET[i]) * t + A(x * (NW[i] + (NW[i + 1] - NW[i]) * t), 0, z)
     end = NET[5]; cr.add("Net5", M.sweep([end + A(x * NW[5], -.10 * cs(x * 7), .02) for x in np.linspace(-1, 1, 7)], .115, 4), p["rope"], crease=70, ball=False)
-    for k, x in enumerate((-.92, -.55, -.12, .30, .70, .98)): cr.add("Net5", M.ball(end + A(x * NW[5], -.10, .10), (.23, .17, .20), 6, 4), p["cork" if k % 3 else "brass"], crease=70, ball=False)
+    for k, x in enumerate((-.92, -.55, -.12, .30, .70, .98)): cr.add("Net5", M.ball(end + A(x * NW[5], -.10, .10), (.23, .17, .20), 5, 3), p["cork" if k % 3 else "brass"], crease=70, ball=False)
     for i, xs in ((1, (1,)), (2, (-1, 1)), (3, (-1, 1))): [cr.add("Net%d" % (i + 1), M.ball(f(i, .5, x, .06), (.18, .22, .18), 6, 4), p["cork"], crease=70, ball=False) for x in xs]
     # lifebuoy, its paint nearly gone
     c = f(3, .50, .28, .22); R = np.asarray(rot(7, -8, 20), float); cr.add("Net4", M.ring((0, 0, 0), .78, .22, (0, 0, 1), 14, 6).at(c, R), over(st("plain", 3, base="#cbbf9f", var=.5), lambda P, N, c_, col: mix(mix(col, hexrgb("#9c4433")[None], step(-.1, .1, np.sin(4 * np.arctan2(*(((P - c.astype(F)) @ R.astype(F))[:, [1, 0]].T)) + .4)) * .85), hexrgb("#4a4632")[None], step(.52, .68, fbm(P, 2.2, 3, 3)) * .7)), crease=60, ball=False)
@@ -236,4 +254,4 @@ def train(cr, p, st):
 def make():
     rig = build_rig(); st, p = paints(); clips = make_clips(rig, TIP, PALM, AX)
     cr = Creature("The Lamprey Queen", rig, st, asym="the scallop shell stands on her LEFT shoulder; the mooring ring with its chain hangs from the RIGHT side of her lip", clips=clips, hero=dict(clip="trawl", t=2.04, yaw=-30, pitch=5, attack="engulf"))
-    mid, up_ = stem(cr, p, st); head(cr, p, st); corset(cr, p, st, mid); jewels(cr, p, st, mid, up_); arms(cr, p, st); legs(cr, p, st); train(cr, p, st); return cr
+    mid, up_ = stem(cr, p, st); head(cr, p, st); corset(cr, p, st, mid); jewels(cr, p, st, mid, up_); arms(cr, p, st); legs(cr, p, st); apron(cr, p, st); train(cr, p, st); return cr
