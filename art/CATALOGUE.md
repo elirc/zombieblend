@@ -1,6 +1,6 @@
 # Blender assets
 
-46 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
+42 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
 
 | Folder | Model | KB | Saved | Preview | Older versions |
 |---|---|---|---|---|---|
@@ -17,10 +17,6 @@
 | hounds/01-waxworks/tallowmaw | [tallowmaw](hounds/01-waxworks/tallowmaw/glb/tallowmaw.glb) | 677 | 2026-12-24 17:07 | [picture](hounds/01-waxworks/tallowmaw/previews/hero.png) | 10 |
 | hounds/01-waxworks/twinwick | [twinwick](hounds/01-waxworks/twinwick/glb/twinwick.glb) | 741 | 2026-12-24 19:07 | [picture](hounds/01-waxworks/twinwick/previews/hero.png) | 8 |
 | hounds/01-waxworks/wickling | [wickling](hounds/01-waxworks/wickling/glb/wickling.glb) | 627 | 2026-12-24 17:05 | [picture](hounds/01-waxworks/wickling/previews/hero.png) | 4 |
-| kit-versions/before-wave-2/example/padlock | [padlock](kit-versions/before-wave-2/example/padlock/glb/padlock.glb) | 601 | 2026-12-24 16:12 | [picture](kit-versions/before-wave-2/example/padlock/previews/hero.png) | 3 |
-| kit-versions/before-wave-2/example/turnstile | [turnstile](kit-versions/before-wave-2/example/turnstile/glb/turnstile.glb) | 1475 | 2026-12-24 16:13 | [picture](kit-versions/before-wave-2/example/turnstile/previews/hero.png) | 3 |
-| kit-versions/trial-wave-2/the-candlewright | [the-candlewright](kit-versions/trial-wave-2/the-candlewright/glb/the-candlewright.glb) | 2150 | 2026-12-24 20:50 | [picture](kit-versions/trial-wave-2/the-candlewright/previews/hero.png) | 1 |
-| kit-versions/trial-wave-2/wickling | [wickling](kit-versions/trial-wave-2/wickling/glb/wickling.glb) | 628 | 2026-12-24 20:47 | [picture](kit-versions/trial-wave-2/wickling/previews/hero.png) | 1 |
 | props | [arena_gate](props/glb/arena_gate.glb) | 467 | 2026-12-24 14:58 | [picture](props/previews/arena_gate.png) | 0 |
 | props | [barricade_frame](props/glb/barricade_frame.glb) | 120 | 2026-12-24 12:57 | [picture](props/previews/barricade_frame.png) | 0 |
 | props | [board_a](props/glb/board_a.glb) | 49 | 2026-12-24 12:57 | [picture](props/previews/board_a.png) | 0 |
