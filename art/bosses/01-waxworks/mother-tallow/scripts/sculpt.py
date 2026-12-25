@@ -2,7 +2,7 @@
 over it between her lower hands, her upper hands conjure, and her hair is one twisted taper that burns at the tip.  She is modelled in her idle pose: every arm angle is a change from that."""
 from kit import *
 from waxlib import *
-from poses import clip_layers, tighten, rap, gaze, rake
+from poses import clip_layers, tighten, rap, gaze, rake, death
 
 IVORY = dict(base="#e3d3a4", deep="#8a4d1e", light="#fbf3d6"); TALLOW = dict(base="#cfae6c", deep="#6e3d15", light="#f1dfab")
 WINE, PLUM, GOLD = "#6b1f2c", "#3b1526", "#c08e35"
@@ -49,7 +49,7 @@ def build_rig():
             for q, at, r in zip(("UpperArm", "LowerArm", "Hand"), p, rr): j = n + q + t; rig.move(j, at=(s * at[0], *at[1:])); rig.j[j]["r"] = r; rig.j[j]["limits"] = dict(any3)
     for a in rig.arms: a.update(lag=0.0, gain=1.0, splay=0.0)
     rig.add("Eye", "Root", (0, -.75, 6.15), part="Weak_Eye", limits=dict(x=(-40, 60), y=(-60, 60), z=(-40, 40)), r=.2, open=True)
-    rig.add("Earring", "Head", (.80, .42, 10.02), limits=dict(x=(-70, 70), y=(-20, 20), z=(-70, 70)), r=.08, dangle=dict(stiff=1.1, damp=.15, hang=.9, max=60), open=True)
+    rig.add("Earring", "Head", (.80, .42, 10.02), limits=dict(x=(-70, 70), y=(-20, 20), z=(-70, 70)), r=.08, dangle=dict(stiff=1.1, damp=.15, hang=.9, max=60, clear=False), open=True)      # clear=False: beside the hair it would be turned out until it stands off her head
     rig.layers = [clip_layers(rig)]; return rig
 
 
@@ -57,7 +57,7 @@ def make():
     rig = build_rig()
     st = style("waxworks", pal=dict(hot="#fff2a0", mid="#ffc42a", cool="#f28a10"))
     cr = Creature("Mother Tallow", rig, st, asym="one brass hoop earring, on her RIGHT; the taper of hair leans to her LEFT",
-                  clips=dict(walk=dict(pace=1.25), slam=None, sweep=rake, rap=rap, gaze=gaze), hero=dict(clip="gaze", t=2.2, yaw=-34, pitch=3, attack="gaze"))
+                  clips=dict(walk=dict(pace=1.25), slam=None, sweep=rake, rap=rap, gaze=gaze, death=death), hero=dict(clip="gaze", t=2.2, yaw=-34, pitch=3, attack="gaze"))
     wx = lambda kind=IVORY, **kw: waxy(**{**kind, **kw}); brass = ("verdigris", dict(base="#ad8234", green="#5d8468", dark="#3a2709", shine="#f8dd94", amount=.18)); PL = lambda r_, a, z: v(r_ * np.cos(np.radians(a)), r_ * np.sin(np.radians(a)), z)
 
     # ---- the table and its cloth

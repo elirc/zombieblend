@@ -6,6 +6,7 @@ SIDES = ((1, "Right"), (-1, "Left"))
 A_REST, B_REST = (3.70, .70, 9.70), (1.62, 1.60, 6.22)
 A_POLE, B_POLE = (1.0, -.45, -.55), (1.0, .0, -.35)
 _last = {}
+EYE_DOWN = [20.0]                                                                            # how far the eye has to turn away from the floor at the end of the death; death() works it out
 
 
 def _F(a, n): a = a / np.linalg.norm(a); n = n - a * (n @ a); n = n / np.linalg.norm(n); return np.stack([a, n, np.cross(a, n)], 1)
@@ -57,7 +58,7 @@ def clip_layers(rig):
             keys = dict(A=[ra, (.25 * p, "T", (4.1, -.1, 10.6), A_POLE, (50, 0, 0), "out"), (1.3 * p, "T", (1.25, 1.05, 10.35), (1, .5, -.6), (62, 62, 0)), (2.6 * p, "T", (1.25, 1.05, 10.30), (1, .5, -.6), (62, 62, 0)), (T, *ra[1:])],
                         B=[rb, (.3 * p, "T", (3.0, 1.2, 7.6), B_POLE, (30, 0, 0), "out"), (1.2 * p, "R", (2.15, 1.75, 5.02), (1, 0, .3), (-8, -10, 80)), (2.6 * p, "R", (2.15, 1.75, 5.02), (1, 0, .3), (-8, -10, 80)), (T, *rb[1:])])
         if name == "death":                                                                   # falls across her own table; the eye drops and rolls aside
-            p = T / 4.4; E = key(t / p, [(0, 0), (.6, (16, 0, 0)), (1.5, (6, 8, 0)), (2.3, (-5, 26, 0), "in"), (2.7, (-2.5, 33, 0)), (3.1, (-5, 38, 0)), (4.4, (-5, 38, 0))])
+            p = T / 4.4; E = key(t / p, [(0, 0), (.6, (16, 0, 0)), (1.5, (6, 8, 0)), (2.3, (-5, 26, 0), "in"), (3.0, (EYE_DOWN[0], 40, 0), "in"), (4.4, (EYE_DOWN[0], 40, 0))])
             keys = dict(A=[ra, (.6 * p, "T", (3.9, .1, 10.9), A_POLE, (55, 0, 0)), (1.7 * p, "T", (3.3, 1.9, 8.6), A_POLE, (10, 0, 0)), (3.0 * p, "R", (2.05, 2.75, 4.98), (1, -.2, .7), (-26, 8, 0), "in"), (T, "R", (2.05, 2.80, 4.95), (1, -.2, .7), (-30, 8, 0))],
                         B=[rb, (.6 * p, "E", (2.0, 1.6, 6.5), B_POLE, (20, 0, 0)), (1.6 * p, "T", (2.5, 1.0, 6.6), B_POLE, (20, 0, 30)), (2.9 * p, "R", (1.15, 2.35, 4.98), (1, 0, .4), (-12, 12, 82), "in"), (T, "R", (1.15, 2.35, 4.98), (1, 0, .4), (-12, 12, 82))])
         if name == "rap":                                                                      # all four hands go up, hang there trembling, and slam on the table
@@ -95,6 +96,21 @@ def rake(rig):
     def move(t): return tracks(t, pos=[(0, 0), (up, (0, 0, .3)), (end, (0, 0, -.3)), (T, 0)], rot=[(0, 0), (up, (0, 16, 0)), (end, (-3, -16, 0)), (end + .4, (-2, -12, 0)), (T, 0)], Waist=[(0, -5), (up, (-2, 24, 3)), (mid, (-24, 6, 6), "in"), (end, (-22, -24, 2), "out"), (end + .45, (-16, -20, 0)), (T, -5)], Neck=[(0, 4), (up, (4, -16, 0)), (mid, (14, -4, 0)), (end, (10, 14, 0)), (T, 4)], Hem=[(0, 0), (up, (0, 8, 0)), (end, (.5, -10, 0)), (T, 0)])
     A = bake(rig, "sweep", T, motion.grid(T, (up, end + .1), mid), move, windUpEnds=up, hitTime=mid, hitWindow=[1.98, end], events=[dict(t=0.0, name="WindUp"), dict(t=up, name="Swing"), dict(t=end, name="SwingEnd"), dict(t=T, name="Recovered")])
     return motion.mark_hit(rig, A[0], mid, ["LeftHand"]), A[1]
+
+
+def death(rig):
+    """She drops across her own table, her weight tips it over the front of the hem, and it crashes on to its side: the table lies on its cloth, she lies in front of it with her cheek on the floor and her arms flung out."""
+    p = (rig.H / 11) ** .5 * 1.05; T = 4.4 * p; Z = (0, 0, 0); J = np.array(rig.j["Root"]["pos"], float); low = lambda ps, pose={}: motion._low(rig, rig.solve(pose, (Z, (flat, 0, 0))), ps); k = lambda q: [(c * p, *e) for c, *e in q]
+    flat = 0; flat = motion._tilt(rig, ["Hem"], ["Skirt"], {}, -120, -75); floor = low(["Hem"])                  # the pitch at which the rim of the table and the hem touch the floor together
+    EYE_DOWN[0] = float(min(range(12, 61), key=lambda x: abs(low(["Weak_Eye"], {"Eye": (x, 40, 0)}) - floor - .03)))
+    H = rig.hull["Hem"]; edge = H[H[:, 1] < H[:, 1].min() + 1.0]; edge = edge[edge[:, 2].argmin()] * [0, 1, 1]; waist, neck, head = (-14, 0, 0), (56, 25, 10), (-20, 0, 0)
+
+    def body(t):
+        s = 1.2 * np.sin(t * 9) * ease(t, 1.1 * p, 1.4 * p) * (1 - ease(t, 1.9 * p, 2.1 * p))
+        q = tracks(t, rot=k([(0, 0), (.5, (6, 8, 2)), (.95, (2, -8, -2)), (1.6, (-5, 0, 0), "in"), (2.0, (-7, 0, 0)), (3.0, (flat, 4, 0), "in"), (3.4, (flat, 7, 0)), (T / p, (flat, 7, 0))]), Waist=k([(0, -5), (.5, (16, 10, 0)), (.95, (4, -10, 0)), (1.6, -30, "in"), (2.0, -34), (3.0, waist), (T / p, waist)]),
+                   Neck=k([(0, 4), (.5, 20), (1.6, -22, "in"), (2.0, -14), (3.0, neck), (T / p, neck)]), Head=k([(0, 0), (.5, 8), (1.6, -8), (2.4, -4), (3.0, head), (T / p, head)]), Level=k([(0, 1), (1.9, 1), (2.3, 0), (T / p, 0)]))
+        q["rot"] = q["rot"] + [s, 0, 0]; tip = J + euler(q["rot"]) @ (edge - J); q["pos"] = np.array([0, (max(edge[1] - tip[1], 0) if q["rot"][0] < -7 else 0) + .12 * bump(t, 3.0 * p, 3.3 * p), (edge - tip)[2] * ease(-q["rot"][0], 0, 12) if q["rot"][0] < 0 else 0]); return q
+    return bake(rig, "death", T, motion.grid(T, (2.0 * p, 3.05 * p), (2.7 * p, 3.4 * p), n=36), body, None, down=lambda t: float(ease(t, 2.7 * p, 3.0 * p)), prone=True, holds=True, legsGiveWay=round(2.0 * p, 3), events=[dict(t=round(2.0 * p, 3), name="Topples"), dict(t=round(3.0 * p, 3), name="BodyDown"), dict(t=round(3.3 * p, 3), name="FadeGlow"), dict(t=round(T, 3), name="End")])
 
 
 def tighten(rig, anims, joints, slack=8):
