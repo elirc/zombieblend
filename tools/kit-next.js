@@ -10,6 +10,7 @@ export const meta = {
 
 // root: the project folder. from, to: kit folders. styles: [{ wave, name, key }]
 const { root, from, to, styles } = args
+const MODEL = 'claude-opus-5-6' // the user wants Opus 5.6 agents only
 
 const COMMON = `Project folder: ${root}
 You are helping build "Midnight Midway", a Roblox co-op zombies game set in an abandoned carnival. Demon dogs and bosses are built in Blender in waves, each with its own art style.
@@ -25,7 +26,7 @@ Prepare the next kit.
 2. Give every style its own file, ${to}\\lib\\styles\\<key>.py, holding its palette, its roles, the recipes only it uses, and any starting rig or shape helper made for it. The kit finds these files by itself, so several agents can each add a style at the same time without editing a shared file. Move the existing styles there. Recipes used by several styles stay in paint.py.
 3. Nothing may change for existing scripts: every name they import still works, and every existing recipe and style gives exactly the same colours. Prove it by comparing numbers from ${from} and ${to} on the same points, and by a precheck of two finished creatures' scripts from copies in your scratch folder.
 4. Describe in ${to}\\README.md how to add a style: the file's layout, what it must contain, and how to look at it with the swatches command.
-Return a short summary with the numbers.`, { label: 'copy the kit', phase: 'Copy' })
+Return a short summary with the numbers.`, { model: MODEL, label: 'copy the kit', phase: 'Copy' })
 if (!prepared) return { error: 'The kit copy was not finished, so no style was added.' }
 
 const STYLE_SCHEMA = {
@@ -54,7 +55,7 @@ const added = (await parallel(lanes.map(list => async () => {
   const out = []
   for (const s of list) {
     try {
-      const r = await agent(stylePrompt(s), { label: 'style ' + s.name, phase: 'Styles', schema: STYLE_SCHEMA })
+      const r = await agent(stylePrompt(s), { model: MODEL, label: 'style ' + s.name, phase: 'Styles', schema: STYLE_SCHEMA })
       if (r) { out.push(r); log('Style ready: ' + s.name) } else log('Style not finished: ' + s.name)
     } catch (e) { log('Style failed: ' + s.name + ': ' + e.message) }
   }
@@ -73,6 +74,6 @@ Styles asked for: ${styles.map(s => s.name + ' (wave ' + s.wave + ')').join(', '
 2. Make any change to shared kit files that they asked for, if it is sound.
 3. Prove it: with each new style, build one simple test creature end to end in ${to}\\example\\, alternating dog and boss, and look at the renders. Make sure that old scripts still pass their precheck.
 4. Bring ${to}\\README.md up to date, with a table of all styles: what each surface is for and its glow.
-Return a short summary: what you changed, what is ready, what is still weak, and anything a builder has to know.`, { label: 'prove the styles', phase: 'Prove' })
+Return a short summary: what you changed, what is ready, what is still weak, and anything a builder has to know.`, { model: MODEL, label: 'prove the styles', phase: 'Prove' })
 
 return { prepared, added, missing: styles.filter(s => !added.some(a => a.key === s.key)).map(s => s.name), proof }

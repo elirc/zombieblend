@@ -143,8 +143,8 @@ The user asked for the queue to keep running indefinitely, so it goes on until t
 |---|---|---|
 | 1 | Waxworks | done: 8 of 8, sheet at `art/sheets/01-waxworks.png` |
 | 2 | Clockwork Toybox | done: 8 of 8, sheet at `art/sheets/02-clockwork-toybox.png` |
-| 3 | Drowned Pier | building |
-| 4 | Ink Show | queued |
+| 3 | Drowned Pier | built, in review |
+| 4 | Ink Show | building |
 | 5 | Frostbite Menagerie | queued |
 | 6 | Thornwood Harvest | queued |
 | 7 | Sugar Rot | queued |

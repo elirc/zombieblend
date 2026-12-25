@@ -9,8 +9,10 @@ export const meta = {
   ],
 }
 
-// root: the project folder. kit: the kit folder to build with. refresh: finished creatures from earlier waves to rebuild with the improved kit, or nothing.
-const { root: ROOT, wave, style, folder, lanes, buildKit, kitIssuesFile, newStyle, refresh, kit: KIT = 'art\\kit' } = args
+// root: the project folder. kit: the kit folder to build with. sheet: name of the contact sheet when a style gets more creatures
+// later, so that its first sheet stays. refresh: finished creatures from earlier waves to rebuild with the improved kit, or nothing.
+const { root: ROOT, wave, style, folder, lanes, buildKit, kitIssuesFile, newStyle, refresh, kit: KIT = 'art\\kit', sheet: SHEET = folder } = args
+const MODEL = 'claude-opus-5-6' // the user wants Opus 5.6 agents only
 
 const COMMON = `Project folder: ${ROOT}
 You are helping build "Midnight Midway", a Roblox co-op zombies game set in an abandoned carnival. The user asked for dozens of bosses and demon dogs in different sizes, shapes and art styles, large and slow-moving, built in Blender.
@@ -86,7 +88,7 @@ Make a self-contained kit that:
 
 Write art\\kit\\README.md: a quick start, a complete small example, the functions people need, common mistakes, and typical run times. Prove the kit by building one simple test dog and one simple test boss end to end in art\\kit\\example\\, and look at the renders yourself. Fix what fails.
 
-Return a short summary: what works, what doesn't, and measured run times.`, { label: 'kit', phase: 'Kit' })
+Return a short summary: what works, what doesn't, and measured run times.`, { model: MODEL, label: 'kit', phase: 'Kit' })
   if (!kit) return { error: 'The kit agent did not finish, so no creatures were started.' }
   log('Shared kit is ready, starting the ' + style + ' wave')
 }
@@ -106,7 +108,7 @@ The last wave's builders listed its faults in ${kitIssuesFile}. Several of them 
 6. Prove it: rebuild both creatures in art\\kit\\example\\ end to end and look at the renders. Copy two finished creatures from the last wave, one dog and one boss, to art\\kit-versions\\trial-wave-${wave}\\, rebuild those copies with the new kit, and compare them with the originals by eye and by number. Never write into the original asset folders. Run verify and motion on every creature of the last wave without changing its files.
 7. Update art\\kit\\README.md so it describes the kit as it is now.
 ${newStyle ? `8. The kit has no materials for "${style}" yet. Read the style and its eight creatures in the queue document, add a style with its surface recipes and glow colours, and any starting rig those body types need and the kit lacks. Show each recipe on balls with the swatches command, look at them, and make sure they can't be mistaken for an earlier style.\n` : ''}
-Return a short summary: what you fixed, what you left and why, the before and after numbers, and anything that got worse.`, { label: 'kit upkeep', phase: 'Kit' })
+Return a short summary: what you fixed, what you left and why, the before and after numbers, and anything that got worse.`, { model: MODEL, label: 'kit upkeep', phase: 'Kit' })
   if (!upkeep) return { error: 'The kit upkeep agent did not finish, so no creatures were started.' }
   kitUpkeep = upkeep
   log('Kit faults from the last wave are dealt with, starting the ' + style + ' wave')
@@ -126,7 +128,7 @@ const laneResults = await parallel(lanes.map(jobs => async () => {
   for (const job of jobs) {
     const label = job.names.join(' + ')
     let r = null
-    try { r = await agent(buildPrompt(job), { label, phase: 'Build', schema: BUILD_SCHEMA }) } catch (e) { log(label + ' failed: ' + e.message) }
+    try { r = await agent(buildPrompt(job), { model: MODEL, label, phase: 'Build', schema: BUILD_SCHEMA }) } catch (e) { log(label + ' failed: ' + e.message) }
     if (r) log('Built: ' + r.assets.map(a => a.name + (a.checksPassed ? '' : ' (checks open)')).join(', '))
     else log('Not finished: ' + label)
     out.push({ job, result: r })
@@ -148,7 +150,7 @@ For each creature:
 1. Copy what is there into its next free versions\\vN folder first, as the rules say. Never touch an older version.
 2. Rebuild it from its own scripts, then run verify and motion. Fix what fails, in that creature's own folder.
 3. Compare the old and the new hero and clips pictures side by side. If the new one looks worse and you can't put that right, bring the old files back from the version you saved and say so.
-When all are done, rebuild the contact sheet and the silhouette sheet of each wave you touched in art\\sheets\\, with the same layout. The kit guide is ${KIT}\\README.md.`, { label: 'refresh earlier creatures', phase: 'Fix', schema: BUILD_SCHEMA }).catch(e => { log('Refresh failed: ' + e.message); return null }) : null
+When all are done, rebuild the contact sheet and the silhouette sheet of each wave you touched in art\\sheets\\, with the same layout. The kit guide is ${KIT}\\README.md.`, { model: MODEL, label: 'refresh earlier creatures', phase: 'Fix', schema: BUILD_SCHEMA }).catch(e => { log('Refresh failed: ' + e.message); return null }) : null
 
 phase('Review')
 const allAssets = built.flatMap(d => d.result.assets)
@@ -161,9 +163,9 @@ ${JSON.stringify(allAssets, null, 1)}
 2. Ask of each: is the silhouette recognisable and different from every other creature so far, including earlier waves? Does a dog read as a dog? Is the style in the shapes, not just the colours? Does it look heavy and menacing? Is it original, and within Roblox's content rules?
 3. Run the kit's checks${KIT === 'art\\kit' ? '' : ' (' + KIT + '\\README.md)'} on the exported GLB files yourself, and compare the results with the builders' numbers.
 4. Look at the motion of every clip, including howl, stagger and death, as rendered from the exported GLB, from the side, the front and below. Check large plain surfaces for paint marks that happen to look like a symbol.
-5. Join the hero images into one labelled contact sheet at art\\sheets\\${folder}.png, and the silhouettes into art\\sheets\\${folder}_silhouettes.png. Plain Python is fine for this.
+5. Join the hero images into one labelled contact sheet at art\\sheets\\${SHEET}.png, and the silhouettes into art\\sheets\\${SHEET}_silhouettes.png. Plain Python is fine for this.
 
-Give each creature one verdict. "fix" is for real problems a player would notice or that would break the game, with exact, actionable changes. "keep" may still list small notes. Don't edit the assets.`, { label: 'review ' + style, phase: 'Review', schema: REVIEW_SCHEMA })
+Give each creature one verdict. "fix" is for real problems a player would notice or that would break the game, with exact, actionable changes. "keep" may still list small notes. Don't edit the assets.`, { model: MODEL, label: 'review ' + style, phase: 'Review', schema: REVIEW_SCHEMA })
 
 if (!review) return { wave, style, assets: allAssets, unfinished, reviewed: false, refreshed: await refreshing }
 
@@ -184,7 +186,7 @@ const fixed = (await parallel(fixLanes.map(list => async () => {
 
 A reviewer sent these wave ${wave} ("${style}") creatures back. Fix every listed problem in the existing asset folders, keep what already works, rerun all the checks on the new GLB, and render all four previews again. If you disagree with a point, explain why in weakPoints instead of ignoring it. The kit guide is ${KIT}\\README.md.
 ${JSON.stringify(assets.map(a => ({ asset: a, problems: toFix.get(a.name.toLowerCase()).problems })), null, 1)}
-When you finish, rebuild art\\sheets\\${folder}.png and art\\sheets\\${folder}_silhouettes.png so they show the new images.`, { label: 'fix ' + assets.map(a => a.name).join(' + '), phase: 'Fix', schema: BUILD_SCHEMA })
+When you finish, rebuild art\\sheets\\${SHEET}.png and art\\sheets\\${SHEET}_silhouettes.png so they show the new images.`, { model: MODEL, label: 'fix ' + assets.map(a => a.name).join(' + '), phase: 'Fix', schema: BUILD_SCHEMA })
     } catch (e) { log('Fix failed: ' + e.message) }
     out.push(...(r ? r.assets : assets.map(a => ({ ...a, checksPassed: false, failedChecks: ['fix not finished', ...a.failedChecks] }))))
   }
