@@ -10,7 +10,7 @@ export const meta = {
 }
 
 const ROOT = 'c:\\Users\\elirc\\OneDrive\\Pictures\\robloxxombie'
-const { wave, style, folder, lanes, buildKit, kitIssuesFile } = args
+const { wave, style, folder, lanes, buildKit, kitIssuesFile, newStyle } = args
 
 const COMMON = `Project folder: ${ROOT}
 You are helping build "Midnight Midway", a Roblox co-op zombies game set in an abandoned carnival. The user asked for dozens of bosses and demon dogs in different sizes, shapes and art styles, large and slow-moving, built in Blender.
@@ -105,7 +105,7 @@ The last wave's builders listed its faults in ${kitIssuesFile}. Several of them 
 5. Keep existing sculpt.py files working. Changing a default is fine if an old script still builds.
 6. Prove it: rebuild both creatures in art\\kit\\example\\ end to end and look at the renders. Copy two finished creatures from the last wave, one dog and one boss, to art\\kit-versions\\trial-wave-${wave}\\, rebuild those copies with the new kit, and compare them with the originals by eye and by number. Never write into the original asset folders. Run verify and motion on every creature of the last wave without changing its files.
 7. Update art\\kit\\README.md so it describes the kit as it is now.
-
+${newStyle ? `8. The kit has no materials for "${style}" yet. Read the style and its eight creatures in the queue document, add a style with its surface recipes and glow colours, and any starting rig those body types need and the kit lacks. Show each recipe on balls with the swatches command, look at them, and make sure they can't be mistaken for an earlier style.\n` : ''}
 Return a short summary: what you fixed, what you left and why, the before and after numbers, and anything that got worse.`, { label: 'kit upkeep', phase: 'Kit' })
   if (!upkeep) return { error: 'The kit upkeep agent did not finish, so no creatures were started.' }
   kitUpkeep = upkeep
