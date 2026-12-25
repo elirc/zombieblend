@@ -12,8 +12,8 @@
 | bosses/01-waxworks/the-chandelier-king | [the-chandelier-king](bosses/01-waxworks/the-chandelier-king/glb/the-chandelier-king.glb) | 2683 | 2026-12-25 05:14 | [picture](bosses/01-waxworks/the-chandelier-king/previews/hero.png) | 4 |
 | bosses/01-waxworks/the-lying-likeness | [the-lying-likeness](bosses/01-waxworks/the-lying-likeness/glb/the-lying-likeness.glb) | 2087 | 2026-12-25 10:04 | [picture](bosses/01-waxworks/the-lying-likeness/previews/hero.png) | 2 |
 | bosses/01-waxworks/the-unfinished | [the-unfinished](bosses/01-waxworks/the-unfinished/glb/the-unfinished.glb) | 2248 | 2026-12-25 05:30 | [picture](bosses/01-waxworks/the-unfinished/previews/hero.png) | 5 |
-| bosses/02-clockwork-toybox/grim-lullaby | [grim-lullaby](bosses/02-clockwork-toybox/grim-lullaby/glb/grim-lullaby.glb) | 2199 | 2026-12-25 10:01 | [picture](bosses/02-clockwork-toybox/grim-lullaby/previews/hero.png) | 5 |
-| bosses/02-clockwork-toybox/hickory-clamp | [hickory-clamp](bosses/02-clockwork-toybox/hickory-clamp/glb/hickory-clamp.glb) | 2129 | 2026-12-25 10:01 | [picture](bosses/02-clockwork-toybox/hickory-clamp/previews/hero.png) | 4 |
+| bosses/02-clockwork-toybox/grim-lullaby | [grim-lullaby](bosses/02-clockwork-toybox/grim-lullaby/glb/grim-lullaby.glb) | 2204 | 2026-12-25 10:06 | [picture](bosses/02-clockwork-toybox/grim-lullaby/previews/hero.png) | 6 |
+| bosses/02-clockwork-toybox/hickory-clamp | [hickory-clamp](bosses/02-clockwork-toybox/hickory-clamp/glb/hickory-clamp.glb) | 2128 | 2026-12-25 10:05 | [picture](bosses/02-clockwork-toybox/hickory-clamp/previews/hero.png) | 5 |
 | bosses/02-clockwork-toybox/jack-colossus | [jack-colossus](bosses/02-clockwork-toybox/jack-colossus/glb/jack-colossus.glb) | 2640 | 2026-12-24 23:53 | [picture](bosses/02-clockwork-toybox/jack-colossus/previews/hero.png) | 6 |
 | bosses/02-clockwork-toybox/old-crossbar | [old-crossbar](bosses/02-clockwork-toybox/old-crossbar/glb/old-crossbar.glb) | 2372 | 2026-12-24 22:26 | [picture](bosses/02-clockwork-toybox/old-crossbar/previews/hero.png) | 3 |
 | bosses/02-clockwork-toybox/old-sunup | [old-sunup](bosses/02-clockwork-toybox/old-sunup/glb/old-sunup.glb) | 2094 | 2026-12-25 08:54 | [picture](bosses/02-clockwork-toybox/old-sunup/previews/hero.png) | 2 |
@@ -36,7 +36,7 @@
 | bosses/05-frostbite-menagerie/old-two-step | [old-two-step](bosses/05-frostbite-menagerie/old-two-step/glb/old-two-step.glb) | 3232 | 2026-12-25 08:38 | [picture](bosses/05-frostbite-menagerie/old-two-step/previews/hero.png) | 4 |
 | bosses/05-frostbite-menagerie/the-bearkeeper | [the-bearkeeper](bosses/05-frostbite-menagerie/the-bearkeeper/glb/the-bearkeeper.glb) | 2680 | 2026-12-25 08:56 | [picture](bosses/05-frostbite-menagerie/the-bearkeeper/previews/hero.png) | 3 |
 | bosses/05-frostbite-menagerie/the-sleigh-engine | [the-sleigh-engine](bosses/05-frostbite-menagerie/the-sleigh-engine/glb/the-sleigh-engine.glb) | 2507 | 2026-12-25 09:05 | [picture](bosses/05-frostbite-menagerie/the-sleigh-engine/previews/hero.png) | 3 |
-| bosses/05-frostbite-menagerie/topplefin | [topplefin](bosses/05-frostbite-menagerie/topplefin/glb/topplefin.glb) | 2488 | 2026-12-25 09:59 | [picture](bosses/05-frostbite-menagerie/topplefin/previews/hero.png) | 0 |
+| bosses/05-frostbite-menagerie/topplefin | [topplefin](bosses/05-frostbite-menagerie/topplefin/glb/topplefin.glb) | 2512 | 2026-12-25 10:06 | [picture](bosses/05-frostbite-menagerie/topplefin/previews/hero.png) | 1 |
 | bosses/humanoid | [boss_ottokar](bosses/humanoid/glb/boss_ottokar.glb) | 2274 | 2026-12-24 15:55 | [picture](bosses/humanoid/previews/boss_ottokar_hero.png) | 1 |
 | bosses/machine | [grand_cacophony](bosses/machine/glb/grand_cacophony.glb) | 1927 | 2026-12-24 15:14 | [picture](bosses/machine/previews/grand_cacophony_hero.png) | 0 |
 | hounds | [hound_cinderjowl](hounds/glb/hound_cinderjowl.glb) | 752 | 2026-12-24 14:55 | [picture](hounds/previews/hound_cinderjowl_hero.png) | 0 |
