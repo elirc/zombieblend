@@ -11,18 +11,20 @@ def make_rig():
     g = Rig("multi", 11.3); g.size = dict(height=11.3, body=4.5, reach=4.0, hips=1.3, knee=2.0, thin=1.0)
     g.add("Root", None, AX, "Body", dict(x=(-120, 120), y=(-180, 180), z=(-120, 120)), r=.6)
     g.wheel("Drum", "Root", AX, R, r=.6)
-    g.add("Crank", "Root", CRANK, limits=dict(x=(-7200, 7200), y=(0, 0), z=(0, 0)), r=.22)
+    g.add("Crank", "Root", CRANK, limits=dict(x=(-7200, 7200), y=(0, 0), z=(0, 40)), r=.22)                      # z: its axle bends in the death
     g.add("Governor", "Root", GOV, limits=dict(x=(-7200, 7200), y=(0, 0), z=(0, 0)), r=.20)
     g.add("Yoke", "Root", AX - (3.47, 0, 0), limits=dict(x=(-300, 60), y=(0, 0), z=(0, 0)), r=.6)
-    g.add("Comb", "Yoke", HITCH, limits=FREE_, r=.40)
-    for n in ("Low", "Mid", "High"): I = GROUPS[n]; g.add(n + "Teeth", "Comb", ((XT[I[0]] + XT[I[-1]]) / 2, HINGE, 1.62), "Weapon_%sTeeth" % n, dict(x=(-14, 14), y=(-3, 3), z=(-3, 3)), r=.22)
+    g.add("CombPin", "Yoke", PIN, "CrossBar", FREE_, r=.30)                                 # stays at zero until the right end of the bar tears out of the yoke in the death
+    g.add("Comb", "CombPin", HITCH, limits=FREE_, r=.40)
+    for n in ("Low", "Mid", "High"): I = GROUPS[n]; g.add(n + "Teeth", "Comb", ((XT[I[0]] + XT[I[-1]]) / 2, HINGE, 1.62), "Weapon_%sTeeth" % n, dict(x=(-14, 30), y=(-3, 3), z=(-3, 3)), r=.22)
     for n, p in CASTER.items(): g.wheel(n, "Comb", p, RC)
     return g
 
 
 def make():
     rig = make_rig(); st = style("toybox")
-    cr = Creature("Grim Lullaby", rig, st, asym="the crank turns on the RIGHT, the governor's two blades spin on the LEFT, and the long, low teeth of the comb are on the LEFT", clips=moves.CLIPS, hero=dict(clip="slam", t=moves.HERO_T, yaw=40, pitch=0, attack="slam"))
+    cr = Creature("Grim Lullaby", rig, st, asym="the crank turns on the RIGHT, the governor's two blades spin on the LEFT, and the long, low teeth of the comb are on the LEFT", clips=moves.CLIPS, hero=dict(clip="slam", t=moves.HERO_T, yaw=40, pitch=0, attack="slam"),
+                  notes=["slam: hitPoint and secondHit are two circles for one blow, because the comb is long and narrow.  They land at the same moment, so hurt a player only once.", "Both weak spots can be hit at any time; Weak_DrumCore only where the boards over it are broken."])
 
     # ---- the drum
     cr.add("Drum", staves(), stave_paint(3))
@@ -31,7 +33,7 @@ def make():
         cr.add("DrumEnds", mesh.lathe((s * 2.6, YD, R), (s * 3.66, YD, R), [(0, 1.20), (.50, 1.20), (.58, 1.02), (.80, .96), (.84, .62), (1, .62)], 18), fold3(brass(4, .15)))
         cr.add("Drum", sum((mesh.rivet((s * (HD - .01), YD + 3.96 * math.cos(math.radians(30 * i + 15)), R + 3.96 * math.sin(math.radians(30 * i + 15))), (s, 0, 0), .15, 6) for i in range(12)), None), fold3(brass(5, .2)))
     cr.add("Drum", splinters(), fold3(turned("#8a5a30", seed=7, axis=(1, 0, 0))))
-    cr.add("Glow_Core", mesh.rod((-2.78, YD, R), (2.78, YD, R), 3.74, n=24), "glow", on="Drum", uv=.4)
+    cr.add("Weak_DrumCore", mesh.rod((-2.78, YD, R), (2.78, YD, R), 3.74, n=24), "glow", on="Drum", uv=.4, note="shows through the three broken patches in the boards, which roll past the front one after another; one looks straight ahead while the weak spot is open in the stagger")
     cr.add("LowPins", pins(-1), fold3(brass(2, .10)), on="Drum"); cr.add("HighPins", pins(1), fold3(brass(2, .10)), on="Drum")
     cr.add("Gear", big_gear() + mesh.rod((3.5, YD, R), (4.15, YD, R), .70, n=12, ch=.04), gear_paint(9), on="Drum")
     cr.add("Gear", sum((mesh.rivet(on_drum(4.09, 1.02, 60 * i), (1, 0, 0), .13, 6) for i in range(6)), None), fold3(polished("#8d908e", 3)))
@@ -50,7 +52,8 @@ def make():
 
     # ---- yoke and comb
     for s in (-1, 1): m, p = yoke_arm(s); cr.add("Yoke", m, enamel("#98301f", chip=.55, seed=20 + s))
-    cr.add("Yoke", mesh.box(HITCH, (6.9, .40, .40), .06), polished("#7d8082", 22, along=(1, 0, 0))); cr.add("Yoke", mesh.box(HITCH, (1.05, .58, .66), .10) + sum((mesh.rod(HITCH + (s * 2.9, 0, 0), HITCH + (s * 3.40, 0, 0), .34, n=8, ch=.05) for s in (-1, 1)), None), brass(23, .2))
+    cr.add("Yoke", sum((mesh.rod(HITCH + (s * a, 0, 0), HITCH + (s * 3.50, 0, 0), .19, n=6) for s, a in ((-1, 2.80), (1, 3.12))), None), polished("#74777a", 21))      # pegs inside the ends of the bar: the left one is its hinge, the right one is the stump it leaves behind
+    cr.add("CrossBar", mesh.box(HITCH, (6.74, .40, .40), .06), polished("#7d8082", 22, along=(1, 0, 0))); cr.add("CrossBar", mesh.box(HITCH, (1.05, .58, .66), .10) + sum((mesh.rod(HITCH + (s * 2.9, 0, 0), HITCH + (s * 3.40, 0, 0), .34, n=8, ch=.05) for s in (-1, 1)), None), brass(23, .2))
     cr.add("Comb", mesh.ball(HITCH, .42, 9, 5) + mesh.box(HITCH + (0, -.55, .02), (.86, .80, .50), .07), polished("#7d8082", 24))
     bar = lambda P: np.minimum(np.minimum(3.12 - np.abs(P[:, 0]), HITCH[1] - .62 - P[:, 1]), P[:, 1] - HITCH[1] + 1.58)
     cr.add("Comb", comb_back(), enamel("#98301f", lambda P, N: np.where(((np.abs(bar(P) - .15) < .035) & (N[:, 2] > .6))[:, None], hexrgb(CREAM)[None], hexrgb("#98301f")[None]).astype(F), chip=.52, seed=25))

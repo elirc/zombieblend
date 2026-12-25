@@ -11,6 +11,7 @@ GOV = np.array([-3.75, YD, 7.05])
 HITCH = np.array([0, YD - 5.35, 1.55])                                                       # ball hitch between the yoke and the comb
 CASTER = dict(LeftCaster=(-3.74, HITCH[1] - 7.45, .75), RightCaster=(3.74, HITCH[1] - 5.55, .75)); RC = .75
 HINGE = HITCH[1] - 1.98                                                                      # line on which the tooth plates flex
+PIN = HITCH + np.array([-3.05, 0, 0])                                                        # left end of the cross bar: it holds when the right end breaks off in the death
 
 
 def rx(a): a = math.radians(a); return np.array([[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]])
@@ -57,7 +58,10 @@ BROKEN = {3: (-.95, .95), 4: (-2.05, -.70)}                                     
 STAVE = [BLUE, CREAM, BLUE, "#a2352a", BLUE, CREAM, BLUE, "#a2352a"]
 
 
-def stave_deg(i): return 360 * (i + .5) / N_ST
+PHASE = 60                                                                                   # degrees: turns the pattern so that a broken patch looks straight ahead at rest and in the stagger
+
+
+def stave_deg(i): return 360 * (i + .5) / N_ST - PHASE
 
 
 def staves():
@@ -81,7 +85,7 @@ def staves():
 def stave_paint(seed=0):
     C = np.concatenate([H(q) for q in STAVE])
     def pat(P, N):
-        a = np.degrees(np.arctan2(P[:, 2] - R, P[:, 1] - YD)) % 360; i = np.floor(a / (360 / N_ST)).astype(int) % 8; col = C[i]; x = np.abs(P[:, 0]); e = (x > 2.52) & (x < 2.62) | (x > 2.70) & (x < 2.75); inv = np.where((i % 2 == 1)[:, None], H(DEEP), H(CREAM)); return np.where(e[:, None], inv, col).astype(F)
+        a = np.degrees(np.arctan2(P[:, 2] - R, P[:, 1] - YD)) % 360; i = np.floor((a + PHASE) / (360 / N_ST)).astype(int) % 8; col = C[i]; x = np.abs(P[:, 0]); e = (x > 2.52) & (x < 2.62) | (x > 2.70) & (x < 2.75); inv = np.where((i % 2 == 1)[:, None], H(DEEP), H(CREAM)); return np.where(e[:, None], inv, col).astype(F)
     return fold3(enamel(BLUE, pat, chip=.46, fade=.18, grime=.7, seed=seed, bare="#7a5a3a", rust="#4c3018"))
 
 
@@ -104,9 +108,12 @@ def petals(s):
 
 
 def petal_paint(seed=0):
+    """Twelve narrow wedges round the end, red, cream, blue, cream: a fairground wheel.  Never three red ones on a pale ground, which looked like a radiation sign."""
+    C = np.concatenate([H("#a2352a"), H(CREAM), H(BLUE), H(CREAM)])
+
     def pat(P, N):
-        y, z = P[:, 1] - YD, P[:, 2] - R; r = np.hypot(y, z); a = np.degrees(np.arctan2(z, y)) % 120; col = np.where((a < 60)[:, None], H("#a2352a"), H(CREAM)); edge = np.minimum(np.abs(a % 60), 60 - a % 60) * np.pi / 180 * r; ln = (r > 3.28) & (r < 3.38) & (edge > .22) | (np.abs(edge - .27) < .045) & (r < 3.33) & (r > 1.42) | (r > 1.36) & (r < 1.45) & (edge > .22)
-        return np.where(ln[:, None], np.where((a < 60)[:, None], H(CREAM), H(BLUE)), col).astype(F)
+        y, z = P[:, 1] - YD, P[:, 2] - R; r = np.hypot(y, z); a = np.degrees(np.arctan2(z, y)) % 120; i = np.floor(a / 30).astype(int) % 4; edge = np.minimum(a % 30, 30 - a % 30) * np.pi / 180 * r
+        ln = (i % 2 == 0) & ((r > 3.30) & (r < 3.40) & (edge > .17) | (np.abs(edge - .215) < .045) & (r < 3.36) & (r > 1.46) | (r > 1.40) & (r < 1.50) & (edge > .17)); return np.where(ln[:, None], H(CREAM), C[i]).astype(F)
     return fold3(enamel("#a2352a", pat, chip=.10, fade=.15, grime=.6, seed=seed + 40, rust="#9a7a50"))
 
 
@@ -139,8 +146,8 @@ def splinters():
     """Pieces of the broken boards that still stick out beside the holes."""
     out = None
     for t in range(3):
-        for i, x0, x1, side, lift in ((3, -.55, .35, -.20, .16), (4, -2.15, -1.15, .20, .03)):
-            d = stave_deg(i + 8 * t); M = tangent(d + side * 14); c = on_drum((x0 + x1) / 2, RS - .10 + lift, d + side * 14); w = .13; out = mesh.plate([(x0 - .5, -w), (x1 - .1, -w), (x1 + .18, -w * .1), (x1 - .15, w * .8), (x0 - .5, w)], .13, ch=.03).at(c - M[:, 0] * (x0 + x1) / 2, M @ rot(0, 0, 9 if i == 3 else -9)) + out
+        for i, xr, x0, x1, side, sink, up in ((3, -.80, -1.05, .35, -.20, .06, 9), (4, -2.40, -2.65, -1.15, .20, .13, 8)):      # xr: where it is still rooted in its board; from there it bends outwards
+            d = stave_deg(i + 8 * t) + side * 14; w = .13; out = mesh.plate([(x0 - xr, -w), (x1 - .1 - xr, -w), (x1 + .18 - xr, -w * .1), (x1 - .15 - xr, w * .8), (x0 - xr, w)], .13, ch=.03).at(on_drum(xr, RS - sink, d), tangent(d) @ rot(0, 0, up)) + out
     return out
 
 
