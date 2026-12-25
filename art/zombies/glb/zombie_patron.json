@@ -1,0 +1,420 @@
+{
+ "variant": "patron",
+ "asset": "zombie_patron",
+ "blenderVersion": "5.3.1",
+ "units": "1 unit = 1 stud",
+ "axes": "Blender: +Z up, faces +Y, left = -X. Roblox = (x, z, -y).",
+ "totalTriangles": 5916,
+ "overallSize": [
+  3.7687,
+  1.276,
+  5.2488
+ ],
+ "texture": {
+  "file": "embedded in the GLB",
+  "size": [
+   512,
+   512
+  ],
+  "kind": "atlas, base colour only"
+ },
+ "baseColorsSRGB": {
+  "skin": "#87906f",
+  "shirtOchre": "#8a6b33",
+  "shirtCream": "#a59b80",
+  "trousers": "#4b4336",
+  "hair": "#2b221b",
+  "rosette": "#86302b",
+  "leather": "#3c2a20"
+ },
+ "orientationCheck": "Bare foot is the LEFT foot (-X); shoe on the RIGHT foot (+X). The camera hangs on the front (+Y). Prize rosette is on the LEFT chest (-X). Paper wristband on the RIGHT wrist (+X).",
+ "jointCentersBlender": {
+  "Neck": [
+   0,
+   0.0,
+   4.0
+  ],
+  "Waist": [
+   0,
+   0,
+   2.4
+  ],
+  "Shoulder": [
+   1.15,
+   0,
+   3.8
+  ],
+  "Elbow": [
+   1.49,
+   0,
+   3.1
+  ],
+  "Wrist": [
+   1.49,
+   -0.06,
+   2.3
+  ],
+  "Hip": [
+   0.48,
+   0,
+   2.0
+  ],
+  "Knee": [
+   0.5,
+   0,
+   1.2
+  ],
+  "Ankle": [
+   0.5,
+   0,
+   0.3
+  ]
+ },
+ "parts": {
+  "Head": {
+   "triangles": 1496,
+   "min": [
+    -0.5233,
+    -0.6182,
+    3.8599
+   ],
+   "max": [
+    0.5511,
+    0.6256,
+    5.2489
+   ],
+   "centerRoblox": [
+    0.0139,
+    4.5544,
+    -0.0037
+   ],
+   "sizeRoblox": [
+    1.0744,
+    1.389,
+    1.2438
+   ]
+  },
+  "UpperTorso": {
+   "triangles": 500,
+   "min": [
+    -1.2066,
+    -0.5791,
+    2.3319
+   ],
+   "max": [
+    1.2027,
+    0.6579,
+    4.3172
+   ],
+   "centerRoblox": [
+    -0.0019,
+    3.3245,
+    -0.0394
+   ],
+   "sizeRoblox": [
+    2.4093,
+    1.9853,
+    1.237
+   ]
+  },
+  "LowerTorso": {
+   "triangles": 270,
+   "min": [
+    -0.9186,
+    -0.53,
+    1.9671
+   ],
+   "max": [
+    0.9235,
+    0.5901,
+    2.4466
+   ],
+   "centerRoblox": [
+    0.0025,
+    2.2069,
+    -0.03
+   ],
+   "sizeRoblox": [
+    1.8421,
+    0.4795,
+    1.1201
+   ]
+  },
+  "LeftUpperArm": {
+   "triangles": 270,
+   "min": [
+    -1.8747,
+    -0.4127,
+    2.8385
+   ],
+   "max": [
+    -0.9163,
+    0.3751,
+    3.9311
+   ],
+   "centerRoblox": [
+    -1.3955,
+    3.3848,
+    0.0188
+   ],
+   "sizeRoblox": [
+    0.9584,
+    1.0926,
+    0.7878
+   ]
+  },
+  "LeftLowerArm": {
+   "triangles": 310,
+   "min": [
+    -1.8776,
+    -0.4043,
+    2.1862
+   ],
+   "max": [
+    -1.1236,
+    0.3924,
+    3.3882
+   ],
+   "centerRoblox": [
+    -1.5006,
+    2.7872,
+    0.0059
+   ],
+   "sizeRoblox": [
+    0.754,
+    1.202,
+    0.7967
+   ]
+  },
+  "LeftHand": {
+   "triangles": 360,
+   "min": [
+    -1.8676,
+    -0.2734,
+    1.9558
+   ],
+   "max": [
+    -1.0654,
+    0.5615,
+    2.3543
+   ],
+   "centerRoblox": [
+    -1.4665,
+    2.1551,
+    -0.1441
+   ],
+   "sizeRoblox": [
+    0.8022,
+    0.3985,
+    0.8349
+   ]
+  },
+  "RightUpperArm": {
+   "triangles": 270,
+   "min": [
+    0.9121,
+    -0.4096,
+    2.9246
+   ],
+   "max": [
+    1.8542,
+    0.3728,
+    3.9521
+   ],
+   "centerRoblox": [
+    1.3832,
+    3.4383,
+    0.0184
+   ],
+   "sizeRoblox": [
+    0.9421,
+    1.0275,
+    0.7824
+   ]
+  },
+  "RightLowerArm": {
+   "triangles": 310,
+   "min": [
+    1.0955,
+    -0.4125,
+    2.1822
+   ],
+   "max": [
+    1.8912,
+    0.4168,
+    3.3458
+   ],
+   "centerRoblox": [
+    1.4933,
+    2.764,
+    -0.0022
+   ],
+   "sizeRoblox": [
+    0.7957,
+    1.1636,
+    0.8293
+   ]
+  },
+  "RightHand": {
+   "triangles": 360,
+   "min": [
+    1.0671,
+    -0.2767,
+    1.9555
+   ],
+   "max": [
+    1.8632,
+    0.5567,
+    2.3489
+   ],
+   "centerRoblox": [
+    1.4651,
+    2.1522,
+    -0.14
+   ],
+   "sizeRoblox": [
+    0.7961,
+    0.3934,
+    0.8334
+   ]
+  },
+  "LeftUpperLeg": {
+   "triangles": 250,
+   "min": [
+    -0.9249,
+    -0.4498,
+    0.8566
+   ],
+   "max": [
+    -0.0119,
+    0.4464,
+    2.2786
+   ],
+   "centerRoblox": [
+    -0.4684,
+    1.5676,
+    0.0017
+   ],
+   "sizeRoblox": [
+    0.913,
+    1.422,
+    0.8962
+   ]
+  },
+  "LeftLowerLeg": {
+   "triangles": 340,
+   "min": [
+    -0.8795,
+    -0.4044,
+    0.1521
+   ],
+   "max": [
+    -0.1298,
+    0.3743,
+    1.5471
+   ],
+   "centerRoblox": [
+    -0.5046,
+    0.8496,
+    0.015
+   ],
+   "sizeRoblox": [
+    0.7497,
+    1.395,
+    0.7787
+   ]
+  },
+  "LeftFoot": {
+   "triangles": 330,
+   "min": [
+    -0.9394,
+    -0.3352,
+    0.0014
+   ],
+   "max": [
+    -0.1721,
+    0.6082,
+    0.3548
+   ],
+   "centerRoblox": [
+    -0.5557,
+    0.1781,
+    -0.1365
+   ],
+   "sizeRoblox": [
+    0.7673,
+    0.3534,
+    0.9434
+   ]
+  },
+  "RightUpperLeg": {
+   "triangles": 250,
+   "min": [
+    -0.0009,
+    -0.4327,
+    0.8602
+   ],
+   "max": [
+    0.9217,
+    0.4527,
+    2.27
+   ],
+   "centerRoblox": [
+    0.4604,
+    1.5651,
+    -0.01
+   ],
+   "sizeRoblox": [
+    0.9226,
+    1.4098,
+    0.8854
+   ]
+  },
+  "RightLowerLeg": {
+   "triangles": 340,
+   "min": [
+    0.1044,
+    -0.4185,
+    0.1441
+   ],
+   "max": [
+    0.8952,
+    0.3741,
+    1.5375
+   ],
+   "centerRoblox": [
+    0.4998,
+    0.8408,
+    0.0222
+   ],
+   "sizeRoblox": [
+    0.7908,
+    1.3934,
+    0.7926
+   ]
+  },
+  "RightFoot": {
+   "triangles": 260,
+   "min": [
+    0.1421,
+    -0.3702,
+    0.0
+   ],
+   "max": [
+    0.9237,
+    0.6331,
+    0.3801
+   ],
+   "centerRoblox": [
+    0.5329,
+    0.19,
+    -0.1315
+   ],
+   "sizeRoblox": [
+    0.7816,
+    0.3801,
+    1.0033
+   ]
+  }
+ }
+}

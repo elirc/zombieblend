@@ -1,0 +1,420 @@
+{
+ "variant": "strongman",
+ "asset": "zombie_strongman",
+ "blenderVersion": "5.3.1",
+ "units": "1 unit = 1 stud",
+ "axes": "Blender: +Z up, faces +Y, left = -X. Roblox = (x, z, -y).",
+ "totalTriangles": 5592,
+ "overallSize": [
+  3.7948,
+  1.2401,
+  5.0676
+ ],
+ "texture": {
+  "file": "embedded in the GLB",
+  "size": [
+   512,
+   512
+  ],
+  "kind": "atlas, base colour only"
+ },
+ "baseColorsSRGB": {
+  "skin": "#7a7f70",
+  "singlet": "#6b5836",
+  "tights": "#54282a",
+  "belt": "#33241b",
+  "moustache": "#241a15",
+  "brass": "#8f7a42",
+  "wraps": "#8d866f"
+ },
+ "orientationCheck": "Handlebar moustache points +Y (front). The singlet strap is over the RIGHT shoulder (+X); the LEFT chest (-X) is bare with a stitched scar. Belt plate is on the front.",
+ "jointCentersBlender": {
+  "Neck": [
+   0,
+   0.0,
+   4.0
+  ],
+  "Waist": [
+   0,
+   0,
+   2.4
+  ],
+  "Shoulder": [
+   1.15,
+   0,
+   3.8
+  ],
+  "Elbow": [
+   1.49,
+   0,
+   3.1
+  ],
+  "Wrist": [
+   1.49,
+   -0.06,
+   2.3
+  ],
+  "Hip": [
+   0.48,
+   0,
+   2.0
+  ],
+  "Knee": [
+   0.5,
+   0,
+   1.2
+  ],
+  "Ankle": [
+   0.5,
+   0,
+   0.3
+  ]
+ },
+ "parts": {
+  "Head": {
+   "triangles": 1376,
+   "min": [
+    -0.5227,
+    -0.4794,
+    3.8266
+   ],
+   "max": [
+    0.5314,
+    0.6483,
+    5.0677
+   ],
+   "centerRoblox": [
+    0.0043,
+    4.4472,
+    -0.0844
+   ],
+   "sizeRoblox": [
+    1.0541,
+    1.2411,
+    1.1277
+   ]
+  },
+  "UpperTorso": {
+   "triangles": 496,
+   "min": [
+    -1.178,
+    -0.5918,
+    2.2547
+   ],
+   "max": [
+    1.2184,
+    0.6076,
+    4.3763
+   ],
+   "centerRoblox": [
+    0.0202,
+    3.3155,
+    -0.0079
+   ],
+   "sizeRoblox": [
+    2.3964,
+    2.1216,
+    1.1994
+   ]
+  },
+  "LowerTorso": {
+   "triangles": 220,
+   "min": [
+    -0.9102,
+    -0.5207,
+    1.9633
+   ],
+   "max": [
+    0.9214,
+    0.524,
+    2.4487
+   ],
+   "centerRoblox": [
+    0.0056,
+    2.206,
+    -0.0016
+   ],
+   "sizeRoblox": [
+    1.8316,
+    0.4854,
+    1.0447
+   ]
+  },
+  "LeftUpperArm": {
+   "triangles": 290,
+   "min": [
+    -1.8063,
+    -0.4196,
+    2.8174
+   ],
+   "max": [
+    -0.9125,
+    0.3983,
+    3.945
+   ],
+   "centerRoblox": [
+    -1.3594,
+    3.3812,
+    0.0106
+   ],
+   "sizeRoblox": [
+    0.8938,
+    1.1276,
+    0.8179
+   ]
+  },
+  "LeftLowerArm": {
+   "triangles": 280,
+   "min": [
+    -1.8936,
+    -0.3818,
+    2.1572
+   ],
+   "max": [
+    -1.1185,
+    0.3911,
+    3.3742
+   ],
+   "centerRoblox": [
+    -1.5061,
+    2.7657,
+    -0.0047
+   ],
+   "sizeRoblox": [
+    0.7751,
+    1.217,
+    0.7729
+   ]
+  },
+  "LeftHand": {
+   "triangles": 350,
+   "min": [
+    -1.8658,
+    -0.2781,
+    1.9562
+   ],
+   "max": [
+    -1.065,
+    0.57,
+    2.3541
+   ],
+   "centerRoblox": [
+    -1.4654,
+    2.1551,
+    -0.1459
+   ],
+   "sizeRoblox": [
+    0.8008,
+    0.3979,
+    0.8481
+   ]
+  },
+  "RightUpperArm": {
+   "triangles": 290,
+   "min": [
+    0.8842,
+    -0.4281,
+    2.8183
+   ],
+   "max": [
+    1.8253,
+    0.4099,
+    3.9499
+   ],
+   "centerRoblox": [
+    1.3547,
+    3.3841,
+    0.0091
+   ],
+   "sizeRoblox": [
+    0.9411,
+    1.1316,
+    0.838
+   ]
+  },
+  "RightLowerArm": {
+   "triangles": 280,
+   "min": [
+    1.1142,
+    -0.3875,
+    2.1483
+   ],
+   "max": [
+    1.9013,
+    0.3932,
+    3.3871
+   ],
+   "centerRoblox": [
+    1.5078,
+    2.7677,
+    -0.0028
+   ],
+   "sizeRoblox": [
+    0.7871,
+    1.2388,
+    0.7807
+   ]
+  },
+  "RightHand": {
+   "triangles": 350,
+   "min": [
+    1.0669,
+    -0.276,
+    1.9585
+   ],
+   "max": [
+    1.8665,
+    0.5552,
+    2.3533
+   ],
+   "centerRoblox": [
+    1.4667,
+    2.1559,
+    -0.1396
+   ],
+   "sizeRoblox": [
+    0.7996,
+    0.3948,
+    0.8312
+   ]
+  },
+  "LeftUpperLeg": {
+   "triangles": 260,
+   "min": [
+    -0.97,
+    -0.493,
+    0.8296
+   ],
+   "max": [
+    0.0426,
+    0.5081,
+    2.2975
+   ],
+   "centerRoblox": [
+    -0.4637,
+    1.5635,
+    -0.0076
+   ],
+   "sizeRoblox": [
+    1.0126,
+    1.4679,
+    1.0011
+   ]
+  },
+  "LeftLowerLeg": {
+   "triangles": 320,
+   "min": [
+    -0.9291,
+    -0.4239,
+    0.0936
+   ],
+   "max": [
+    -0.0885,
+    0.4032,
+    1.5629
+   ],
+   "centerRoblox": [
+    -0.5088,
+    0.8282,
+    0.0103
+   ],
+   "sizeRoblox": [
+    0.8406,
+    1.4693,
+    0.8271
+   ]
+  },
+  "LeftFoot": {
+   "triangles": 250,
+   "min": [
+    -0.9348,
+    -0.3772,
+    0.0001
+   ],
+   "max": [
+    -0.1343,
+    0.6324,
+    0.3808
+   ],
+   "centerRoblox": [
+    -0.5345,
+    0.1905,
+    -0.1276
+   ],
+   "sizeRoblox": [
+    0.8005,
+    0.3807,
+    1.0096
+   ]
+  },
+  "RightUpperLeg": {
+   "triangles": 260,
+   "min": [
+    -0.0247,
+    -0.5142,
+    0.8352
+   ],
+   "max": [
+    0.9745,
+    0.4894,
+    2.3182
+   ],
+   "centerRoblox": [
+    0.4749,
+    1.5767,
+    0.0124
+   ],
+   "sizeRoblox": [
+    0.9992,
+    1.483,
+    1.0036
+   ]
+  },
+  "RightLowerLeg": {
+   "triangles": 320,
+   "min": [
+    0.1177,
+    -0.4132,
+    0.1031
+   ],
+   "max": [
+    0.885,
+    0.3718,
+    1.5691
+   ],
+   "centerRoblox": [
+    0.5013,
+    0.8361,
+    0.0207
+   ],
+   "sizeRoblox": [
+    0.7673,
+    1.466,
+    0.785
+   ]
+  },
+  "RightFoot": {
+   "triangles": 250,
+   "min": [
+    0.1317,
+    -0.373,
+    0.0001
+   ],
+   "max": [
+    0.9311,
+    0.6352,
+    0.3807
+   ],
+   "centerRoblox": [
+    0.5314,
+    0.1904,
+    -0.1311
+   ],
+   "sizeRoblox": [
+    0.7994,
+    0.3806,
+    1.0082
+   ]
+  }
+ }
+}
