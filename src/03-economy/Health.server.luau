@@ -1,0 +1,3 @@
+-- StarterCharacterScripts.Health (owner: 03).
+-- Intentionally empty: a Script with this name replaces Roblox's default 1 %/s regeneration.
+-- Regeneration (5 s delay, then full in 2 s) is done by ServerScriptService.MM_Economy.PlayerLife.
