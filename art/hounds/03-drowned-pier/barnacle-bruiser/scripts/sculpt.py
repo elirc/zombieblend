@@ -100,7 +100,10 @@ def make():
         e, z = oval(P); lip = np.sqrt((e * .8 - .015) ** 2 + (z - .0) ** 2) - .085; m = sub(smin(smax(d, z - .06, .05), lip, .20), hole(P), .05); return np.where(t < .35, m, d)                   # only the mouth end is cut: the plane would take the tip off as well
     shell = Whelk(pts, [(0, .46), (.14, .58), (.40, .54), (.65, .42), (.85, .27), (1, .03)], step=.80, flat=.88, knobs=6, cut=cut, seed=2)
     sb = lambda P: step(.60, .68, fbm(P, 1.5, 21, 2) + .10 * step(4.6, 3.4, P[:, 2]))
-    cr.pair("Armor_*Shell", lambda P: shell(P) - growth(P, sb(P), 4.2, 22), growth_paint(shell.paint(mouth=hole, seed=2), sb, 4.2, 22), on="Head", detail=2.15, focus=lambda P: .55 * step(.75, .45, length(P - pts[0])))
+    # both mouths are plugged by barnacles that grew out of them; open ones looked like the ears of a teddy bear from the front
+    lipw = HM[:, 1]; side = HM[:, 0]; fs = [cone(pts[0] - T0 * .30 - lipw * .02, T0 + .10 * side, .43, .74, 31, plates=6, pit=.60, mouth=.44), cone(pts[0] - T0 * .20 + lipw * .36, T0 + .55 * lipw, .21, .44, 32, plates=5, pit=.65, mouth=.46), cone(pts[0] - T0 * .20 - lipw * .36, T0 - .50 * lipw, .24, .46, 33, plates=5, pit=.65, mouth=.46)]
+    plug = cones(fs, .03); p0, p1 = growth_paint(shell.paint(mouth=hole, seed=2, pearl="#5a5150", deep="#10151f"), sb, 4.2, 22), cone_paint(fs, seed=9)
+    cr.pair("Armor_*Shell", lambda P: np.maximum(smin(shell(P) - growth(P, sb(P), 4.2, 22), plug(P), .04), .10 - length(P - v(1.11, 2.07, 3.13))), lambda P, N, c: mix(p0(P, N, c), p1(P, N, c), step(.035, -.005, plug(P))), on="Head", detail=2.9, focus=lambda P: .9 * step(.80, .50, length(P - pts[0])))
 
     # ================================================================ weed
     K0 = snap(chest, v(-1.0, .02, 4.22), -.10); rig.add("Kelp", "Root", K0, limits=dict(x=(-60, 60), y=(-30, 30), z=(-60, 60)), r=.08, dangle=dict(stiff=1.1, damp=.22, hang=.75, max=50)); W = lambda *q: [snap(chest, v(*p), .05) if p[2] > 2.6 else v(*p) for p in q]
