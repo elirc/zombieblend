@@ -4,20 +4,20 @@ Four carnival zombies are built, exported and checked: `carny`, `clown`, `patron
 
 ## Look at these first
 
-- `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\zombies\previews\keyart.png` - the three zombies under a warm bulb, with more shapes in the fog behind
-- `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\zombies\previews\lineup.png` - the three side by side
-- `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\zombies\previews\heads.png` - face close-ups
-- `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\zombies\previews\lineup_with_strongman.png` - all four
+- `art\zombies\previews\keyart.png` - the three zombies under a warm bulb, with more shapes in the fog behind
+- `art\zombies\previews\lineup.png` - the three side by side
+- `art\zombies\previews\heads.png` - face close-ups
+- `art\zombies\previews\lineup_with_strongman.png` - all four
 
 Each variant also has `<variant>_front.png`, `_side.png`, `_back.png`, `_threequarter.png` and `_posed.png` in the same folder. Every preview is rendered from the exported GLB, not from the Blender source scene. The rest pose stands straight, as the contract asks; the `_posed` and key art images show the shambling look the game's animations should give.
 
 ## Models
 
-- `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\zombies\glb\zombie_carny.glb` + `.json`
-- `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\zombies\glb\zombie_clown.glb` + `.json`
-- `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\zombies\glb\zombie_patron.glb` + `.json`
-- `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\zombies\glb\zombie_strongman.glb` + `.json` (optional fourth; the game currently uses 3 variants)
-- Sources: `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\zombies\blend\` (`zombie_<variant>.blend`, `keyart.blend`, atlas PNGs) and `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\zombies\scripts\`
+- `art\zombies\glb\zombie_carny.glb` + `.json`
+- `art\zombies\glb\zombie_clown.glb` + `.json`
+- `art\zombies\glb\zombie_patron.glb` + `.json`
+- `art\zombies\glb\zombie_strongman.glb` + `.json` (optional fourth; the game currently uses 3 variants)
+- Sources: `art\zombies\blend\` (`zombie_<variant>.blend`, `keyart.blend`, atlas PNGs) and `art\zombies\scripts\`
 
 ## Measured from the exported files
 
