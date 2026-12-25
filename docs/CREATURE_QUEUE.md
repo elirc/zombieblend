@@ -210,13 +210,15 @@ The user asked for the queue to keep running indefinitely, so it goes on until t
 
 ## Status
 
+**Paused on 2026-12-25 at 08:14, at the user's request.** Nothing is running. Start again only when they say so.
+
 | Wave | Style | State |
 |---|---|---|
 | 1 | Waxworks | done: 8 of 8, sheet at `art/sheets/01-waxworks.png` |
 | 2 | Clockwork Toybox | done: 8 of 8, sheet at `art/sheets/02-clockwork-toybox.png` |
 | 3 | Drowned Pier | done: 8 of 8, sheet at `art/sheets/03-drowned-pier.png` |
-| 4 | Ink Show | built, in review |
-| 5 | Frostbite Menagerie | building |
+| 4 | Ink Show | paused: 8 of 8 built and reviewed, 5 kept; repairs to The Paper Ringmaster, The Walking Mural and Snipper stopped partway |
+| 5 | Frostbite Menagerie | paused: Old Two-Step and Rimeback have a first model, The Bearkeeper has scripts only, the other 9 are not started |
 | 6 | Thornwood Harvest | queued |
 | 7 | Sugar Rot | queued |
 | 8 | Hall of Mirrors | queued |
@@ -226,5 +228,5 @@ The user asked for the queue to keep running indefinitely, so it goes on until t
 | 12 | Porcelain Parlour | queued |
 | 13 | Fallen Planetarium | queued |
 | 14 | The Trophy Room | queued |
-| 1 to 4 | More bosses (16) | one style at a time beside the main waves; Waxworks building, then Clockwork Toybox, Drowned Pier, Ink Show; sheets `art/sheets/NN-<style>-more-bosses.png` |
+| 1 to 4 | More bosses (16) | one style at a time beside the main waves; Waxworks paused (Oxbow and Snuffwing built but not reviewed, Taperback has scripts only, The Lying Likeness not started), then Clockwork Toybox, Drowned Pier, Ink Show; sheets `art/sheets/NN-<style>-more-bosses.png` |
 | 5 to 14 | More bosses (40) | built together with their wave |
