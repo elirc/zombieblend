@@ -28,11 +28,12 @@ class Captain:
         return q
 
 
-def ticks(must, *runs):
-    """Key times: the evenly spaced runs, and the moments that have to be hit exactly."""
+def ticks(must, *runs, fine=()):
+    """Key times: the evenly spaced runs, and the moments that have to be hit exactly.  fine: (from, to) where a chain link turns past 90 degrees sideways; angles run fast there, and with keys .04 s apart the buoy would dip into the floor between two of them."""
     must = sorted(round(float(m), 4) for m in must); out = list(must)
     for t in np.concatenate(runs):
         if min(abs(t - o) for o in out) > .021: out.append(round(float(t), 4))
+    for a, b in fine: out = [t for t in out if not a <= t <= b or t in must] + [round(float(t), 4) for t in np.arange(a, b, .0125) if min(abs(t - m) for m in must) > .006]
     return np.array(sorted(out))
 
 
@@ -40,7 +41,7 @@ def vec(a): return A(a, 0, 0) if np.ndim(a) == 0 else np.asarray(a, float)
 
 
 def make_clips(rig, g):
-    C = Captain(rig, g); tow = rig.tow; RW, LW = C.rest[1]["w"], C.rest[-1]["w"]; FEET = {1: -2.30, -1: 1.20}; still = lambda l, t: ((0, 0, 0), 0); B0, R0, EYE = tow.base, tow.R0, tow.eye; YC = -.55
+    C = Captain(rig, g); tow = rig.tow; RW, LW = C.rest[1]["w"], C.rest[-1]["w"]; FEET = {1: -2.30, -1: 1.20}; still = lambda l, t: ((0, 0, 0), 0); B0, R0, EYE = tow.base, tow.R0, tow.eye; YC = -.55           # the walk has to be baked first: it sets tow.home
 
     def plan(*phases, fall=None): tow.phases, tow.fall = list(phases), fall
 
@@ -72,14 +73,14 @@ def make_clips(rig, g):
         def d(t): i = int(np.clip(np.searchsorted(ts, t, "right") - 1, 0, len(ts) - 2)); u = float(np.clip((t - ts[i]) / (ts[i + 1] - ts[i]), 0, 1)); x = turn_to(D[i], D[i + 1]); z, an = axis_angle(x); return np.array(axis_rot(z, np.degrees(an) * u), float) @ D[i]
         return d
 
-    def drag_path(t0, t1, pts, tilt=13, hop=None, smooth=True):
-        """The buoy slides (or skips) over the floor along pts.  The first point is where it stands."""
+    def drag_path(t0, t1, pts, tilt=13, hop=None, smooth=True, dock=False):
+        """The buoy slides (or skips) over the floor along pts.  The first point is where it stands.  dock: it ends the way it stands in the first frame of the walk."""
         memo = {}
 
         def fn(t, h, start):
             if "f" not in memo or memo["s"] is not start:
-                P = [A(start[0][0], start[0][1], 0)] + [A(x, y, 0) for x, y in pts]; L = np.r_[0, np.cumsum([np.linalg.norm(b - a) for a, b in zip(P, P[1:])])]; memo["f"] = flight([(l / L[-1], q) for l, q in zip(L, P)]); memo["s"] = start; memo["R"] = start[1]
-            u = float(ease(t, t0, t1)) if smooth else float(key(t, [(t0, 0), (t1, 1, "in")])[0]); xy = memo["f"](u); k = sn(pi * u); al = tilt * min(k * 2.2, 1) + (R_tilt(memo["R"]) * (1 - u) + R_tilt(R0) * u) * (1 - min(k * 2.2, 1)); R = facing(xy, h, al); R = slerp(memo["R"], R, min((t - t0) / .35, 1)); z = hop(t) if hop else 0; b = tow.down(xy, R); return A(b[0], b[1], b[2] + z), R
+                P = [A(start[0][0], start[0][1], 0)] + [A(x, y, 0) for x, y in pts + ([tuple(tow.home[0][:2])] if dock else [])]; L = np.r_[0, np.cumsum([np.linalg.norm(b - a) for a, b in zip(P, P[1:])])]; memo["f"] = flight([(l / L[-1], q) for l, q in zip(L, P)]); memo["s"] = start; memo["R"] = start[1]
+            u = float(ease(t, t0, t1)) if smooth else float(key(t, [(t0, 0), (t1, 1, "in")])[0]); xy = memo["f"](u); k = sn(pi * u); al = tilt * min(k * 2.2, 1) + (R_tilt(memo["R"]) * (1 - u) + R_tilt(tow.home[1]) * u) * (1 - min(k * 2.2, 1)); R = facing(xy, h, al); R = slerp(memo["R"], R, min((t - t0) / .35, 1)); R = slerp(R, tow.home[1], float(ease(u, .80, 1))) if dock else R; z = hop(t) if hop else 0; b = tow.down(xy, R); return A(b[0], b[1], b[2] + z), R
         return fn
 
     def R_tilt(R): return float(np.degrees(np.arccos(np.clip(R[2, 2], -1, 1))))
@@ -91,7 +92,7 @@ def make_clips(rig, g):
         def fn(t, h, start): u = t - t0; a = abs(th + amp * np.exp(-2.4 * u) * cs(wob * u) - amp * np.exp(-3 * u) * (1 - min(u * 6, 1)) * 0); q = Rz(yaw) @ Rx(a); x = tow.down(b, q); return A(x[0], x[1], x[2] + .55 * abs(sn(11 * u)) * np.exp(-5.5 * u)), q
         return fn
 
-    def home(t0, t1, pts): return drag_path(t0, t1, pts + [(B0[0], B0[1])], 15)
+    def home(t0, t1, pts): return drag_path(t0, t1, pts, 15, dock=True)
 
     def toll(rig):
         """He looks back, sinks into his knees, takes up the slack, and pulls the buoy over his head like a man ringing a church down.  Then he has to drag it all the way back."""
@@ -104,18 +105,18 @@ def make_clips(rig, g):
                 for q in (2.52, 2.76): R = turn_to(R @ u0, d(q)) @ R; ks.append((q, R))
                 m["R"] = orbit(ks + [(hit, Rl)]); m["s"] = start
             w = float(ease(t, lift, 2.50)); r = np.linalg.norm(e0 - h) * (1 - w) + full * w; e = h + turn_to(d(t), unit(unit(e0 - h) * (1 - w) + d(t) * w)) @ d(t) * r; z = float(key(t, [(3.0, 0), (hit, 1, "in")])[0]); e = e * (1 - z) + El * z; R = m["R"](t); return e - R @ EYE, R
-        plan((lift, hit, fly), (hit, stay, settle(B1, Rl, hit)), (stay, 7.0, home(stay, 7.0, [(4.6, 8.2), (7.3, 4.2), (7.2, -.6), (4.6, -5.0)])))
+        plan((lift, hit, fly), (hit, stay, settle(B1, Rl, hit)), (stay, 7.0, home(stay, 7.0, [(4.6, 8.4), (7.7, 4.4), (8.0, -1.2), (5.6, -6.2)])))
 
         def body(t):
             q = tracks(t, pos=[(0, (0, -.20, 0)), (.8, (.15, -.55, .25)), (1.6, (.25, -1.05, .45)), (lift, (.25, -1.10, .40)), (2.75, (.05, .05, .05)), (2.95, (0, .10, -.25)), (hit, (-.05, -1.00, -.95), "in"), (3.6, (0, -1.02, -.92)), (stay, (.05, -.85, -.6)), (5.6, (.30, -.55, .1)), (6.6, (.12, -.40, .15)), (T, (0, -.20, 0))],
                        rot=[(0, -2.5), (.8, (2, -10, 0)), (1.6, (-3, -20, -3)), (lift, (-4, -21, -3)), (2.75, (13, -4, 0)), (2.95, (8, 0, 0)), (hit, (-20, 5, 0), "in"), (3.6, (-20, 5, 0)), (stay, (-12, 0, 0)), (5.6, (3, -16, 5)), (6.6, (0, -9, 2)), (T, -2.5)],
                        Waist=[(0, -1.5), (.8, (5, -22, -3)), (1.6, (-10, -38, -6)), (lift, (-13, -40, -6)), (2.75, (34, -10, 0)), (2.95, (26, 4, 0)), (hit, (-26, 12, 3), "in"), (3.6, (-24, 12, 3)), (stay, (-12, 0, 0)), (5.6, (10, -36, 8)), (6.6, (4, -20, 3)), (T, -1.5)],
-                       Neck=[(0, 4), (.6, (4, -44, 0)), (1.6, (6, -46, -4)), (lift, (8, -40, 0)), (2.75, (6, 0, 0)), (hit, (22, 2, 0)), (3.6, (18, 0, 0)), (stay, (10, 0, 0)), (5.3, (12, -14, -4)), (6.6, (4, -20, 0)), (T, 4)])
-            R = dict(w=[(0, RW), (.8, (2.75, -2.9, 5.6)), (1.6, (2.55, -3.6, 4.9)), (lift, (2.45, -3.7, 4.8)), (2.52, (3.1, -2.7, 8.2)), (2.76, (3.0, -.3, 12.2)), (2.92, (2.7, 1.9, 12.4)), (3.05, (2.2, 4.4, 10.0)), (hit, (1.7, 5.2, 6.4), "in"), (3.45, (2.3, 4.75, 5.75)), (stay, (2.5, 4.6, 5.95)), (5.2, (4.6, 3.3, 6.1)), (5.9, (5.0, .5, 6.3)), (6.6, (3.8, -2.1, 5.8)), (T, RW)],
+                       Neck=[(0, 4), (.6, (4, -44, 0)), (1.6, (6, -46, -4)), (lift, (8, -40, 0)), (2.75, (6, 0, 0)), (hit, (22, 2, 0)), (3.6, (18, 0, 0)), (stay, (10, 0, 0)), (5.0, (20, 24, 0)), (5.7, (22, 30, -2)), (6.6, (6, -10, 0)), (T, 4)])
+            R = dict(w=[(0, RW), (.8, (2.75, -2.9, 5.6)), (1.6, (2.55, -3.6, 4.9)), (lift, (2.45, -3.7, 4.8)), (2.52, (3.1, -2.7, 8.2)), (2.76, (3.0, -.3, 12.2)), (2.92, (2.7, 1.9, 12.4)), (3.05, (2.2, 4.4, 10.0)), (hit, (1.7, 5.2, 6.4), "in"), (3.45, (2.3, 4.75, 5.75)), (stay, (2.5, 4.6, 5.95)), (5.2, (4.6, 3.3, 6.1)), (5.9, (4.9, .1, 6.1)), (6.5, (3.5, -2.3, 5.75)), (7.25, RW), (T, RW)],
                      e=[(0, C.rest[1]["e"]), (1.6, (.7, .1, .6)), (2.6, (1, .1, .1)), (hit, (.9, -.1, .4)), (stay, (.8, -.2, .5)), (5.9, (.3, -.5, .8)), (T, C.rest[1]["e"])], p=[(0, C.rest[1]["p"]), (lift, (-.1, -.9, -.4)), (2.52, (.1, -.8, .3)), (2.76, (.05, -.3, .95)), (2.95, (0, .5, .85)), (hit, (-.05, .8, -.6)), (stay, (0, .85, -.5)), (5.2, (.6, .6, -.4)), (5.9, (.85, -.1, -.45)), (6.6, (.3, -.8, -.45)), (T, C.rest[1]["p"])], n=[(0, C.rest[1]["n"]), (lift, C.rest[1]["n"]), (2.76, (0, .95, .3)), (2.95, (0, .85, -.5)), (hit, (0, -.6, -.8)), (stay, (0, -.5, -.85)), (5.9, (.2, .2, -.95)), (T, C.rest[1]["n"])])
             L = dict(w=[(0, LW), (.8, (-3.3, 3.6, 4.6)), (1.6, (-3.0, 4.6, 5.6)), (lift, (-3.0, 4.6, 5.7)), (2.75, (-4.0, 1.0, 9.0)), (hit, (-4.2, 2.2, 4.8), "in"), (3.6, (-4.2, 3.2, 3.6)), (stay, (-3.5, 3.5, 3.6)), (5.6, (-4.0, 2.0, 4.6)), (T, LW)], e=[(0, C.rest[-1]["e"]), (1.6, (-1, -.2, -.3)), (2.75, (-1, -.4, -.3)), (stay, (-1, -.3, .3)), (T, C.rest[-1]["e"])], p=[(0, C.rest[-1]["p"]), (1.6, (.1, .9, .3)), (2.75, (-.5, .2, .85)), (hit, (-.2, .5, -.8)), (stay, C.rest[-1]["p"]), (T, C.rest[-1]["p"])])
             return C.arms(q, t, R, L)
-        A_, miss = bake(rig, "toll", T, ticks((0, lift, hit, stay, T), np.arange(0, lift, .12), np.arange(lift, 6.7, .04), np.arange(6.7, T, .08)), body, still, guard="trunk", windUpEnds=lift, hitTime=hit, hitWindow=[hit - .06, hit + .16], events=[dict(t=0.0, name="WindUp"), dict(t=lift, name="Swing"), dict(t=hit, name="Slam"), dict(t=hit, name="Clang"), dict(t=stay, name="Release"), dict(t=T, name="Recovered")])
+        A_, miss = bake(rig, "toll", T, ticks((0, lift, hit, stay, T), np.arange(0, lift, .12), np.arange(lift, 6.7, .04), np.arange(6.7, T, .08), fine=((5.16, 5.36), (6.02, 6.40))), body, still, guard="trunk", windUpEnds=lift, hitTime=hit, hitWindow=[hit - .06, hit + .16], events=[dict(t=0.0, name="WindUp"), dict(t=lift, name="Swing"), dict(t=hit, name="Slam"), dict(t=hit, name="Clang"), dict(t=stay, name="Release"), dict(t=T, name="Recovered")])
         if miss > .02: print("   note: toll: a leg is %.2f short" % miss)
         return motion.mark_hit(rig, unwind(A_), hit, ["Buoy"])
 
@@ -145,13 +146,18 @@ def make_clips(rig, g):
         return motion.mark_hit(rig, unwind(A_), hit, ["Buoy"], path=True)
 
     def stagger(rig):
-        """The blow stands him upright.  The chain goes slack, the lantern swings out from under the beard, and for two seconds nothing guards it."""
-        T, a, b = 5.0, 1.45, 3.25; plan()
+        """The blow stands him upright.  His right hand stays low behind him, so the chain goes slack and the buoy only rocks and clangs where it stands; the lantern swings out from under the beard, and for two seconds nothing guards it."""
+        T, a, b = 5.0, 1.45, 3.25; jolt = .16
+
+        def rock(t, h, start):
+            """Two tons do not jump: the jerk runs down the chain, the buoy tips on its keel, falls back and rings itself still."""
+            u = t - jolt; k = ease(u, 0, .12); th, yaw = R_tilt(start[1]), np.degrees(np.arctan2(-start[1][0, 1], start[1][1, 1])); tip_ = 10 * np.exp(-1.15 * u) * sn(5.6 * u) * k; side = 6 * np.exp(-1.0 * u) * sn(4.1 * u) * k; q = Rz(yaw + 5 * np.exp(-1.3 * u) * sn(3.0 * u)) @ Ry(side) @ Rx(th - tip_); x = tow.down(start[0], q); return x, q
+        plan((jolt, 4.7, rock))
 
         def body(t):
             br = ease(t, a, a + .3) * (1 - ease(t, b - .2, b + .1)); q = tracks(t, pos=[(0, (0, -.20, 0)), (.22, (0, -.05, .30)), (.60, (-.12, -.22, .75)), (1.05, (.12, -.32, .62)), (a, (0, -.36, .55)), (b, (0, -.36, .55)), (T, (0, -.20, 0))], rot=[(0, -2.5), (.22, (9, 5, 0)), (.60, (13, 8, 4)), (1.05, (8, -5, -4)), (a, (9, 0, 0)), (b, (9, 0, 0)), (T, -2.5)], Waist=[(0, -1.5), (.25, (24, 8, 0)), (.65, (36, 10, 7)), (1.10, (24, -9, -9)), (a, (28, -3, 2)), (b, (28, -3, 2)), (4.0, (6, 0, 0)), (T, -1.5)], Neck=[(0, 4), (.16, -10), (.50, (30, 14, 12)), (1.0, (-4, -14, -16)), (a, (-20, 6, 8)), (b, (-20, 6, 8)), (3.9, (8, 0, 0)), (T, 4)])
             q["Waist"] = q["Waist"] + [1.6 * sn(t * 4.4) * br, 0, 2.0 * sn(t * 2.9) * br]; q["Neck"] = q["Neck"] + [2.5 * sn(t * 4.4 - .8) * br, 0, 4 * sn(t * 2.9 - .7) * br]
-            R = dict(w=[(0, RW), (.3, (3.6, -1.8, 6.6)), (.65, (4.2, -1.6, 7.4)), (1.1, (3.7, -1.9, 5.9)), (a, (3.5, -2.0, 5.5)), (b, (3.5, -2.0, 5.4)), (T, RW)], p=[(0, C.rest[1]["p"]), (.65, (.6, -.6, .1)), (a, (.35, -.5, -.8)), (b, (.35, -.5, -.8)), (T, C.rest[1]["p"])]); L = dict(w=[(0, LW), (.3, (-4.1, 2.6, 6.6)), (.65, (-4.6, .8, 8.2)), (1.1, (-4.4, 1.0, 5.6)), (a, (-4.0, .4, 4.3)), (b, (-4.0, .4, 4.3)), (4.1, (-3.6, 2.2, 4.4)), (T, LW)], e=[(0, C.rest[-1]["e"]), (.65, (-1, -.5, -.3)), (a, (-1, -.4, .2)), (T, C.rest[-1]["e"])], p=[(0, C.rest[-1]["p"]), (.65, (-.6, .2, .75)), (a, (-.15, .1, -1)), (b, (-.15, .1, -1)), (T, C.rest[-1]["p"])]); return C.arms(q, t, R, L)
+            R = dict(w=[(0, RW), (.24, (2.85, -3.05, 6.0)), (.65, (3.30, -3.30, 6.0)), (1.1, (3.15, -3.15, 5.4)), (a, (3.10, -3.10, 5.15)), (b, (3.10, -3.10, 5.10)), (4.2, (2.80, -2.90, 5.55)), (T, RW)], e=[(0, C.rest[1]["e"]), (.65, (.95, .1, .3)), (b, (.95, .1, .3)), (T, C.rest[1]["e"])], p=[(0, C.rest[1]["p"]), (.65, (.10, -.80, -.45)), (a, (.10, -.72, -.65)), (b, (.10, -.72, -.65)), (T, C.rest[1]["p"])]); L = dict(w=[(0, LW), (.3, (-4.1, 2.6, 6.6)), (.65, (-4.6, .8, 8.2)), (1.1, (-4.4, 1.0, 5.6)), (a, (-4.0, .4, 4.3)), (b, (-4.0, .4, 4.3)), (4.1, (-3.6, 2.2, 4.4)), (T, LW)], e=[(0, C.rest[-1]["e"]), (.65, (-1, -.5, -.3)), (a, (-1, -.4, .2)), (T, C.rest[-1]["e"])], p=[(0, C.rest[-1]["p"]), (.65, (-.6, .2, .75)), (a, (-.15, .1, -1)), (b, (-.15, .1, -1)), (T, C.rest[-1]["p"])]); return C.arms(q, t, R, L)
 
         def feet(l, t):
             if l["side"] > 0: return np.zeros(3), 0, 0
@@ -160,7 +166,7 @@ def make_clips(rig, g):
 
     def death(rig):
         """He straightens up, turns to look at the thing he has pulled all this way, goes down on his knees and then on his face.  The buoy stands a moment longer, and falls."""
-        T, f0, f1 = 6.4, 1.75, 3.05; D = DEATH; tip = lambda t: float(key(t, [(3.15, 0), (4.05, 1, "in"), (4.22, .94), (4.40, 1), (T, 1)])[0]); away = unit(A(.90, -.42, 0)); lie = turn_to(R0[:, 2], away * sn(np.radians(106)) + A(0, 0, cs(np.radians(106)))) @ R0; plan(fall=(3.15, lambda t, R: slerp(R0, lie, tip(t))))
+        T, f0, f1 = 6.4, 1.75, 3.05; D = DEATH; tip = lambda t: float(key(t, [(3.15, 0), (4.05, 1, "in"), (4.22, .94), (4.40, 1), (T, 1)])[0]); away = unit(A(.90, -.42, 0)); Rh = tow.home[1]; lie = turn_to(Rh[:, 2], away * sn(np.radians(106)) + A(0, 0, cs(np.radians(106)))) @ Rh; plan(fall=(3.15, lambda t, R: slerp(Rh, lie, tip(t))))
 
         def body(t):
             q = tracks(t, pos=[(0, (0, -.20, 0)), (.5, (.05, -.15, .35)), (1.2, (.10, -.30, .30)), (f0, (.05, -.40, .10)), (2.35, (.15, -1.60, .10)), (2.6, (.35, -1.75, -.10)), (f1, (D["x"], D["y"], D["f"]), "in"), (T, (D["x"], D["y"], D["f"]))], rot=[(0, -2.5), (.5, (10, -4, 0)), (1.2, (6, -14, -2)), (f0, (2, -6, 3)), (2.35, (-4, 0, 2)), (2.6, (-8, 0, 0)), (f1, D["rot"], "in"), (T, D["rot"])], Waist=[(0, -1.5), (.5, (28, -6, 2)), (1.2, (20, -34, -4)), (f0, (14, -10, 6)), (2.35, (4, 0, -4)), (2.6, (0, 0, -3)), (f1, D["waist"], "in"), (T, D["waist"])], Neck=[(0, 4), (.5, (22, -8, 0)), (1.2, (8, -48, -6)), (f0, (2, -20, 6)), (2.35, (-22, 0, 8)), (2.6, (-24, 0, 6)), (f1, (18, 8, 6), "in"), (T, (18, 10, 8))])

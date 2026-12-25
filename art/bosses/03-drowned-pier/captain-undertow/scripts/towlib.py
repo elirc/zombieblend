@@ -136,9 +136,10 @@ def flight(keys):
 class Tow:
     """A chain from the hand to a heavy buoy with a swinging bell, all in Blender axes.
     Between the phases of a plan the buoy stands on the floor: it is pulled along when the chain is taut, rocks, and turns its eye to the pull.  A phase (t0, t1, fn) moves it by hand: fn(t, hand, start) -> (base or None for "on the floor at xy", rotation, xy).
-    The chain is simulated between hand and eye, the bell is a pendulum that strikes the frame."""
+    The chain is simulated between hand and eye, the bell is a pendulum that strikes the frame.
+    `home` is where the buoy and the chain are in the first frame of the walk.  The walk is baked first; every other clip starts there and has to bring the buoy back there, so that the game can blend from one to the other."""
     def __init__(self, start, base, R0, eye, skin, bell, clearance=.10, hip=()):
-        self.start, self.base, self.R0, self.eye, self.skin, self.bell = (np.asarray(q, float) for q in (start, base, R0, eye, skin, bell)); self.phases, self.floor, self.block, self.clear = [], 0.0, list(hip), clearance; self.fall = None
+        self.start, self.base, self.R0, self.eye, self.skin, self.bell = (np.asarray(q, float) for q in (start, base, R0, eye, skin, bell)); self.phases, self.floor, self.block, self.clear = [], 0.0, list(hip), clearance; self.fall = None; self.home = (self.base.copy(), self.R0.copy(), None)
 
     def down(self, b, R): return A(b[0], b[1], -(self.skin @ R.T)[:, 2].min())            # standing on whatever is lowest
 
@@ -146,7 +147,7 @@ class Tow:
         N = rope["links"]; n = len(N); P0 = np.array([r2b(rig.j[j]["pos"]) for j in N] + [r2b(rig.j["Buoy"]["pos"])], float); L = np.linalg.norm(np.diff(P0, axis=0), axis=1); D0 = np.diff(P0, axis=0) / L[:, None]; full = L.sum() * .9985; hand = rig.j[rig.j[N[0]]["parent"]]["part"]; times = np.asarray(times, float); m = max(int(round(T * hz)), 2); dt = T / m
         at = []
         for t in np.linspace(0, T, m + 1): i = int(np.clip(np.searchsorted(times, t, "right") - 1, 0, len(times) - 2)); u = (t - times[i]) / (times[i + 1] - times[i]); a, b = fr[i], fr[i + 1]; at.append(rig.solve({j: a[2].get(j, np.zeros(3)) * (1 - u) + b[2].get(j, np.zeros(3)) * u for j in set(a[2]) | set(b[2]) if j not in rope["joints"]}, (a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)))
-        s0 = np.append(b2r(self.start), 1); H = np.array([r2b((W[hand] @ s0)[:3]) for W in at]); b, R = self.base.copy(), self.R0.copy(); p = P0.copy(); q = p.copy(); tilt, dtilt = float(np.degrees(np.arccos(np.clip(R[2, 2], -1, 1)))), 0.0; yaw = float(np.degrees(np.arctan2(-R[0, 1], R[1, 1]))); rest = tilt
+        s0 = np.append(b2r(self.start), 1); H = np.array([r2b((W[hand] @ s0)[:3]) for W in at]); b, R = (self.base, self.R0) if loop else self.home[:2]; b, R = b.copy(), R.copy(); p = P0.copy() if loop or self.home[2] is None else self.home[2] + (H[0] - self.home[2][0]) * np.linspace(1, 0, n + 1)[:, None]; q = p.copy(); tilt, dtilt = float(np.degrees(np.arccos(np.clip(R[2, 2], -1, 1)))), 0.0; yaw = float(np.degrees(np.arctan2(-R[0, 1], R[1, 1]))); rest = tilt
         rec_p, rec_b, rec_R, rec_d = np.zeros((m + 1, n + 1, 3)), np.zeros((m + 1, 3)), np.zeros((m + 1, 3, 3)), np.zeros((m + 1, 3)); piv = b + R @ self.bell; dvec = A(0, 0, -1.0); dv = np.zeros(3); pv = np.zeros(3); was = None; begin = None; rounds = 3 if loop else 1
         for c in range(rounds):
             for i in range(m + 1):
@@ -190,6 +191,7 @@ class Tow:
                 if an > 26: z = unit(np.cross(ax, dvec)); dvec = np.array(axis_rot(z, 26), float) @ ax; out = np.cross(z, dvec); dv = dv - out * (dv @ out) * 1.55
                 if c == rounds - 1 or i == 0: rec_p[i], rec_b[i], rec_R[i], rec_d[i] = p, b, R, dvec
         if loop: rec_p[0], rec_b[0], rec_R[0], rec_d[0] = rec_p[m], rec_b[m], rec_R[m], rec_d[m]
+        if loop: self.home = (rec_b[0].copy(), rec_R[0].copy(), rec_p[0].copy())
         w_ = max(int(round(.05 / dt)), 1); kern = np.exp(-.5 * (np.arange(-3 * w_, 3 * w_ + 1) / w_) ** 2); kern /= kern.sum()          # iron does not flutter: smooth the links over time, then make the lengths exact again
         for k in range(1, n):
             for ax_ in range(3): x = rec_p[:, k, ax_]; pad = np.r_[x[-3 * w_ - 1:-1], x, x[1:3 * w_ + 1]] if loop else np.pad(x, 3 * w_, mode="edge"); rec_p[:, k, ax_] = np.convolve(pad, kern, "valid")
