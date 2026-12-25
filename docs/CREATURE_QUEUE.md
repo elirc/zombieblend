@@ -215,8 +215,8 @@ The user asked for the queue to keep running indefinitely, so it goes on until t
 | 1 | Waxworks | done: 8 of 8, sheet at `art/sheets/01-waxworks.png` |
 | 2 | Clockwork Toybox | done: 8 of 8, sheet at `art/sheets/02-clockwork-toybox.png` |
 | 3 | Drowned Pier | done: 8 of 8, sheet at `art/sheets/03-drowned-pier.png` |
-| 4 | Ink Show | building |
-| 5 | Frostbite Menagerie | queued |
+| 4 | Ink Show | built, in review |
+| 5 | Frostbite Menagerie | building |
 | 6 | Thornwood Harvest | queued |
 | 7 | Sugar Rot | queued |
 | 8 | Hall of Mirrors | queued |
