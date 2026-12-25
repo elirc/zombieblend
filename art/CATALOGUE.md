@@ -26,7 +26,7 @@
 | bosses/03-drowned-pier/skiffbill | [skiffbill](bosses/03-drowned-pier/skiffbill/glb/skiffbill.glb) | 2329 | 2026-12-25 09:22 | [picture](bosses/03-drowned-pier/skiffbill/previews/hero.png) | 2 |
 | bosses/03-drowned-pier/the-capsized-belle | [the-capsized-belle](bosses/03-drowned-pier/the-capsized-belle/glb/the-capsized-belle.glb) | 2261 | 2026-12-25 02:34 | [picture](bosses/03-drowned-pier/the-capsized-belle/previews/hero.png) | 5 |
 | bosses/03-drowned-pier/the-lamprey-queen | [the-lamprey-queen](bosses/03-drowned-pier/the-lamprey-queen/glb/the-lamprey-queen.glb) | 2497 | 2026-12-25 05:10 | [picture](bosses/03-drowned-pier/the-lamprey-queen/previews/hero.png) | 4 |
-| bosses/03-drowned-pier/the-mooring-party | [the-mooring-party](bosses/03-drowned-pier/the-mooring-party/glb/the-mooring-party.glb) | 2653 | 2026-12-25 10:15 | [picture](bosses/03-drowned-pier/the-mooring-party/previews/hero.png) | 1 |
+| bosses/03-drowned-pier/the-mooring-party | [the-mooring-party](bosses/03-drowned-pier/the-mooring-party/glb/the-mooring-party.glb) | 2639 | 2026-12-25 10:24 | [picture](bosses/03-drowned-pier/the-mooring-party/previews/hero.png) | 2 |
 | bosses/03-drowned-pier/the-pier-king | [the-pier-king](bosses/03-drowned-pier/the-pier-king/glb/the-pier-king.glb) | 2627 | 2026-12-25 03:10 | [picture](bosses/03-drowned-pier/the-pier-king/previews/hero.png) | 4 |
 | bosses/04-ink-show/handshadow | [handshadow](bosses/04-ink-show/handshadow/glb/handshadow.glb) | 2048 | 2026-12-25 06:00 | [picture](bosses/04-ink-show/handshadow/previews/hero.png) | 3 |
 | bosses/04-ink-show/ten-in-one | [ten-in-one](bosses/04-ink-show/ten-in-one/glb/ten-in-one.glb) | 1987 | 2026-12-25 05:39 | [picture](bosses/04-ink-show/ten-in-one/previews/hero.png) | 1 |
@@ -62,7 +62,7 @@
 | hounds/05-frostbite-menagerie/cagebreaker | [cagebreaker](hounds/05-frostbite-menagerie/cagebreaker/glb/cagebreaker.glb) | 866 | 2026-12-25 08:59 | [picture](hounds/05-frostbite-menagerie/cagebreaker/previews/hero.png) | 5 |
 | hounds/05-frostbite-menagerie/glacier | [glacier](hounds/05-frostbite-menagerie/glacier/glb/glacier.glb) | 1965 | 2026-12-25 09:30 | [picture](hounds/05-frostbite-menagerie/glacier/previews/hero.png) | 2 |
 | hounds/05-frostbite-menagerie/rimeback | [rimeback](hounds/05-frostbite-menagerie/rimeback/glb/rimeback.glb) | 1903 | 2026-12-25 08:53 | [picture](hounds/05-frostbite-menagerie/rimeback/previews/hero.png) | 5 |
-| hounds/05-frostbite-menagerie/snowmaul | [snowmaul](hounds/05-frostbite-menagerie/snowmaul/glb/snowmaul.glb) | 905 | 2026-12-25 10:15 | [picture](hounds/05-frostbite-menagerie/snowmaul/previews/hero.png) | 2 |
+| hounds/05-frostbite-menagerie/snowmaul | [snowmaul](hounds/05-frostbite-menagerie/snowmaul/glb/snowmaul.glb) | 910 | 2026-12-25 10:23 | [picture](hounds/05-frostbite-menagerie/snowmaul/previews/hero.png) | 3 |
 | props | [arena_gate](props/glb/arena_gate.glb) | 467 | 2026-12-24 14:58 | [picture](props/previews/arena_gate.png) | 0 |
 | props | [barricade_frame](props/glb/barricade_frame.glb) | 120 | 2026-12-24 12:57 | [picture](props/previews/barricade_frame.png) | 0 |
 | props | [board_a](props/glb/board_a.glb) | 49 | 2026-12-24 12:57 | [picture](props/previews/board_a.png) | 0 |
