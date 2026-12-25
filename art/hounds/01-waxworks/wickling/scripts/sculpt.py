@@ -95,8 +95,8 @@ def make():
     base = o + v(0, .02, .50) * u; z0, z1 = float(base[2]), 5.36; zm = z0 + (z1 - z0) * .52
     lean = lambda z: (lambda t: np.stack([.10 * np.sin(t * 2.6) - .16 * t * t, base[1] - .10 * t, z * 0], -1))((z - z0) / (z1 - z0)); mid = lean(np.array([zm]))[0] + [0, 0, zm]; top = lean(np.array([z1]))[0] + [0, 0, z1]
     rad = lambda z: .60 - .10 * np.clip((z - z0) / (z1 - z0), 0, 1)
-    rig.add("Candle", "Head", base, limits=dict(x=(-50, 40), y=(-20, 20), z=(-60, 60)), r=.42, dangle=dict(stiff=2.1, damp=.16, hang=0, max=13))
-    rig.add("CandleTop", "Candle", mid, limits=dict(x=(-60, 45), y=(-20, 20), z=(-80, 80)), r=.40, dangle=dict(stiff=1.7, damp=.14, hang=0, max=16))
+    rig.add("Candle", "Head", base, limits=dict(x=(-50, 40), y=(-20, 20), z=(-60, 60)), r=.42, dangle=dict(stiff=2.1, damp=.16, hang=0, max=13, clear=False))
+    rig.add("CandleTop", "Candle", mid, limits=dict(x=(-60, 45), y=(-20, 20), z=(-80, 80)), r=.40, dangle=dict(stiff=1.7, damp=.14, hang=0, max=16, clear=False))
     rig.add("Flame", "CandleTop", top + [0, 0, .10], part="Glow_Flame", limits=dict(x=(-80, 80), y=(-20, 20), z=(-100, 100)), r=.1, dangle=dict(stiff=1.6, damp=.25, hang=0, max=26), open=True, level=True)
 
     st = style("waxworks", wire=("metal", dict(base="#77675a", shine="#d8c6a8", dark="#2a211c", rusty=.5)))
@@ -108,7 +108,7 @@ def make():
     ivory = soft_wax("#ecd6a2", "#a86c2a", "#fff2d0", .45, 2.6, 1, .10); honey = soft_wax("#d8922c", "#7c3d0c", "#f4c469", .55, 3.2, 2); soot = soft_wax("#4b362b", "#1c110c", "#8a6b53", .7, 3.0, 3); candle = lit(soft_wax("#dc9a34", "#8a4a10", "#f8d182", .60, 3.6, 4))
 
     cr = Creature("Wickling", rig, st, asym="its LEFT eye is sealed under a run of wax; its RIGHT ear is a bare wire loop",
-                  clips=dict(walk=dict(pace=1.75, sway=1.9, bob=1.4, stride=1.0, lift=.80, head=2, jaw=-10), bite=bite, howl=dict(up=10, up_head=13, crouch=1.3, gape=48, pace=1.3), death=death), hero=dict(clip="bite", t=.9, yaw=33, pitch=4, glow=.75, light=1.3, size=(720, 760)))
+                  clips=dict(walk=dict(pace=1.75, sway=1.9, bob=1.4, stride=1.0, lift=.80, head=2, jaw=-10), bite=bite, howl=dict(up=10, up_head=13, crouch=1.3, gape=48, pace=1.3), death=death), hero=dict(clip="bite", t=.9, yaw=33, pitch=4, light=1.3, size=(720, 760)))
 
     # ------------------------------------------------------------ body: slumped rolls that spread towards the floor
     roll = lambda P, y, z, R, r, tilt, sx=1.0: torus(P, (0, y, z), R, r, rot(90 + tilt, 0, 0), (sx, 1.0))
