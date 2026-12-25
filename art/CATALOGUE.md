@@ -1,6 +1,6 @@
 # Blender assets
 
-59 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
+60 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
 
 | Folder | Model | KB | Saved | Preview | Older versions |
 |---|---|---|---|---|---|
@@ -16,15 +16,16 @@
 | bosses/03-drowned-pier/the-capsized-belle | [the-capsized-belle](bosses/03-drowned-pier/the-capsized-belle/glb/the-capsized-belle.glb) | 2261 | 2026-12-25 02:34 | [picture](bosses/03-drowned-pier/the-capsized-belle/previews/hero.png) | 5 |
 | bosses/03-drowned-pier/the-lamprey-queen | [the-lamprey-queen](bosses/03-drowned-pier/the-lamprey-queen/glb/the-lamprey-queen.glb) | 2427 | 2026-12-25 02:46 | [picture](bosses/03-drowned-pier/the-lamprey-queen/previews/hero.png) | 3 |
 | bosses/03-drowned-pier/the-pier-king | [the-pier-king](bosses/03-drowned-pier/the-pier-king/glb/the-pier-king.glb) | 2627 | 2026-12-25 03:10 | [picture](bosses/03-drowned-pier/the-pier-king/previews/hero.png) | 4 |
+| bosses/04-ink-show/the-walking-mural | [the-walking-mural](bosses/04-ink-show/the-walking-mural/glb/the-walking-mural.glb) | 1925 | 2026-12-25 04:24 | [picture](bosses/04-ink-show/the-walking-mural/previews/hero.png) | 0 |
 | bosses/humanoid | [boss_ottokar](bosses/humanoid/glb/boss_ottokar.glb) | 2274 | 2026-12-24 15:55 | [picture](bosses/humanoid/previews/boss_ottokar_hero.png) | 1 |
 | bosses/machine | [grand_cacophony](bosses/machine/glb/grand_cacophony.glb) | 1927 | 2026-12-24 15:14 | [picture](bosses/machine/previews/grand_cacophony_hero.png) | 0 |
 | hounds | [hound_cinderjowl](hounds/glb/hound_cinderjowl.glb) | 752 | 2026-12-24 14:55 | [picture](hounds/previews/hound_cinderjowl_hero.png) | 0 |
 | hounds | [hound_doublebill](hounds/glb/hound_doublebill.glb) | 801 | 2026-12-24 16:01 | [picture](hounds/previews/hound_doublebill_hero.png) | 0 |
 | hounds | [hound_stakejaw](hounds/glb/hound_stakejaw.glb) | 738 | 2026-12-24 14:56 | [picture](hounds/previews/hound_stakejaw_hero.png) | 0 |
 | hounds/01-waxworks/curtainhide | [curtainhide](hounds/01-waxworks/curtainhide/glb/curtainhide.glb) | 826 | 2026-12-24 17:54 | [picture](hounds/01-waxworks/curtainhide/previews/hero.png) | 5 |
-| hounds/01-waxworks/tallowmaw | [tallowmaw](hounds/01-waxworks/tallowmaw/glb/tallowmaw.glb) | 677 | 2026-12-24 17:07 | [picture](hounds/01-waxworks/tallowmaw/previews/hero.png) | 11 |
+| hounds/01-waxworks/tallowmaw | [tallowmaw](hounds/01-waxworks/tallowmaw/glb/tallowmaw.glb) | 1611 | 2026-12-25 04:38 | [picture](hounds/01-waxworks/tallowmaw/previews/hero.png) | 12 |
 | hounds/01-waxworks/twinwick | [twinwick](hounds/01-waxworks/twinwick/glb/twinwick.glb) | 741 | 2026-12-24 19:07 | [picture](hounds/01-waxworks/twinwick/previews/hero.png) | 9 |
-| hounds/01-waxworks/wickling | [wickling](hounds/01-waxworks/wickling/glb/wickling.glb) | 631 | 2026-12-25 04:19 | [picture](hounds/01-waxworks/wickling/previews/hero.png) | 6 |
+| hounds/01-waxworks/wickling | [wickling](hounds/01-waxworks/wickling/glb/wickling.glb) | 631 | 2026-12-25 04:19 | [picture](hounds/01-waxworks/wickling/previews/hero.png) | 8 |
 | hounds/02-clockwork-toybox/boltpup | [boltpup](hounds/02-clockwork-toybox/boltpup/glb/boltpup.glb) | 742 | 2026-12-24 22:54 | [picture](hounds/02-clockwork-toybox/boltpup/previews/hero.png) | 3 |
 | hounds/02-clockwork-toybox/keywound | [keywound](hounds/02-clockwork-toybox/keywound/glb/keywound.glb) | 721 | 2026-12-24 21:41 | [picture](hounds/02-clockwork-toybox/keywound/previews/hero.png) | 3 |
 | hounds/02-clockwork-toybox/pull-along | [pull-along](hounds/02-clockwork-toybox/pull-along/glb/pull-along.glb) | 812 | 2026-12-24 22:51 | [picture](hounds/02-clockwork-toybox/pull-along/previews/hero.png) | 6 |
@@ -33,7 +34,7 @@
 | hounds/03-drowned-pier/clamjaw | [clamjaw](hounds/03-drowned-pier/clamjaw/glb/clamjaw.glb) | 776 | 2026-12-25 04:06 | [picture](hounds/03-drowned-pier/clamjaw/previews/hero.png) | 8 |
 | hounds/03-drowned-pier/kelpback | [kelpback](hounds/03-drowned-pier/kelpback/glb/kelpback.glb) | 1990 | 2026-12-25 03:31 | [picture](hounds/03-drowned-pier/kelpback/previews/hero.png) | 5 |
 | hounds/03-drowned-pier/lanternlure | [lanternlure](hounds/03-drowned-pier/lanternlure/glb/lanternlure.glb) | 796 | 2026-12-25 02:57 | [picture](hounds/03-drowned-pier/lanternlure/previews/hero.png) | 2 |
-| hounds/04-ink-show/posterhound | [posterhound](hounds/04-ink-show/posterhound/glb/posterhound.glb) | 497 | 2026-12-25 04:17 | [picture](hounds/04-ink-show/posterhound/previews/hero.png) | 0 |
+| hounds/04-ink-show/posterhound | [posterhound](hounds/04-ink-show/posterhound/glb/posterhound.glb) | 539 | 2026-12-25 04:34 | [picture](hounds/04-ink-show/posterhound/previews/hero.png) | 4 |
 | props | [arena_gate](props/glb/arena_gate.glb) | 467 | 2026-12-24 14:58 | [picture](props/previews/arena_gate.png) | 0 |
 | props | [barricade_frame](props/glb/barricade_frame.glb) | 120 | 2026-12-24 12:57 | [picture](props/previews/barricade_frame.png) | 0 |
 | props | [board_a](props/glb/board_a.glb) | 49 | 2026-12-24 12:57 | [picture](props/previews/board_a.png) | 0 |
