@@ -57,7 +57,7 @@ def make():
     rig = build_rig()
     st = style("waxworks", pal=dict(hot="#fff2a0", mid="#ffc42a", cool="#f28a10"))
     cr = Creature("Mother Tallow", rig, st, asym="one brass hoop earring, on her RIGHT; the taper of hair leans to her LEFT",
-                  clips=dict(walk=dict(pace=1.25), slam=None, sweep=rake, rap=rap, gaze=gaze), hero=dict(clip="gaze", t=2.2, yaw=-34, pitch=3, attack="gaze", glow=.55))
+                  clips=dict(walk=dict(pace=1.25), slam=None, sweep=rake, rap=rap, gaze=gaze), hero=dict(clip="gaze", t=2.2, yaw=-34, pitch=3, attack="gaze"))
     wx = lambda kind=IVORY, **kw: waxy(**{**kind, **kw}); brass = ("verdigris", dict(base="#ad8234", green="#5d8468", dark="#3a2709", shine="#f8dd94", amount=.18)); PL = lambda r_, a, z: v(r_ * np.cos(np.radians(a)), r_ * np.sin(np.radians(a)), z)
 
     # ---- the table and its cloth
