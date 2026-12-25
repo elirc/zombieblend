@@ -112,9 +112,10 @@ def ring(S, rig):
     D = heading([(0, (.1, -1, -.3)), (.9, (.15, -1, -.25)), (up, (-.25, -1, -.22)), (2.14, (.62, -.80, -.34)), (2.28, (1, .05, -.36)), (hit, (.70, .75, -.36)), (2.56, (-.05, 1, -.36)), (2.70, (-.78, .66, -.35)), (end, (-1.0, .05, -.36)), (3.4, (-.96, -.20, -.4))]); lag = .015
 
     def guide(t): return (lambda k: D(t - lag * k)), float(key(t, [(1.1, 0), (up, .35), (2.15, .92), (end + .05, .85), (end + .7, 0)])[0])
-    A_, miss = bake(rig, "ring", T, dense(T, (0, up, hit, end, T)), lambda t: S.pose(t, B, R, L, beard=[(0, 6), (up, 30), (hit, 12), (T, 6)], darts=([(0, 0), (up, -10), (hit, 8), (T, 0)], [(0, 0), (up, 10), (end, -10), (T, 0)])), step_(rig, -1, (-.5, .75, 0), .25, .85, 4.2, 5.0), guard="trunk", windUpEnds=up, hitTime=hit, hitWindow=[2.18, end], events=[dict(t=0.0, name="WindUp"), dict(t=up, name="Swing"), dict(t=end, name="SwingEnd"), dict(t=T, name="Recovered")])
+    A_, miss = bake(rig, "ring", T, dense(T, (0, up, hit, end, T)), lambda t: S.pose(t, B, R, L, beard=[(0, 6), (up, 30), (hit, 12), (T, 6)], darts=([(0, 0), (up, -10), (hit, 8), (T, 0)], [(0, 0), (up, 10), (end, -10), (T, 0)])), step_(rig, -1, (-.5, .75, 0), .25, .85, 4.2, 5.0), guard="trunk", windUpEnds=up, hitTime=hit, hitWindow=[2.26, 2.55], events=[dict(t=0.0, name="WindUp"), dict(t=up, name="Swing"), dict(t=end, name="SwingEnd"), dict(t=T, name="Recovered")])
     if miss > .02: print("   note: ring: a leg is %.2f short" % miss)
-    A_ = finish(rig, A_, guide, up, hit); return motion.mark_hit(rig, A_, hit, ["Whip%d" % i for i in range(3, 14)], path=True)
+    A_ = finish(rig, A_, guide, up, hit); w_ = ["Whip%d" % i for i in range(3, 14)]
+    motion.mark_hit(rig, A_, hit, w_, path=True); return motion.second_hit(rig, A_, 2.68, w_, window=(2.55, end), path=True)      # one circle cannot cover the whole sweep: the first is the ground on his right, the second the ground on his left
 
 
 def bow(S, rig):
