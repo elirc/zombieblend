@@ -148,6 +148,7 @@ def publish(everything=False, place=None):
     for paths, what in jobs:
         changed |= commit(paths, what, quiet)
     changed |= commit(["art/kit"], "creature toolkit", True)
+    changed |= commit(["art/kit-next"], "next creature toolkit", True)
     changed |= commit(["docs", "tools"], "project docs and tools", quiet)
     if changed:
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "catalogue_assets.py")], cwd=ROOT, capture_output=True)
