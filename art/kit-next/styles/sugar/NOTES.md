@@ -61,7 +61,7 @@ These settings passed `precheck` on rough stand-ins. Start from them.
 | Slow Molasses | `S.hauler(height=10.5)` | Walk and death come with the rig; add `clips=dict(slam=dict(arm="Both"))`. Skirt is the treacle lump he drags |
 | The Cracknel Twins | `S.twins(height=12)` | LowerTorso and UpperTorso: `pane` with two bodies of capsules, joined by `smin`. The backward man is on their LEFT. The second arms and legs end in `2`; his eyes are `Glow_BackEyes`. `sweep=dict(arm="Right")` strikes in front |
 
-`cakestand` and `twins` have only been checked on drafts, not built in Blender yet. The other three rigs passed `kit.sh all`.
+All five rigs have been through Blender, the export and the final checks on rough stand-ins.
 
 ## Traps
 

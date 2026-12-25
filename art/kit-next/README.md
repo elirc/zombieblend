@@ -229,6 +229,9 @@ Seat a rider with `upper_body(rig, "Root", (0, .8, 6.5), 9.5, 1.6, 4, prefix="Ri
 | `patchwork` | `flails` | three swinging links after each hand | slam |
 | `patchwork` | `crane` | four legs, boom, chain and a claw that opens | slam, sweep |
 
+With nothing but the starter flesh on them these rigs fail the precheck, and pass once their real shapes are on: `pulled`, `twins`, `stick` (it has no cane yet), `treadle` (its iron legs must reach the floor), and `crane` until you write `kind="boss"`. The other bosses only ask for a weak spot.
+The `sugar` and `mirrors` rigs have been through Blender and the final checks on rough stand-ins. `arrow`, `booth`, `sitter`, `slack`, `treadle`, `flails` and `crane` have only passed the precheck, so build early and look at `clips.png`.
+
 `styles.patchwork.long_ears(rig)` and `gullet(rig)` add ears down to the floor and a throat to any dog.
 A rig's own clips are there by themselves; you need not name them. `clips={"walk": dict(pace=1.2)}` changes the settings of such a clip, a function of your own replaces it, and `None` leaves it out.
 
