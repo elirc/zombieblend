@@ -83,8 +83,8 @@ def shear(card, spine, edge_v, seed=0, hub=(0, 0), loop_v=None, up=1):
     def paint(P, N, c):
         a, b = card.ab(P); d = card.rim(a, b); s = dry(P, card.u, seed + 2); col = tint(P, "#dccb9f") * (.86 + .22 * fbm(P, 2.0, seed, 2))[:, None]; back = np.abs(np.interp(a, su, sv).astype(F) - b); cutting = (b - edge_v) * up
         col = mix(col, hx("#f3e9cd"), on(cutting - .055) * .9); col = mix(col, hx(BLACK), on(np.abs(cutting - .062) - .008) * .85)                 # the ground bevel and the line behind it
-        col = mix(col, hx("#8a7650"), step(.50, .68, s) * .45 * (cutting > .07)); lac = step(-.10, .12, s - .45 + (.95 - a) * .95) * (cutting > .075); col = mix(col, hx(BLACK) * 1.1, lac * (a > -.6) * .96)
-        col = mix(col, hx(BLACK), on(back - .035 - .03 * s) * (a > .3) * .95); col = mix(col, hx(RED), on(np.abs(back - .10) - .010) * (a > .75) * (a < 2.3) * (1 - lac) * .95)
+        col = mix(col, hx("#8a7650"), step(.50, .68, s) * .45 * (cutting > .07)); lac = step(-.10, .12, s - .45 + (.80 - a) * 1.15) * (cutting > .075); col = mix(col, hx(BLACK) * 1.1, lac * (a > -.6) * .96)
+        col = mix(col, hx(BLACK), on(back - .035 - .03 * s) * (a > .3) * .95); col = mix(col, hx(RED), on(np.abs(back - .10) - .010) * (a > .75) * (a < 1.7) * (1 - lac) * .95)
         if loop_v is not None:
             t = on(b - loop_v, .012); red = tint(P, RED) * (.78 + .4 * fbm(P, 2.4, seed + 4, 2))[:, None]; red = mix(red, hx(PALE), on(np.abs(d - .045) - .011, .010) * .7); col = mix(col, red, t)
         col = mix(col, hx(PALE), on(d - .012 - .012 * noise(P, 7, seed + 8), .010) * .7); return np.where((np.abs(N @ card.n.astype(F)) < .6)[:, None], hx(PALE) * (.84 + .2 * noise(P, 9, seed))[:, None], col)
