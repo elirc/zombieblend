@@ -15,7 +15,7 @@
 | bosses/02-clockwork-toybox/the-drum-major | [the-drum-major](bosses/02-clockwork-toybox/the-drum-major/glb/the-drum-major.glb) | 2397 | 2026-12-24 23:55 | [picture](bosses/02-clockwork-toybox/the-drum-major/previews/hero.png) | 4 |
 | bosses/03-drowned-pier/captain-undertow | [captain-undertow](bosses/03-drowned-pier/captain-undertow/glb/captain-undertow.glb) | 2330 | 2026-12-25 03:42 | [picture](bosses/03-drowned-pier/captain-undertow/previews/hero.png) | 3 |
 | bosses/03-drowned-pier/the-capsized-belle | [the-capsized-belle](bosses/03-drowned-pier/the-capsized-belle/glb/the-capsized-belle.glb) | 2261 | 2026-12-25 02:34 | [picture](bosses/03-drowned-pier/the-capsized-belle/previews/hero.png) | 5 |
-| bosses/03-drowned-pier/the-lamprey-queen | [the-lamprey-queen](bosses/03-drowned-pier/the-lamprey-queen/glb/the-lamprey-queen.glb) | 2427 | 2026-12-25 02:46 | [picture](bosses/03-drowned-pier/the-lamprey-queen/previews/hero.png) | 3 |
+| bosses/03-drowned-pier/the-lamprey-queen | [the-lamprey-queen](bosses/03-drowned-pier/the-lamprey-queen/glb/the-lamprey-queen.glb) | 2497 | 2026-12-25 05:10 | [picture](bosses/03-drowned-pier/the-lamprey-queen/previews/hero.png) | 4 |
 | bosses/03-drowned-pier/the-pier-king | [the-pier-king](bosses/03-drowned-pier/the-pier-king/glb/the-pier-king.glb) | 2627 | 2026-12-25 03:10 | [picture](bosses/03-drowned-pier/the-pier-king/previews/hero.png) | 4 |
 | bosses/04-ink-show/the-paper-ringmaster | [the-paper-ringmaster](bosses/04-ink-show/the-paper-ringmaster/glb/the-paper-ringmaster.glb) | 1931 | 2026-12-25 05:04 | none | 0 |
 | bosses/04-ink-show/the-walking-mural | [the-walking-mural](bosses/04-ink-show/the-walking-mural/glb/the-walking-mural.glb) | 1988 | 2026-12-25 05:02 | [picture](bosses/04-ink-show/the-walking-mural/previews/hero.png) | 4 |
@@ -24,7 +24,7 @@
 | hounds | [hound_cinderjowl](hounds/glb/hound_cinderjowl.glb) | 752 | 2026-12-24 14:55 | [picture](hounds/previews/hound_cinderjowl_hero.png) | 0 |
 | hounds | [hound_doublebill](hounds/glb/hound_doublebill.glb) | 801 | 2026-12-24 16:01 | [picture](hounds/previews/hound_doublebill_hero.png) | 0 |
 | hounds | [hound_stakejaw](hounds/glb/hound_stakejaw.glb) | 738 | 2026-12-24 14:56 | [picture](hounds/previews/hound_stakejaw_hero.png) | 0 |
-| hounds/01-waxworks/curtainhide | [curtainhide](hounds/01-waxworks/curtainhide/glb/curtainhide.glb) | 1781 | 2026-12-25 04:44 | [picture](hounds/01-waxworks/curtainhide/previews/hero.png) | 6 |
+| hounds/01-waxworks/curtainhide | [curtainhide](hounds/01-waxworks/curtainhide/glb/curtainhide.glb) | 1785 | 2026-12-25 05:06 | [picture](hounds/01-waxworks/curtainhide/previews/hero.png) | 7 |
 | hounds/01-waxworks/tallowmaw | [tallowmaw](hounds/01-waxworks/tallowmaw/glb/tallowmaw.glb) | 1611 | 2026-12-25 04:38 | [picture](hounds/01-waxworks/tallowmaw/previews/hero.png) | 12 |
 | hounds/01-waxworks/twinwick | [twinwick](hounds/01-waxworks/twinwick/glb/twinwick.glb) | 746 | 2026-12-25 04:48 | [picture](hounds/01-waxworks/twinwick/previews/hero.png) | 10 |
 | hounds/01-waxworks/wickling | [wickling](hounds/01-waxworks/wickling/glb/wickling.glb) | 631 | 2026-12-25 04:19 | [picture](hounds/01-waxworks/wickling/previews/hero.png) | 8 |
@@ -32,7 +32,7 @@
 | hounds/02-clockwork-toybox/keywound | [keywound](hounds/02-clockwork-toybox/keywound/glb/keywound.glb) | 721 | 2026-12-24 21:41 | [picture](hounds/02-clockwork-toybox/keywound/previews/hero.png) | 3 |
 | hounds/02-clockwork-toybox/pull-along | [pull-along](hounds/02-clockwork-toybox/pull-along/glb/pull-along.glb) | 1836 | 2026-12-25 04:57 | [picture](hounds/02-clockwork-toybox/pull-along/previews/hero.png) | 7 |
 | hounds/02-clockwork-toybox/springjaw | [springjaw](hounds/02-clockwork-toybox/springjaw/glb/springjaw.glb) | 1717 | 2026-12-25 04:52 | [picture](hounds/02-clockwork-toybox/springjaw/previews/hero.png) | 4 |
-| hounds/03-drowned-pier/barnacle-bruiser | [barnacle-bruiser](hounds/03-drowned-pier/barnacle-bruiser/glb/barnacle-bruiser.glb) | 1980 | 2026-12-25 05:04 | [picture](hounds/03-drowned-pier/barnacle-bruiser/previews/hero.png) | 12 |
+| hounds/03-drowned-pier/barnacle-bruiser | [barnacle-bruiser](hounds/03-drowned-pier/barnacle-bruiser/glb/barnacle-bruiser.glb) | 1983 | 2026-12-25 05:10 | [picture](hounds/03-drowned-pier/barnacle-bruiser/previews/hero.png) | 13 |
 | hounds/03-drowned-pier/clamjaw | [clamjaw](hounds/03-drowned-pier/clamjaw/glb/clamjaw.glb) | 776 | 2026-12-25 04:06 | [picture](hounds/03-drowned-pier/clamjaw/previews/hero.png) | 8 |
 | hounds/03-drowned-pier/kelpback | [kelpback](hounds/03-drowned-pier/kelpback/glb/kelpback.glb) | 1990 | 2026-12-25 03:31 | [picture](hounds/03-drowned-pier/kelpback/previews/hero.png) | 5 |
 | hounds/03-drowned-pier/lanternlure | [lanternlure](hounds/03-drowned-pier/lanternlure/glb/lanternlure.glb) | 796 | 2026-12-25 02:57 | [picture](hounds/03-drowned-pier/lanternlure/previews/hero.png) | 2 |
