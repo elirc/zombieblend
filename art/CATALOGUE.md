@@ -10,7 +10,7 @@
 | bosses/01-waxworks/the-unfinished | [the-unfinished](bosses/01-waxworks/the-unfinished/glb/the-unfinished.glb) | 2268 | 2026-12-24 17:39 | [picture](bosses/01-waxworks/the-unfinished/previews/hero.png) | 3 |
 | bosses/02-clockwork-toybox/jack-colossus | [jack-colossus](bosses/02-clockwork-toybox/jack-colossus/glb/jack-colossus.glb) | 2639 | 2026-12-24 21:46 | [picture](bosses/02-clockwork-toybox/jack-colossus/previews/hero.png) | 3 |
 | bosses/02-clockwork-toybox/old-crossbar | [old-crossbar](bosses/02-clockwork-toybox/old-crossbar/glb/old-crossbar.glb) | 2372 | 2026-12-24 22:26 | [picture](bosses/02-clockwork-toybox/old-crossbar/previews/hero.png) | 3 |
-| bosses/02-clockwork-toybox/the-brass-rider | [the-brass-rider](bosses/02-clockwork-toybox/the-brass-rider/glb/the-brass-rider.glb) | 2613 | 2026-12-24 21:48 | [picture](bosses/02-clockwork-toybox/the-brass-rider/previews/hero.png) | 4 |
+| bosses/02-clockwork-toybox/the-brass-rider | [the-brass-rider](bosses/02-clockwork-toybox/the-brass-rider/glb/the-brass-rider.glb) | 2612 | 2026-12-24 23:17 | [picture](bosses/02-clockwork-toybox/the-brass-rider/previews/hero.png) | 5 |
 | bosses/02-clockwork-toybox/the-drum-major | [the-drum-major](bosses/02-clockwork-toybox/the-drum-major/glb/the-drum-major.glb) | 2397 | 2026-12-24 22:19 | [picture](bosses/02-clockwork-toybox/the-drum-major/previews/hero.png) | 3 |
 | bosses/humanoid | [boss_ottokar](bosses/humanoid/glb/boss_ottokar.glb) | 2274 | 2026-12-24 15:55 | [picture](bosses/humanoid/previews/boss_ottokar_hero.png) | 1 |
 | bosses/machine | [grand_cacophony](bosses/machine/glb/grand_cacophony.glb) | 1927 | 2026-12-24 15:14 | [picture](bosses/machine/previews/grand_cacophony_hero.png) | 0 |
