@@ -68,9 +68,9 @@ def make():
     rig.limit("Neck", x=(-92, 80)).limit("Head", x=(-60, 82))
     S, u, o = rig.size["shoulder"], rig.size["head"], rig.at("Head"); st = style("waxworks", look=Look(ao=.40, cav=.12, edge=.12, top=.16, cool=(1.04, .94, .82), relief=.6)); T = lambda x, y, z: o + v(x, y, z) * u
     sway = lambda stiff, mx, hang=.55: dict(stiff=stiff, damp=.22, hang=hang, max=mx); bar = T(0, -.02, .64)
-    rig.add("Mane", "Neck", (0, 3.2, 7.9), limits=dict(x=(-80, 80), y=(-20, 20), z=(-30, 30)), r=.4, open=True, dangle=dict(stiff=1.2, damp=.5, hang=.5, max=50))
+    rig.add("Mane", "Neck", (0, 3.2, 7.9), limits=dict(x=(-80, 80), y=(-20, 20), z=(-30, 30)), r=.4, open=True, dangle=dict(stiff=1.2, damp=.5, hang=.5, max=50, clear=False))      # clear=False on the mane and ears: they hang against the head and neck, so turning them outwards would lift them like wings
     for s, n in ((-1, "Left"), (1, "Right")):
-        rig.add(n + "Ear", "Head", bar + v(s * 1.42, 0, -.08), limits=dict(x=(-88, 80), y=(-20, 20), z=(-45, 45)), r=.16, open=True, dangle=sway(1.1, 55, .7))
+        rig.add(n + "Ear", "Head", bar + v(s * 1.42, 0, -.08), limits=dict(x=(-88, 80), y=(-20, 20), z=(-45, 45)), r=.16, open=True, dangle=dict(sway(1.1, 55, .7), clear=False))
         for k, par in (("FrontDrape", "Root"), ("MidDrape", "Root"), ("RearDrape", "Spine")): rig.add(n + k, par, (s * 2, 0, 5), limits=dict(x=(-60, 60), y=(-20, 20), z=(-75, 75)), r=.10, dangle=sway(.8, 16, .08))      # moved to the top of the finished curtain below
     cr = Creature("Curtainhide", rig, st, asym="the drape on its LEFT flank is tied back with a rope, showing lit footlights inside", clips=dict(walk=dict(pace=1.55, stride=.95, neck=-2, head=-10, jaw=-16), bite=bite, howl=dict(pace=1.4, neck=-2, up=20, up_head=34, gape=46), death=death), hero=dict(clip="walk", t=.2, yaw=-58, pitch=3, light=1.12, attack="bite"))
     ivory = soft_wax("#e2cd98", "#8a531f", "#f8edcb", .55, 2.4, 1); tallow = soft_wax("#cf9f50", "#6d3c14", "#f0d290", .55, 2.4, 2); red = soft_wax("#8a2c22", "#34100c", "#b8553c", .35, 2.0, 3, .12, .35); amber = soft_wax("#b67831", "#4a230b", "#e3b264", .55, 2.4, 7); dark_ = soft_wax("#6b3a1a", "#23100a", "#8d5a34", .4, 2.4, 4); under_ = hanging(dark_, tallow, 2.8, 1.2); dark = soft_wax("#3d2115", "#160a07", "#7a5038", .4, 2.4, 4); gold = soft_wax("#e8b04a", "#9a5a1c", "#ffe29a", .3, 3, 5, .15, .3); face = over(soft_wax("#ecd9a8", "#b06a2c", "#fbf1d2", .30, 2.0, 6), lambda P, N, c, col: mix(col, H("#4a1f0c"), step(.20, .11, length((sym(P) - T(.28, .83, .11)) / F(u))) * .9))
@@ -122,6 +122,7 @@ def make():
     def backdrop(P, N, c):
         d = np.hypot((P[:, 1] - stage[1]) / .95, (P[:, 2] - (stage[2] - .75)) / 1.7); return mix(mix(fillcol(P, "#ffe08a"), H("#ff9322"), step(.18, .50, d)), H("#8f1f08"), step(.50, 1.05, d))
     backdrop.lit = 1.0; cr.add("Glow_Stage", lambda P: smax(ellipsoid(P, stage + v(.72, 0, 0), (.80, .95, 1.0)), (stage[0] + .62) - P[:, 0], .04), backdrop, on="Chest", tris=56)
+    cr.add("Chest", mesh.box((-1.22, .05, 2.65), (1.86, 1.56, .18)), ("plain", dict(base="#5a2f16", var=.15)))      # the stage floor: carries the footlights and runs back into the chest
     for y, h in ((-.42, .34), (.06, .46), (.52, .30)):
         c = np.array([stage[0] - .10, y, 2.72]); cr.add("Chest", mesh.rod(c, c + (0, 0, h), .16, .14, 5), ("plain", dict(base="#ffeab8", var=.1))); w = c + (0, 0, h - .02); cr.add("Glow_Stage", mesh.lathe(w, w + (0, 0, .56), [(0, 0), (.28, .13), (1, 0)], 4), ("flamepaint", dict(z0=float(w[2]), z1=float(w[2] + .56), hot="#fff3c0", mid="#ffc040", cool="#ff7a1c")))
 
