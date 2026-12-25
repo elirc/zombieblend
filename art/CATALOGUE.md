@@ -1,6 +1,6 @@
 # Blender assets
 
-88 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
+90 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
 
 | Folder | Model | KB | Saved | Preview | Older versions |
 |---|---|---|---|---|---|
@@ -29,9 +29,11 @@
 | bosses/03-drowned-pier/the-mooring-party | [the-mooring-party](bosses/03-drowned-pier/the-mooring-party/glb/the-mooring-party.glb) | 2639 | 2026-12-25 10:24 | [picture](bosses/03-drowned-pier/the-mooring-party/previews/hero.png) | 2 |
 | bosses/03-drowned-pier/the-pier-king | [the-pier-king](bosses/03-drowned-pier/the-pier-king/glb/the-pier-king.glb) | 2627 | 2026-12-25 03:10 | [picture](bosses/03-drowned-pier/the-pier-king/previews/hero.png) | 4 |
 | bosses/04-ink-show/handshadow | [handshadow](bosses/04-ink-show/handshadow/glb/handshadow.glb) | 2048 | 2026-12-25 06:00 | [picture](bosses/04-ink-show/handshadow/previews/hero.png) | 3 |
+| bosses/04-ink-show/tearstripe | [tearstripe](bosses/04-ink-show/tearstripe/glb/tearstripe.glb) | 1846 | 2026-12-25 10:25 | none | 0 |
 | bosses/04-ink-show/ten-in-one | [ten-in-one](bosses/04-ink-show/ten-in-one/glb/ten-in-one.glb) | 1987 | 2026-12-25 05:39 | [picture](bosses/04-ink-show/ten-in-one/previews/hero.png) | 1 |
 | bosses/04-ink-show/the-paper-ringmaster | [the-paper-ringmaster](bosses/04-ink-show/the-paper-ringmaster/glb/the-paper-ringmaster.glb) | 1928 | 2026-12-25 08:38 | [picture](bosses/04-ink-show/the-paper-ringmaster/previews/hero.png) | 4 |
 | bosses/04-ink-show/the-walking-mural | [the-walking-mural](bosses/04-ink-show/the-walking-mural/glb/the-walking-mural.glb) | 1984 | 2026-12-25 08:42 | [picture](bosses/04-ink-show/the-walking-mural/previews/hero.png) | 7 |
+| bosses/05-frostbite-menagerie/drifthorn | [drifthorn](bosses/05-frostbite-menagerie/drifthorn/glb/drifthorn.glb) | 2923 | 2026-12-25 10:25 | [picture](bosses/05-frostbite-menagerie/drifthorn/previews/hero.png) | 0 |
 | bosses/05-frostbite-menagerie/iceblock-ike | [iceblock-ike](bosses/05-frostbite-menagerie/iceblock-ike/glb/iceblock-ike.glb) | 2407 | 2026-12-25 09:37 | [picture](bosses/05-frostbite-menagerie/iceblock-ike/previews/hero.png) | 3 |
 | bosses/05-frostbite-menagerie/miss-coldcatch | [miss-coldcatch](bosses/05-frostbite-menagerie/miss-coldcatch/glb/miss-coldcatch.glb) | 2350 | 2026-12-25 09:45 | [picture](bosses/05-frostbite-menagerie/miss-coldcatch/previews/hero.png) | 2 |
 | bosses/05-frostbite-menagerie/old-two-step | [old-two-step](bosses/05-frostbite-menagerie/old-two-step/glb/old-two-step.glb) | 3232 | 2026-12-25 08:38 | [picture](bosses/05-frostbite-menagerie/old-two-step/previews/hero.png) | 4 |
