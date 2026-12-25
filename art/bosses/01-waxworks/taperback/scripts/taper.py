@@ -22,7 +22,7 @@ def mid(u): r = round_(u) + wob(u); a = angle(u); return W(r * math.cos(a), r * 
 
 def tail():
     """The two straight pieces after the last turn: they leave along the taper, then bend up like a real candle end."""
-    a = mid(TOP); d = unit(mid(TOP) - mid(TOP - .02)); d = unit(d + np.array([0, 0, .12])); b = a + d * .92; e = unit(d + np.array([0, 0, .75])); return [b, b + e * .95]
+    a = mid(TOP); d = unit(mid(TOP) - mid(TOP - .02)); d = unit(d + np.array([.25, 0, -.28])); b = a + d * 1.0; e = unit(d + np.array([.1, 0, .55])); return [b, b + e * 1.0]
 
 
 JOINTS = [mid(FREE + i / PER) for i in range(int(round((TOP - FREE) * PER)) + 1)] + tail()    # joints of the loose pieces, and the free end
