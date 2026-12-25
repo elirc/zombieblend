@@ -4,16 +4,16 @@ All 7 weapons and all 7 props (13 prop files, counting the perk colourways and t
 
 ## Look at these first
 
-1. `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\weapons\previews\weapons_lineup.png`
-2. `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\props\previews\props_lineup.png`
-3. `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\props\previews\perk_machines.png` (the four perks side by side)
+1. `art\weapons\previews\weapons_lineup.png`
+2. `art\props\previews\props_lineup.png`
+3. `art\props\previews\perk_machines.png` (the four perks side by side)
 
 Each weapon also has `<id>_side.png`, `<id>_fp.png` (behind and right of the gun) and `<id>_viewmodel.png` (roughly the in-game first-person angle) in `art\weapons\previews`. Each prop has `<name>.png` in `art\props\previews`, plus `lucky_dip_open.png` and `power_switch_swung.png`.
 
 ## Where the models are
 
-- Weapons: `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\weapons\glb\<id>.glb` with `<id>.json` beside it
-- Props: `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\props\glb\<name>.glb` with `<name>.json` beside it
+- Weapons: `art\weapons\glb\<id>.glb` with `<id>.json` beside it
+- Props: `art\props\glb\<name>.glb` with `<name>.json` beside it
 - Editable scenes: `art\weapons\blend\` and `art\props\blend\`. Source textures: `textures\` in each folder (also embedded in the GLBs).
 - To rebuild: `build_weapons.py` and `build_props.py` in each `scripts\` folder, run through `tools/run-blender.sh`.
 
