@@ -15,7 +15,10 @@ RJ = np.asarray(rot(OPEN, 0, 0), float); RT = np.asarray(rot(-BACK, 0, 0), float
 hd = lambda x, s, h: PIN + RJ @ A_(x, s, h)                      # a point of the closed jaw (s ahead of the pin, h above it), as it stands open
 tl = lambda x, u, d: TP + RT @ A_(x, -u, d)                      # a point of the flat tail (u behind the pivot, d above it), as it stands up
 wave = lambda y: .14 * np.sin((y - 4.4) * 1.35)                  # the mouth line runs in a slow curve, like a crocodile's
-EYE = (1.95, 1.08)
+EYE, EX = (1.95, 1.08), 2.13                                      # on the jaw (ahead of the pin, above it), and how far out the eyeball sits
+# an eye is a flat, slanting brow and a cornered cup behind the ball: seen in black it is a wedge with its point up and out, never a ball.  (x from the ball outwards, [(y, z) ...])
+BROW = [(-.50, [(.74, .02), (.62, .44), (-.60, .60), (-.52, .10)]), (.24, [(.78, .25), (.64, .74), (-.58, .92), (-.52, .20)]), (.72, [(.48, .50), (.40, .93), (-.56, 1.08), (-.48, .34)]), (1.18, [(-.06, 1.08), (-.10, 1.20), (-.50, 1.26), (-.46, 1.10)])]
+CUP = [(-.50, [(-.05, -.70), (-.32, -.64), (-.64, -.28), (-.66, .40), (-.05, .40)]), (.20, [(-.05, -.74), (-.32, -.68), (-.64, -.30), (-.66, .50), (-.05, .50)]), (.72, [(-.05, -.36), (-.30, -.34), (-.60, -.12), (-.62, .70), (-.05, .70)]), (1.02, [(-.12, .36), (-.25, .36), (-.54, .44), (-.55, 1.02), (-.14, 1.02)])]
 LEGS = {"RightFront": ((1.95, .95, 3.30), (3.42, 1.30, 2.62), (2.95, 1.00, .70)), "RightHind": ((1.95, -4.55, 3.30), (3.48, -4.25, 2.66), (3.0, -4.70, .70))}
 
 
@@ -76,8 +79,8 @@ def body(cr, p):
     for s in (1, -1):
         cr.add("Body", slab(ck, s * 1.70, s * 2.30, .10), milk(BLUE, lambda P, N: np.where((np.abs(np.hypot(P[:, 1] - 3.3, P[:, 2] - 4.55) - 1.22) < .06)[:, None], H(CREAM), H(BLUE)), seed=7, wear=.6), crease=30)
         cr.add("Body", M.lathe(PIN + A_(s * 2.20, 0, 0), PIN + A_(s * 2.62, 0, 0), [(0, 1.06), (.62, 1.06), (1, .92)], 6), p["brass"], crease=25)
-        cr.add("Weak_Pin", M.lathe(PIN + A_(s * 2.50, 0, 0), PIN + A_(s * 2.80, 0, 0), [(0, .80), (.55, .78), (1, .56)], 14), lamp(at=(3.3, 4.55), r=.95, seed=3), on="Body", crease=40)
-        cr.add("Body", M.box(PIN + A_(s * 2.80, 0, 0), (.14, .22, 1.36), .03, np.asarray(rot(24, 0, 0), float)), p["iron"], crease=20)
+        cr.add("Weak_Pin", M.lathe(PIN + A_(s * 2.50, 0, 0), PIN + A_(s * 2.80, 0, 0), [(0, .80), (.72, .80), (1, .70)], 14), lamp(at=(3.3, 4.55), r=.95, seed=3), on="Body", crease=40)
+        cr.add("Body", M.box(PIN + A_(s * 2.74, 0, 0), (.18, .34, 1.55), .03, np.asarray(rot(52, 0, 0), float)), p["iron"], crease=20)
     cr.add("Weak_Pin", M.rod(PIN - A_(2.45, 0, 0), PIN + A_(2.45, 0, 0), .78, n=14), pin_glow(PIN), on="Body", crease=40)
     # a split in the LEFT flank with the light behind it, clamped by three iron staples
     y0, z0, x0 = -1.65, 3.28, 2.36; up, dn = [(1.20, .02), (.95, .15), (.62, .10), (.40, .27), (.05, .17), (-.25, .31), (-.55, .16), (-.85, .24), (-1.22, .05)], [(-.92, -.10), (-.62, -.24), (-.30, -.13), (.0, -.28), (.34, -.14), (.66, -.25), (.95, -.08)]; ol = [(y0 + a, z0 + b + .10 * a) for a, b in up + dn]
@@ -104,25 +107,26 @@ def body(cr, p):
 
 # ---------------------------------------------------------------- upper jaw, drawn closed
 def head(cr, p):
-    lip = lambda s: -.30 + float(wave(s + 3.3)); S = [(.95, .92, 1.56, .50, 1.42), (1.7, .92, 1.58, .56, 1.52), (2.45, .74, 1.50, .48, 1.22), (3.5, .56, 1.24, .36, .84), (4.8, .54, 1.08, .30, .66), (5.65, .66, 1.26, .38, .80), (6.2, .70, 1.38, .44, 1.08), (6.75, .56, 1.20, .34, .94), (7.12, .32, .80, .14, .46)]; R = []
+    lip = lambda s: -.30 + float(wave(s + 3.3)); S = [(.82, .92, 1.56, .50, 1.40), (1.7, .92, 1.58, .56, 1.52), (2.45, .80, 1.52, .48, 1.22), (3.5, .70, 1.40, .38, .90), (4.8, .62, 1.22, .32, .74), (5.65, .58, 1.08, .30, .68), (6.2, .56, 1.00, .28, .66), (6.92, .52, .92, .24, .58), (7.14, .38, .72, .06, .34)]; R = []        # half widths (third number) only ever get smaller: a jaw that widens again looks wrong in black
     for s, wt, ws, hs, ht in S: b = lip(min(s, 6.75)); R.append([(x, PIN[1] + s, PIN[2] + h) for x, h in ((-ws + .10, b), (ws - .10, b), (ws, b + .12), (ws, hs), (wt, ht), (-wt, ht), (-ws, hs), (-ws, b + .12))])
     cr.add("Head", J(M.loft(R)), jp(milk(BLUE, scalp, seed=11, wear=.6)), crease=28, detail=1.3)
     arm = [(1.35, -.26), (1.35, 1.36), (.35, 1.40), (-.55, 1.16), (-1.00, .45), (-.92, -.42), (-.30, -.98), (.50, -.92), (.95, -.40)]
     for s in (1, -1): cr.add("Head", J(slab([(PIN[1] + a, PIN[2] + b) for a, b in arm], s * .94, s * 1.63, .08)), jp(milk(BLUE, scalp, seed=12)), crease=28)
-    cr.add("Head", J(M.box(PIN + A_(0, -.25, 1.10), (2.0, .72, .44), .06)), p["iron"], crease=25)
+    cr.add("Head", J(M.box(PIN + A_(0, -.25, 1.03), (2.0, .72, .58), .06)), p["iron"], crease=25)
     for s in (1, -1): cr.add("Head", J(slab([(PIN[1] + LUG[0] + a, PIN[2] + LUG[1] + b) for a, b in ((-.30, -.34), (.30, -.34), (.24, .10), (.0, .26), (-.24, .10))], s * .16, s * .30, .02)), p["iron"], crease=25)
     cr.add("Head", J(M.rod(PIN + A_(-.38, *LUG), PIN + A_(.38, *LUG), .13, n=6)), p["brass"])
     cr.add("Head", J(ridges(+1)), jp(p["palex"]), crease=20)
     for s in (1, -1):
         cr.add("Head", J(M.lathe(PIN + A_(s * 1.30, *EYE), PIN + A_(s * 1.66, *EYE), [(0, .72), (.7, .72), (1, .60)], 12)), p["red"], crease=30); cr.add("Head", J(M.rod(PIN + A_(s * 1.5, *EYE), PIN + A_(s * 1.9, *EYE), .18, n=6)), p["brass"])
-        n = unit(A_(s * .35, .55, 1)).astype(float); c = PIN + A_(s * .56, 6.26, .96); cr.add("Head", J(M.lathe(c - n * .1, c + n * .26, [(0, .30), (.6, .30), (1, .20)], 9)), p["red"], crease=30); cr.add("Head", J(M.lathe(c + n * .20, c + n * .275, [(0, .13), (1, .13)], 9)), p["dark"])
-        cr.add("Head", J(M.loft([[(PIN[0] + s * (x + a), PIN[1] + q, PIN[2] + h + b) for a, b in ((-.17, -.16), (.17, -.16), (.07, .13), (-.07, .13))] for q, x, h in ((2.0, .74, 1.36), (2.6, .66, 1.16), (3.6, .50, .84), (4.8, .46, .68), (5.5, .52, .78))])), p["red"], crease=20)
+        cr.add("Head", J(M.loft([[(PIN[0] + s * x, PIN[1] + q, PIN[2] + h) for x, h in ((a, .36), (b, .36), (b - .04, t - .16), (b - .16, t - .05), (a + .10, t), (a, t - .12))] for q, a, b, t in ((5.70, .46, .92, .78), (6.40, .34, .93, 1.10), (7.04, .32, .88, 1.26), (7.28, .36, .84, 1.12))])), jp(milk(BLUE, seed=31, wear=.7)), crease=25)        # nostrils: two square knobs on the corners of the snout
+        cr.add("Head", J(M.box(PIN + A_(s * .61, 7.24, .92), (.20, .14, .34), .0, np.asarray(rot(14, 0, -s * 8), float))), p["dark"])
+        cr.add("Head", J(M.loft([[(PIN[0] + s * (x + a), PIN[1] + q, PIN[2] + h + b) for a, b in ((-.17, -.16), (.17, -.16), (.07, .13), (-.07, .13))] for q, x, h in ((2.0, .74, 1.36), (2.6, .68, 1.14), (3.6, .60, .88), (4.8, .54, .74), (5.5, .52, .69))])), p["red"], crease=20)
     # eyes that hang level, like a doll's
     E = hd(0, *EYE)
     for s in (1, -1):
-        e = E + A_(s * 2.16, 0, 0); f = unit(A_(s * .30, 1, -.04)).astype(float); l = unit(A_(-s * .66, .16, 1)).astype(float)
-        cr.add("Eyes", M.ball(e, .60, 12, 7, frame(f)), milk(CREAM, seed=13, wear=.30), crease=60); cr.add("Eyes", M.lathe(e + l * .10, e + l * .72, [(0, .69), (.12, .72), (.45, .60), (.75, .38), (1, .0)], 12), milk(RED, seed=14, wear=.5), crease=35)
-        cr.add("Glow_Eyes", M.lathe(e + f * .44, e + f * .66, [(0, .42), (.4, .38), (1, .16)], 12), slit(e, f), on="Eyes")
+        e = E + A_(s * EX, 0, 0); f = unit(A_(s * .30, 1, -.04)).astype(float); wedge = lambda secs: M.loft([[e + A_(s * x, y, z) for y, z in q] for x, q in secs])
+        cr.add("Eyes", M.ball(e, .60, 12, 7, frame(f)), milk(CREAM, seed=13, wear=.30), crease=60); cr.add("Glow_Eyes", M.lathe(e + f * .44, e + f * .66, [(0, .42), (.4, .38), (1, .16)], 12), slit(e, f), on="Eyes")
+        cr.add("Eyes", wedge(BROW), milk(RED, seed=14, wear=.5), crease=25); cr.add("Eyes", wedge(CUP), milk(BLUE, seed=32, wear=.5), crease=25)
     cr.add("Eyes", M.rod(E - A_(1.72, 0, 0), E + A_(1.72, 0, 0), .12, n=6), p["iron"])
 
 
@@ -136,7 +140,7 @@ def scalp(P, N):
 def ridges(way):
     """The wooden cracking plate of one jaw: a row of blunt ridges across it.  The two plates fit into each other when the mouth is shut."""
     R = []; n, y0, pitch = 8, 4.55, .66
-    hw = lambda y: float(np.interp(y, *(zip(*[(4.2, 1.44), (5.85, 1.30), (7.0, 1.06), (8.2, .97), (9.05, 1.12), (9.6, 1.18), (10.1, .92)]) if way > 0 else zip(*[(4.2, 1.48), (5.85, 1.24), (7.2, 1.0), (8.6, 1.02), (9.4, 1.14), (9.95, .92)]))))
+    hw = lambda y: float(np.interp(y, *(zip(*[(4.2, 1.44), (5.85, 1.38), (6.8, 1.27), (8.1, 1.09), (8.95, .95), (9.5, .88), (10.1, .79)]) if way > 0 else zip(*[(4.2, 1.48), (5.85, 1.36), (6.8, 1.25), (8.1, 1.07), (8.95, .94), (9.5, .86), (9.95, .79)]))))
     z0, zv, zp = (4.36, 4.10, 3.64) if way > 0 else (3.26, 3.52, 3.98); off = 0 if way > 0 else pitch / 2; ring_ = lambda y, z: [(-hw(y), y, z0 + wave(y)), (hw(y), y, z0 + wave(y)), (hw(y), y, z + wave(y)), (hw(y) - .10, y, z + (.05 * way * -1) + wave(y)), (-hw(y) + .10, y, z + (.05 * way * -1) + wave(y)), (-hw(y), y, z + wave(y))]
     R.append(ring_(y0 + off - .18, zv))
     for i in range(n - (way < 0)): y = y0 + off + pitch * i; R += [ring_(y, zv), ring_(y + pitch * .42, zp), ring_(y + pitch * .58, zp), ring_(y + pitch * .985, zv)]
@@ -144,11 +148,11 @@ def ridges(way):
 
 
 def lower(cr, p):
-    S = [(3.05, 1.60, 1.66, 1.98, 3.30), (4.4, 1.56, 1.62, 1.95, 3.32), (5.85, 1.32, 1.38, 2.02, 3.32), (7.2, 1.08, 1.14, 2.12, 3.32), (8.6, 1.10, 1.16, 2.18, 3.32), (9.4, 1.22, 1.28, 2.24, 3.32), (9.95, 1.02, 1.08, 2.46, 3.32), (10.22, .62, .66, 2.80, 3.26)]; R = []
+    S = [(3.05, 1.60, 1.66, 1.98, 3.30), (4.4, 1.56, 1.62, 1.95, 3.32), (5.85, 1.44, 1.50, 2.02, 3.32), (7.2, 1.27, 1.33, 2.12, 3.32), (8.6, 1.07, 1.13, 2.18, 3.32), (9.4, .95, 1.01, 2.24, 3.32), (10.0, .87, .93, 2.42, 3.32), (10.24, .68, .73, 2.72, 3.26)]; R = []
     for y, wt, ws, zb, zt in S: w = float(wave(y)) if y > 4 else 0; R.append([(x, y, z) for x, z in ((-ws + .30, zb), (ws - .30, zb), (ws, zb + .34), (ws, zt + w - .12), (wt, zt + w), (-wt, zt + w), (-ws, zt + w - .12), (-ws, zb + .34))])
     def chin(P, N): b = P[:, 2] - 3.32 - wave(P[:, 1]); col = np.repeat(H(CREAM), len(P), 0).astype(F); col = np.where((b > -.34)[:, None], H(RED), col); col = np.where((b > -.24)[:, None], H(BLUE), col); col = np.where((np.abs(b + .62) < .03)[:, None], H("#7a5c38"), col); return np.where((N[:, 2] > .5)[:, None], H(RED), col)
     cr.add("Jaw", M.loft(R), milk(CREAM, chin, seed=15, wear=.55), crease=28); cr.add("Jaw", ridges(-1), p["oakx"], crease=20)
-    strap = lambda y0, y1, g: M.loft([[(x, y, z) for x, z in ((-w - g + .30, 2.18 - g), (w + g - .30, 2.18 - g), (w + g, 2.52 - g), (w + g, 3.34), (w - .10, 3.34), (-w + .10, 3.34), (-w - g, 3.34), (-w - g, 2.52 - g))] for y in (y0, y1) for w in (float(np.interp(y, [7.2, 8.6, 9.4], [1.14, 1.16, 1.28])),)])
+    strap = lambda y0, y1, g: M.loft([[(x, y, z) for x, z in ((-w - g + .30, 2.18 - g), (w + g - .30, 2.18 - g), (w + g, 2.52 - g), (w + g, 3.34), (w - .10, 3.34), (-w + .10, 3.34), (-w - g, 3.34), (-w - g, 2.52 - g))] for y in (y0, y1) for w in (float(np.interp(y, [7.2, 8.6, 9.4], [1.33, 1.13, 1.01])),)])
     cr.add("Jaw", strap(8.05, 8.42, .055), p["iron"], crease=25)
     for s in (1, -1): cr.add("Jaw", M.rivet((s * 1.20, 8.23, 2.92), (s, 0, 0), .12, 6), p["brass"])
 
@@ -159,14 +163,18 @@ def tail(cr, p):
     yk = [(-5.15, 4.10), (-5.35, 4.75), (-6.4, 5.05), (-7.45, 5.42), (-8.05, 5.52), (-8.60, 5.28), (-8.84, 4.75), (-8.60, 4.24), (-8.05, 4.02), (-7.4, 4.06)]
     for s in (1, -1): cr.add("Drum", slab(yk, s * .60, s * .98, .06), p["iron"], crease=28); cr.add("Drum", M.rod(TP + A_(s * .95, 0, 0), TP + A_(s * 1.22, 0, 0), .40, n=6, ch=.05), p["brass"], crease=25)
     Q = lambda S: M.loft([[TP + A_(x, -u, d) for x, d in ((-w + c, -h), (w - c, -h), (w, -h + c), (w, h - c), (w - c, h), (-w + c, h), (-w, h - c), (-w, -h + c))] for u, w, h, c in S])
-    band = lambda P, N: C_[np.select([np.abs(u_(P) - 1.35) < .10, np.abs(u_(P) - 4.45) < .30], [2, 1], 0)]; u_ = lambda P: TP[1] - P[:, 1]; C_ = np.concatenate([H(HICK), H(RED), H(CREAM)])
     cr.add("Tail", T(M.rod(TP - A_(.52, 0, 0), TP + A_(.52, 0, 0), .60, n=12, ch=.05)), p["hick"], crease=30)
-    cr.add("Tail", T(Q([(.0, .50, .54, .12), (.6, .52, .56, .12), (2.6, .47, .50, .12), (4.9, .38, .40, .10)])), tp(p["hick"]), crease=25)
-    cr.add("Tail", T(M.lathe(TP + A_(0, -4.75, 0), TP + A_(0, -8.05, 0), [(0, .46), (.05, .52), (.10, .40), (.14, .34), (.40, .37), (.52, .32), (.56, .46), (.62, .46), (.66, .56), (.76, .62), (.86, .52), (.95, .26), (1, .06)], 12)), tp(milk(RED, lambda P, N: C_[np.select([u_(P) < 5.15, u_(P) < 6.45, u_(P) < 6.85], [1, 0, 2], 1)], seed=18, wear=.5)), crease=30)
-    for i in range(5): u = 5.62 + .19 * i; cr.add("Tail", T(M.ring(TP + A_(0, -u, 0), .365, .10, axis=(.10, 1, .06 * (-1) ** i), n=10, m=5)), p["cord"], crease=60)
+    cr.add("Tail", T(Q([(.0, .50, .54, .12), (.6, .52, .56, .12), (2.6, .47, .50, .12), (4.9, .40, .42, .10), (6.6, .36, .38, .10)])), tp(p["hick"]), crease=25)
+    # the mallet: a block set crosswise on the end of the lever, square-cut on every side
+    at, long, wide, deep = 7.24, 1.56, 2.20, 1.30; stripe = lambda P, N: np.where((np.abs(TP[1] - P[:, 1] - at) < .17)[:, None], H(CREAM), np.where((np.abs(TP[1] - P[:, 1] - at) < .23)[:, None], H(INK), H(BLUE)))
+    cr.add("Tail", T(M.box(TP + A_(0, -at, 0), (wide, long, deep), .13)), tp(milk(BLUE, stripe, axis=(1, 0, 0), seed=18, wear=.55)), crease=25)
+    for s in (1, -1): cr.add("Tail", T(M.box(TP + A_(s * .77, -at, 0), (.21, long + .09, deep + .09), .05)), p["iron"], crease=25)
+    for x in (.77, -.77):
+        for s in (1, -1): cr.add("Tail", T(M.rivet(TP + A_(x, -at + .48, s * (deep / 2 + .03)), (0, 0, s), .09, 6)), p["brass"])
+    cr.add("Tail", T(M.box(TP + A_(0, -at - long / 2, 0), (.52, .14, .54), .03)), p["pale"], crease=25)
     # crest: paired near the root, single further out
-    for i in range(8):
-        u = .95 + .52 * i; w = float(np.interp(u, [0, 2.6, 4.9], [.56, .50, .40])); h = .66 - .035 * i
+    for i in range(10):
+        u = .95 + .52 * i; w = float(np.interp(u, [0, 2.6, 4.9, 6.6], [.56, .50, .42, .38])); h = .66 - .035 * i
         for x in ((-.27, .27) if i < 3 else (0,)): cr.add("Tail", T(M.loft([[TP + A_(x + a, -u - b, w - .10) for a, b in ((-.15, -.05), (.15, -.05), (.15, .44), (-.15, .44))], [TP + A_(x + a, -u - b, w + h) for a, b in ((-.04, .40), (.04, .40), (.04, .52), (-.04, .52))]])), p["red"] if i % 2 else p["hickz"], crease=20)
     # a split in the lever, held with a splint on its left
     cr.add("Tail", T(M.box(TP + A_(-.50, -3.0, -.02), (.16, 2.3, .52), .04)), p["iron"], crease=20)

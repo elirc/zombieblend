@@ -49,8 +49,8 @@ def clamp(rig):
                                Jaw=[(0, 0), (1.6, -5), (up, -6), (hit, 0, "in"), (2.9, 0), (T, 0)])
         d.update(Tail=(q, 0, 0), Head=(link(q, q1), 0, 0), Drum=(0, float(curve_(t, [(0, 0), (.4, 2), (1.6, -2), (hit, 0), (T, 0)])), 0)); return d
     A, miss = bake(rig, "clamp", T, motion.grid(T, (0, .4), (.74, 1.66), (up, hit), (hit, hit + .3), (2.95, 3.9), hit, n=44), move, STILL, guard="trunk", windUpEnds=up, hitTime=hit, hitWindow=[round(hit - .06, 3), round(hit + .10, 3)], events=[dict(t=0.0, name="WindUp")] + [dict(t=round(.80 + .22 * i, 3), name="Creak") for i in range(4)] + [dict(t=up, name="Swing"), dict(t=hit, name="Slam"), dict(t=T, name="Recovered")])
-    keep_up(rig, A); motion.mark_hit(rig, A, hit, ["Head", "Jaw"], path=False); A["hitPoint"], A["hitRadius"] = [0.0, A["hitPoint"][1], -7.9], 4.6         # the length of the mouth, not a circle round its tip
-    motion.second_hit(rig, A, hit, ["Tail"], path=False); A["secondHit"]["hitPoint"], A["secondHit"]["hitRadius"] = [0.0, A["secondHit"]["hitPoint"][1], 11.6], 3.3        # the outer half of the tail, not only its knob
+    keep_up(rig, A); motion.mark_hit(rig, A, hit, ["Head", "Jaw"], path=False); A["hitPoint"], A["hitRadius"] = [0.0, A["hitPoint"][1], -8.1], 4.6         # the length of the mouth, not a circle round its tip
+    motion.second_hit(rig, A, hit, ["Tail"], path=False); A["secondHit"]["hitPoint"], A["secondHit"]["hitRadius"] = [0.0, A["secondHit"]["hitPoint"][1], 12.0], 3.1        # the mallet and the outer half of the lever
     return A
 
 
