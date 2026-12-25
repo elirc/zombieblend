@@ -20,6 +20,10 @@ The demon dogs and bosses are made in sets, each with its own art style. New set
 ### Drowned Pier
 
 ![The Drowned Pier dogs and bosses](art/sheets/03-drowned-pier.png)
+
+### Ink Show
+
+![The Ink Show dogs and bosses](art/sheets/04-ink-show.png)
 <!-- gallery:end -->
 
 ### The first set
