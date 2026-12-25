@@ -70,6 +70,8 @@ The fairground field took it all back: bark, roots, straw, gourds, mushrooms, bu
 
 ## Between waves
 
+Finished creatures are pushed to github.com/elirc/zombieblend by `tools/publish.py`, which runs on its own. It waits until a creature's files have been unchanged for 10 minutes. Builders don't run git. Everything there is public, so keep personal details out of every file.
+
 Each wave's builders report faults in the kit. They are saved in `docs/kit-issues/wave-NN.md`, and the next wave starts with one agent fixing them (`kitIssuesFile` in `tools/creature-wave.js`). Earlier states of the kit are kept in `art/kit-versions/`.
 
 ## After wave 6
