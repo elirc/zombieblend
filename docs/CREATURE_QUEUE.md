@@ -30,6 +30,7 @@ The queue runs in waves. Each wave has its own art style, 4 dogs and 8 bosses. F
 - No human face or figure may look like a hateful caricature of any people or religion. Look at the profile most of all: a long, hooked or drooping nose together with a beard, a hat or clawed hands is out. This slipped through in wave 4.
 - Follow the wave's style in shape, material and palette, not only in colour.
 - A creature with a human shape needs its hips and thighs covered by cloth, armour or a clearly non-human surface, from behind and below as well, with no modelled buttocks.
+- Look at the black shape from straight ahead and from behind as well, in every clip, and make sure it can't be read as something rude. Hickory Clamp had to be rebuilt for that.
 - Look at every clip from the front and from below too, and check large plain surfaces for paint marks that happen to look like a symbol. Both slipped through in wave 2.
 
 **Checks before an asset counts as done**
@@ -229,5 +230,5 @@ The user asked for the queue to keep running indefinitely, so it goes on until t
 | 12 | Porcelain Parlour | queued |
 | 13 | Fallen Planetarium | queued |
 | 14 | The Trophy Room | queued |
-| 1 to 4 | More bosses (16) | one style at a time beside the main waves; Waxworks building (Oxbow and Snuffwing are built, Taperback and The Lying Likeness next, then a review of all four), Clockwork Toybox and Drowned Pier building beside it, then Ink Show; sheets `art/sheets/NN-<style>-more-bosses.png` |
+| 1 to 4 | More bosses (16) | one style at a time beside the main waves; Waxworks building (Oxbow and Snuffwing are built, Taperback and The Lying Likeness next, then a review of all four), Clockwork Toybox done, Drowned Pier and Ink Show building; sheets `art/sheets/NN-<style>-more-bosses.png` |
 | 5 to 14 | More bosses (40) | built together with their wave |
