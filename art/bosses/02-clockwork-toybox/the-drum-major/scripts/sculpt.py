@@ -137,7 +137,7 @@ def mauls(cr):
     for s, n in ((1, "Right"), (-1, "Left")):
         g = cr.rig.at(n + "Hand") + GRIP; d = STICK * v(s, 1, 1); q = lambda t: g + d * F(t); W = "Weapon_%sMaul" % n; k = q(moves.REACH); M = frame(d)
         cr.add(W, mesh.lathe(q(-1.55), q(moves.REACH - .6), [(0, .12), (.03, .27), (.08, .27), (.11, .17), (.5, .19), (.86, .25), (.90, .36), (.96, .36), (1, .26)], 8), enamel(RED, segments((RED, "#d8c89c"), 4, g, d, twist=.42), chip=.45, seed=50), on=n + "Hand")
-        pad = "#c9b88e" if s > 0 else "#7d2b23"; other = RED if s > 0 else "#c9b88e"; cr.add(W, mesh.lathe(k - d * F(1.0), k + d * F(1.02), [(0, .40), (.10, .78), (.30, 1.0), (.52, 1.06), (.74, .94), (.92, .60), (1, .28)], 14), enamel(pad, lambda P, N, k=k, M=M, pad=pad, other=other: (lambda z: np.where((np.abs(z - .06) < .20)[:, None], H(other), H(pad)))(((P - k) @ M)[:, 2]), chip=.34, crackle=.8, seed=51 + s, bare="#5d3c22", gloss=.1)); cr.add(W, mesh.ring(k - d * F(.80), .62, .12, axis=d, n=12, m=4), brass(22))
+        pad = "#c9b88e" if s > 0 else "#7d2b23"; other = RED if s > 0 else "#c9b88e"; cr.add(W, mesh.lathe(k - d * F(1.0), k + d * F(1.02), [(0, .40), (.10, .78), (.30, 1.0), (.52, 1.06), (.74, .94), (.92, .60), (1, .28)], 14), enamel(pad, lambda P, N, k=k, M=M, pad=pad, other=other: (lambda z: np.where((np.abs(z - .06) < .20)[:, None], H(other), H(pad)))(((P - k) @ M)[:, 2]), chip=.34, crackle=.8, seed=52 if s > 0 else 58, bare="#5d3c22", gloss=.1)); cr.add(W, mesh.ring(k - d * F(.80), .62, .12, axis=d, n=12, m=4), brass(22))      # seed 50 painted a chip like a cross on the red head: look at both heads close up after changing a seed
         cr.add(W, sum((mesh.lathe(k + d * F(.06) + M @ v(1.02 * np.cos(a), 1.02 * np.sin(a), 0), k + d * F(.06) + M @ v(1.34 * np.cos(a), 1.34 * np.sin(a), 0), [(0, .19), (.35, .15), (1, 0)], 6) for a in 2 * np.pi * np.arange(8) / 8), None), steel(seed=23, rusty=.2))
 
 
@@ -153,6 +153,7 @@ def legs(cr):
 
 def make():
     rig = skeleton(); st = style("toybox", look=Look(ao=.48, cav=.42, edge=.50, top=.14, relief=.35), pal=dict(hot="#c8fff4", mid="#2fd0c0", cool="#0a6a74"))
-    cr = Creature("The Drum Major", rig, st, asym="the brass epaulette is on its RIGHT shoulder and the boot on its RIGHT foot; the LEFT foot is a cotton reel", clips=moves.CLIPS, hero=dict(clip="slam", t=1.7, yaw=24, pitch=2, light=1.15))
+    cr = Creature("The Drum Major", rig, st, asym="the brass epaulette is on its RIGHT shoulder and the boot on its RIGHT foot; the LEFT foot is a cotton reel", clips=moves.CLIPS, hero=dict(clip="slam", t=1.7, yaw=24, pitch=2, light=1.15),
+                  notes=["drumroll hurts everyone within 9 studs, far beyond the mauls: game code must draw a ring that runs out over the floor to hitRadius, from the ShockRing event (3.5 s) to the end of hitWindow (3.72 s)"])
     drum(cr); drumskin(cr); coat(cr); head(cr); arms(cr); shoulder_pieces(cr); mauls(cr); legs(cr)
     return cr
