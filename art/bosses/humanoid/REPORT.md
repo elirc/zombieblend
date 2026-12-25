@@ -4,7 +4,7 @@
 
 ## Look at these first
 
-Folder: `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\bosses\humanoid\previews\`
+Folder: `art\bosses\humanoid\previews\`
 
 - `boss_ottokar_hero.png` - main picture
 - `boss_ottokar_broken.png` - all armour broken off, furnace heart exposed
@@ -17,7 +17,7 @@ All previews are rendered from the exported GLB, and the clips play the same JSO
 
 ## Files
 
-Folder: `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\bosses\humanoid\`
+Folder: `art\bosses\humanoid\`
 
 | | |
 |---|---|
