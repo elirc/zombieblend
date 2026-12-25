@@ -87,7 +87,9 @@ def crank(cr):
 
 def springs(cr):
     st = steel("#6f716e", seed=1, rusty=.45); parts = ("SpringLow", "SpringMid", "SpringTop"); full = spline(LINE, 6); part = lambda i: [tuple(p) for p in full[6 * i:6 * i + 7]]
-    cr.add("SpringLow", coil(part(0), (1.52, 1.52), .21, 1, ext=.02) + coil(part(1), (1.52, 1.52), .22, 1, ext=.13), st); cr.add("SpringMid", coil(part(2), (1.52, 1.38), .215, 1, ext=.13), st); cr.add("SpringTop", coil(part(3), (1.38, 1.15), .20, 2, ext=.13), st); w = turned(seed=8, k=1.1)
+    cr.add("SpringLow", coil(part(0), (1.52, 1.52), .21, 1, ext=.02) + coil(part(1), (1.52, 1.52), .22, 1, ext=0), st); w = turned(seed=8, k=1.1)
+    hoop = lambda i, R, r: mesh.ring(LINE[i], R, r, axis=(0, 0, 1), n=12, m=4)                                       # the coils end exactly at the joints, and a closed level hoop hides both cut ends however the spring bends or twists
+    cr.add("SpringMid", coil(part(2), (1.52, 1.38), .215, 1, ext=0) + hoop(2, 1.52, .27), st); cr.add("SpringTop", coil(part(3), (1.38, 1.15), .20, 2, ext=.06) + hoop(3, 1.38, .26), st)
     for i, n in enumerate(parts): a, b = np.array(LINE[i + 1], float), np.array(LINE[i + 2], float); cr.add(n, mesh.lathe(a, b, [(-.30, .22), (-.16, .42), (0, .50), (.16, .42), (.30, .26), (.50, .34 if i != 1 else .26), (.70, .24), (.86, .36), (1.0, .43), (1.14, .36), (1.24, .2)], 9), w)
 
 
