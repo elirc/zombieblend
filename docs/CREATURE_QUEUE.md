@@ -27,8 +27,9 @@ The queue runs in waves. Each wave has its own art style, 4 dogs and 8 bosses. F
 - The silhouette comes first. Every creature must be recognisable as a black shape at thumbnail size and must not look like a recolour of another one. Change proportions, posture, limb count or build, not just the surface.
 - Dogs must still read as dogs: muzzle, ears, paws and canine posture.
 - Original designs and names only. Nothing that resembles Call of Duty or any other game, film or real person. Keep horror within Roblox's rules: no exposed organs, no realistic gore, no real religious symbols.
+- No human face or figure may look like a hateful caricature of any people or religion. Look at the profile most of all: a long, hooked or drooping nose together with a beard, a hat or clawed hands is out. This slipped through in wave 4.
 - Follow the wave's style in shape, material and palette, not only in colour.
-- A creature with a human shape needs its hips and thighs covered by cloth, armour or a clearly non-human surface.
+- A creature with a human shape needs its hips and thighs covered by cloth, armour or a clearly non-human surface, from behind and below as well, with no modelled buttocks.
 - Look at every clip from the front and from below too, and check large plain surfaces for paint marks that happen to look like a symbol. Both slipped through in wave 2.
 
 **Checks before an asset counts as done**
@@ -210,15 +211,15 @@ The user asked for the queue to keep running indefinitely, so it goes on until t
 
 ## Status
 
-**Paused on 2026-12-25 at 08:14, at the user's request.** Nothing is running. Start again only when they say so.
+**Running.** Paused at the user's request on 2026-12-25 at 08:14, and started again when they asked at 08:18.
 
 | Wave | Style | State |
 |---|---|---|
 | 1 | Waxworks | done: 8 of 8, sheet at `art/sheets/01-waxworks.png` |
 | 2 | Clockwork Toybox | done: 8 of 8, sheet at `art/sheets/02-clockwork-toybox.png` |
 | 3 | Drowned Pier | done: 8 of 8, sheet at `art/sheets/03-drowned-pier.png` |
-| 4 | Ink Show | paused: 8 of 8 built and reviewed, 5 kept; repairs to The Paper Ringmaster, The Walking Mural and Snipper stopped partway |
-| 5 | Frostbite Menagerie | paused: Old Two-Step and Rimeback have a first model, The Bearkeeper has scripts only, the other 9 are not started |
+| 4 | Ink Show | 8 of 8 built and reviewed, 5 kept; The Paper Ringmaster, The Walking Mural and Snipper are being repaired |
+| 5 | Frostbite Menagerie | building: 12 creatures in three lanes |
 | 6 | Thornwood Harvest | queued |
 | 7 | Sugar Rot | queued |
 | 8 | Hall of Mirrors | queued |
@@ -228,5 +229,5 @@ The user asked for the queue to keep running indefinitely, so it goes on until t
 | 12 | Porcelain Parlour | queued |
 | 13 | Fallen Planetarium | queued |
 | 14 | The Trophy Room | queued |
-| 1 to 4 | More bosses (16) | one style at a time beside the main waves; Waxworks paused (Oxbow and Snuffwing built but not reviewed, Taperback has scripts only, The Lying Likeness not started), then Clockwork Toybox, Drowned Pier, Ink Show; sheets `art/sheets/NN-<style>-more-bosses.png` |
+| 1 to 4 | More bosses (16) | one style at a time beside the main waves; Waxworks building (Oxbow and Snuffwing are built, Taperback and The Lying Likeness next, then a review of all four), Clockwork Toybox building beside it, then Drowned Pier, Ink Show; sheets `art/sheets/NN-<style>-more-bosses.png` |
 | 5 to 14 | More bosses (40) | built together with their wave |

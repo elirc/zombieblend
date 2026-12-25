@@ -11,7 +11,8 @@ export const meta = {
 
 // root: the project folder. from, to: kit folders. styles: [{ wave, name, key }]
 // faults: files with faults reported by builders. With faults, the run repairs those in the copy and adds no styles.
-const { root, from, to, styles, faults } = args
+// madeFile: goes on after an interruption. The styles are all made, this file holds their makers' reports, and only the proof is left.
+const { root, from, to, styles, faults, madeFile } = args
 const MODEL = 'claude-opus-5-6' // the user wants Opus 5.6 agents only
 
 const COMMON = `Project folder: ${root}
@@ -41,6 +42,24 @@ ${repaired}
 Don't take it on trust. For the ten most important faults, make a small case in your scratch folder that shows the fault with ${from}\\ and try it with ${to}\\. Then take three finished creatures of different kinds (a dog, a tall boss, a long boss with a rope, chain or tail), rebuild copies of them with ${to}\\, and look for anything that got worse in the pictures and clips. Repair in ${to}\\ what you find wrong, and correct the README if it promises something that isn't so.
 Return a short summary: which repairs hold, which didn't, what you changed, and whether ${to}\\ is ready for builders.`, { model: MODEL, label: 'check the repairs', phase: 'Faults' })
   return { repaired, check }
+}
+
+const provePrompt = made => `${COMMON}
+
+You are the art director for the kit. These styles were just added to ${to}\\ by others, so judge what is in the files:
+${made}
+Styles asked for: ${styles.map(s => s.name + ' (wave ' + s.wave + ')').join(', ')}.
+
+1. Put the swatches of all styles, old and new, on one labelled sheet at ${to}\\styles\\all-styles.png. Is each new style clearly its own, in colour, glow and surface? Which two are closest? Change what is too close or weak. You may edit the new style files now, because their makers have finished.
+2. Make any change to shared kit files that they asked for, if it is sound.
+3. Prove it: with each new style, build one simple test creature end to end in ${to}\\example\\, alternating dog and boss, and look at the renders. Make sure that old scripts still pass their precheck.
+4. Bring ${to}\\README.md up to date, with a table of all styles: what each surface is for and its glow.
+Return a short summary: what you changed, what is ready, what is still weak, and anything a builder has to know.`
+
+if (madeFile) {
+  phase('Prove')
+  return { proof: await agent(provePrompt(`Their reports are in ${madeFile}. Someone began this same job and was interrupted. The combined sheet and some of the test creatures in ${to}\\example\\ are their work: look at what is there, keep what is sound and carry on.`),
+    { model: MODEL, label: 'prove the styles', phase: 'Prove' }) }
 }
 
 phase('Copy')
@@ -89,16 +108,6 @@ const added = (await parallel(lanes.map(list => async () => {
 if (!added.length) return { prepared, error: 'No style was finished' }
 
 phase('Prove')
-const proof = await agent(`${COMMON}
-
-You are the art director for the kit. These styles were just added to ${to}\\ by others, so judge what is in the files:
-${JSON.stringify(added, null, 1)}
-Styles asked for: ${styles.map(s => s.name + ' (wave ' + s.wave + ')').join(', ')}.
-
-1. Put the swatches of all styles, old and new, on one labelled sheet at ${to}\\styles\\all-styles.png. Is each new style clearly its own, in colour, glow and surface? Which two are closest? Change what is too close or weak. You may edit the new style files now, because their makers have finished.
-2. Make any change to shared kit files that they asked for, if it is sound.
-3. Prove it: with each new style, build one simple test creature end to end in ${to}\\example\\, alternating dog and boss, and look at the renders. Make sure that old scripts still pass their precheck.
-4. Bring ${to}\\README.md up to date, with a table of all styles: what each surface is for and its glow.
-Return a short summary: what you changed, what is ready, what is still weak, and anything a builder has to know.`, { model: MODEL, label: 'prove the styles', phase: 'Prove' })
+const proof = await agent(provePrompt(JSON.stringify(added, null, 1)), { model: MODEL, label: 'prove the styles', phase: 'Prove' })
 
 return { prepared, added, missing: styles.filter(s => !added.some(a => a.key === s.key)).map(s => s.name), proof }

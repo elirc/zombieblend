@@ -11,7 +11,10 @@ export const meta = {
 
 // root: the project folder. kit: the kit folder to build with. sheet: name of the contact sheet when a style gets more creatures
 // later, so that its first sheet stays. refresh: finished creatures from earlier waves to rebuild with the improved kit, or nothing.
-const { root: ROOT, wave, style, folder, lanes, buildKit, kitIssuesFile, newStyle, refresh, kit: KIT = 'art\\kit', sheet: SHEET = folder } = args
+// To go on after an interruption: earlier: creatures built in a stopped run, [{ name, type, folder, report }], where report is the file with
+// the builder's own report. They join the review. reviewFile: the finished review of a stopped run; the creatures in earlier are then the
+// ones it sent back, so nothing is built or reviewed and only they are repaired, all at once.
+const { root: ROOT, wave, style, folder, lanes = [], buildKit, kitIssuesFile, newStyle, refresh, kit: KIT = 'art\\kit', sheet: SHEET = folder, earlier = [], reviewFile } = args
 const MODEL = 'claude-opus-5-6' // the user wants Opus 5.6 agents only
 
 const COMMON = `Project folder: ${ROOT}
@@ -114,13 +117,33 @@ Return a short summary: what you fixed, what you left and why, the before and af
   log('Kit faults from the last wave are dealt with, starting the ' + style + ' wave')
 }
 
+const fixPrompt = (list, problems) => `${COMMON}
+
+A reviewer sent these wave ${wave} ("${style}") creatures back. Fix every listed problem in the existing asset folders, keep what already works, rerun all the checks on the new GLB, and render all four previews again. If you disagree with a point, explain why in weakPoints instead of ignoring it. The kit guide is ${KIT}\\README.md.
+If the scripts in an asset folder are newer than its GLB, an earlier run was interrupted partway through these repairs: read what it changed, keep what is sound and carry on. Make sure the version from before the repairs is in versions\\ first.
+${JSON.stringify(list, null, 1)}
+${problems}
+When you finish, rebuild art\\sheets\\${SHEET}.png and art\\sheets\\${SHEET}_silhouettes.png so they show the new images, with the same layout. Others may be repairing creatures of the same sheet, so read all the pictures again just before you write it.`
+
+if (reviewFile) {
+  phase('Fix')
+  const repaired = await parallel(earlier.map(a => () => agent(
+    fixPrompt([a], `The review is in ${reviewFile}. Read the verdict on ${a.name} there; its problems are the ones to fix.`),
+    { model: MODEL, label: 'fix ' + a.name, phase: 'Fix', schema: BUILD_SCHEMA })))
+  return {
+    wave, style, assets: repaired.filter(Boolean).flatMap(r => r.assets), kitIssues: repaired.filter(Boolean).flatMap(r => r.kitIssues),
+    unfinished: earlier.filter((_, i) => !repaired[i]).map(a => a.name),
+  }
+}
+
 const buildPrompt = job => `${COMMON}
 
 Build these creatures for wave ${wave}, "${style}": ${job.names.join(' and ')}. Use the wave's style notes and each one's description in the design list.
 Asset folders: art\\${job.type === 'dog' ? 'hounds' : 'bosses'}\\${folder}\\<asset-name-in-lowercase-with-dashes>\\
 Read ${KIT}\\README.md and build with that kit, but push past its defaults. The kit gives you the pipeline, not the design. Look at existing hero renders for the quality to match: art\\hounds\\previews\\hound_cinderjowl_hero.png and art\\bosses\\machine\\previews\\grand_cacophony_tq.png. Match their quality, not their style.
 Work on one creature at a time. Get the black silhouette right first, then the forms, then the surface, then the motion. Look at every render and keep improving it.
-Finish the first creature completely before starting the second. Report failed or skipped checks honestly, because the reviewer opens the files.`
+Finish the first creature completely before starting the second. If an asset folder already holds files, an earlier run was interrupted: look at what is there, carry on from it instead of starting again, and finish what is missing.
+Report failed or skipped checks honestly, because the reviewer opens the files.`
 
 phase('Build')
 const laneResults = await parallel(lanes.map(jobs => async () => {
@@ -138,7 +161,7 @@ const laneResults = await parallel(lanes.map(jobs => async () => {
 const done = laneResults.filter(Boolean).flat()
 const built = done.filter(d => d.result && d.result.assets.length)
 const unfinished = done.filter(d => !d.result || !d.result.assets.length).map(d => d.job.names).flat()
-if (!built.length) return { wave, style, error: 'Nothing was built', unfinished }
+if (!built.length && !earlier.length) return { wave, style, error: 'Nothing was built', unfinished }
 
 // Runs beside the review and the fixes, because the kit no longer changes once the builders have finished with it.
 const refreshing = refresh ? agent(`${COMMON}
@@ -153,14 +176,14 @@ For each creature:
 When all are done, rebuild the contact sheet and the silhouette sheet of each wave you touched in art\\sheets\\, with the same layout. The kit guide is ${KIT}\\README.md.`, { model: MODEL, label: 'refresh earlier creatures', phase: 'Fix', schema: BUILD_SCHEMA }).catch(e => { log('Refresh failed: ' + e.message); return null }) : null
 
 phase('Review')
-const allAssets = built.flatMap(d => d.result.assets)
+const allAssets = [...built.flatMap(d => d.result.assets), ...earlier]
 const review = await agent(`${COMMON}
 
 You are the art director and technical reviewer for wave ${wave}, "${style}". You built none of these, so judge what is in the files, not what the builders claim:
 ${JSON.stringify(allAssets, null, 1)}
-
+${earlier.length ? 'Creatures listed with only a report file were built in an earlier run; the report holds what their builder claimed.\n' : ''}
 1. Open each hero, silhouette and motion image. Judge the quality against art\\hounds\\previews\\hound_cinderjowl_hero.png and art\\bosses\\machine\\previews\\grand_cacophony_tq.png.
-2. Ask of each: is the silhouette recognisable and different from every other creature so far, including earlier waves? Does a dog read as a dog? Is the style in the shapes, not just the colours? Does it look heavy and menacing? Is it original, and within Roblox's content rules?
+2. Ask of each: is the silhouette recognisable and different from every other creature so far, including earlier waves? Does a dog read as a dog? Is the style in the shapes, not just the colours? Does it look heavy and menacing? Is it original, and within Roblox's content rules? Could a human face or figure, above all in profile, be taken for a hateful caricature of a people or a religion? Is every human-shaped rear properly covered?
 3. Run the kit's checks${KIT === 'art\\kit' ? '' : ' (' + KIT + '\\README.md)'} on the exported GLB files yourself, and compare the results with the builders' numbers.
 4. Look at the motion of every clip, including howl, stagger and death, as rendered from the exported GLB, from the side, the front and below. Check large plain surfaces for paint marks that happen to look like a symbol.
 5. Join the hero images into one labelled contact sheet at art\\sheets\\${SHEET}.png, and the silhouettes into art\\sheets\\${SHEET}_silhouettes.png. Plain Python is fine for this.
@@ -175,20 +198,17 @@ if (unreviewed.length) log('No verdict for: ' + unreviewed.join(', '))
 log(`Review: ${allAssets.length - toFix.size - unreviewed.length} kept, ${toFix.size} to fix`)
 
 phase('Fix')
-const fixJobs = built.map(d => d.result.assets.filter(a => toFix.has(a.name.toLowerCase()))).filter(l => l.length)
+const fixJobs = [...built.map(d => d.result.assets), ...earlier.map(a => [a])].map(l => l.filter(a => toFix.has(a.name.toLowerCase()))).filter(l => l.length)
 const fixLanes = lanes.map((_, i) => fixJobs.filter((_, j) => j % lanes.length === i)).filter(l => l.length)
 const fixed = (await parallel(fixLanes.map(list => async () => {
   const out = []
   for (const assets of list) {
     let r = null
     try {
-      r = await agent(`${COMMON}
-
-A reviewer sent these wave ${wave} ("${style}") creatures back. Fix every listed problem in the existing asset folders, keep what already works, rerun all the checks on the new GLB, and render all four previews again. If you disagree with a point, explain why in weakPoints instead of ignoring it. The kit guide is ${KIT}\\README.md.
-${JSON.stringify(assets.map(a => ({ asset: a, problems: toFix.get(a.name.toLowerCase()).problems })), null, 1)}
-When you finish, rebuild art\\sheets\\${SHEET}.png and art\\sheets\\${SHEET}_silhouettes.png so they show the new images.`, { model: MODEL, label: 'fix ' + assets.map(a => a.name).join(' + '), phase: 'Fix', schema: BUILD_SCHEMA })
+      r = await agent(fixPrompt(assets.map(a => ({ asset: a, problems: toFix.get(a.name.toLowerCase()).problems })), ''),
+        { model: MODEL, label: 'fix ' + assets.map(a => a.name).join(' + '), phase: 'Fix', schema: BUILD_SCHEMA })
     } catch (e) { log('Fix failed: ' + e.message) }
-    out.push(...(r ? r.assets : assets.map(a => ({ ...a, checksPassed: false, failedChecks: ['fix not finished', ...a.failedChecks] }))))
+    out.push(...(r ? r.assets : assets.map(a => ({ ...a, checksPassed: false, failedChecks: ['fix not finished', ...(a.failedChecks || [])] }))))
   }
   return out
 }))).filter(Boolean).flat()
