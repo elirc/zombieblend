@@ -4,7 +4,7 @@
 
 | Folder | Model | KB | Saved | Preview | Older versions |
 |---|---|---|---|---|---|
-| bosses/01-waxworks/mother-tallow | [mother-tallow](bosses/01-waxworks/mother-tallow/glb/mother-tallow.glb) | 2185 | 2026-12-24 17:08 | [picture](bosses/01-waxworks/mother-tallow/previews/hero.png) | 6 |
+| bosses/01-waxworks/mother-tallow | [mother-tallow](bosses/01-waxworks/mother-tallow/glb/mother-tallow.glb) | 2179 | 2026-12-25 05:26 | [picture](bosses/01-waxworks/mother-tallow/previews/hero.png) | 7 |
 | bosses/01-waxworks/oxbow | [oxbow](bosses/01-waxworks/oxbow/glb/oxbow.glb) | 2059 | 2026-12-25 04:56 | [picture](bosses/01-waxworks/oxbow/previews/hero.png) | 0 |
 | bosses/01-waxworks/the-candlewright | [the-candlewright](bosses/01-waxworks/the-candlewright/glb/the-candlewright.glb) | 2205 | 2026-12-25 05:20 | [picture](bosses/01-waxworks/the-candlewright/previews/hero.png) | 10 |
 | bosses/01-waxworks/the-chandelier-king | [the-chandelier-king](bosses/01-waxworks/the-chandelier-king/glb/the-chandelier-king.glb) | 2683 | 2026-12-25 05:14 | [picture](bosses/01-waxworks/the-chandelier-king/previews/hero.png) | 4 |
