@@ -42,7 +42,13 @@ def furry(f, uv, n, amp, seed=0, mask=None):
     return g
 
 
-def fur_paint(uv, n, seed=0, base="#5a4650", dark="#231a26", mid="#7d6a78", tip="#bdd2e8", frost=.62, top=.32, mask=None, face=None):
+def strands(u, v, t, seed=0):
+    """Single hairs: thin streaks along the lock.  -> 0..1"""
+    z = np.full(len(u), 3.7 + seed, F)
+    return .62 * noise(np.stack([u * 5.6, v * .8, z], 1).astype(F), 1.0, seed + 21) + .38 * noise(np.stack([u * 11.0, v * 1.1, z], 1).astype(F), 1.0, seed + 22)
+
+
+def fur_paint(uv, n, seed=0, base="#574751", dark="#211a27", mid="#7f6e7d", tip="#bdd2e8", frost=.64, top=.46, mask=None, face=None):
     """Colour for furry(): dark at the roots, frosted at the tips, most frost on what faces up."""
     B, D, M, T = (hexrgb(x)[None] for x in (base, dark, mid, tip))
 
@@ -50,5 +56,7 @@ def fur_paint(uv, n, seed=0, base="#5a4650", dark="#231a26", mid="#7d6a78", tip=
         h, t, q = locks(*uv(P), n, seed); k = mask(P) if mask else np.ones(len(P), F); big = fbm(P, .42, seed + 4, 3); f = np.clip(frost * (.45 + 1.1 * big) + top * np.clip(N[:, 2], -.3, 1), 0, 1)
         col = mix(np.repeat(D, len(P), 0), B, step(.12, .55, h * k + (1 - k) * .5)); col = mix(col, M, step(.45, .85, h) * k * .75); col = col * (.84 + .32 * noise(P, 1.3, seed + 2))[:, None]
         col = mix(col, T * (.80 + .28 * noise(P, 2.2, seed + 6))[:, None], step(1.02 - .62 * f, 1.22 - .50 * f, t * (.82 + .18 * q) + .10 * (noise(P, 4.0, seed + 11) - .5)) * k * .92); col = mix(col, T, step(.62, .92, f + .25 * (noise(P, 2.0, seed + 8) - .5)) * .60 * step(.1, .7, N[:, 2]))
-        col = mix(col, D, .5 * c["cav"]); return mix(col, T, .55 * c["edge"])
+        s = strands(*uv(P), t, seed); col = col * (1 + .42 * (s - .5) * (.35 + .65 * k))[:, None]; col = mix(col, T, step(.66, .86, s) * step(.22, .75, t) * (.18 + .5 * f) * k * .75)
+        slit = step(.46, .30, s) * step(.18, .70, t) * k; col = mix(col, D, slit * .80)                              # the tip splits into strands, so that a lock reads as hair and not as a scale
+        col = mix(col, D, .5 * c["cav"]); return mix(col, T, .22 * c["edge"] * (1 - slit))
     return paint

@@ -61,7 +61,7 @@ def walk(rig):
                         Neck=(-5 + 11 * heave - 10 * club, 5 * np.sin(a), -4 * club), Head=(2 + 5 * heave - 5 * thud(.82), 4 * np.sin(a - .5), 3 * np.sin(a)), Jaw=(-9 - 9 * thud(.84, .12), 0, 0))
 
         def feet(l, t):
-            n = l["name"]; sw = sp * duty[n] * T; o, p = _step(rig, l, t, T, sw, duty[n], (.50 if n == "RightFront" else .46) * L, 5 if n == "RightFront" else 13, (-.34 if n == "LeftFront" else -.12 if "Front" in n else .26) * L)[:2]; return o, p
+            n = l["name"]; sw = sp * duty[n] * T; o, p = _step(rig, l, t, T, sw, duty[n], (.50 if n == "RightFront" else .46) * L, 5 if n == "RightFront" else 13, (-.34 if n == "LeftFront" else -.12 if "Front" in n else .40) * L)[:2]; return o, p
         return bake(rig, "walk", T, np.linspace(0, T, 49), body, feet, True, groundSpeed=round(sp, 3), stridePerCycle=round(sp * T, 3), events=[dict(t=round(ph[l["name"]] * T, 3), name="ClubDown" if l["name"] == "RightFront" else "PawDown", part=l["part"]) for l in rig.legs])
     return motion.fit(make, rig, "walk")
 

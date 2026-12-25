@@ -77,7 +77,7 @@ def make():
     # ---- trunk
     def chest(P):
         d = ellipsoid(P, (0, 1.5, 6.7), (2.45, 3.0, 2.7)); d = smin(d, ellipsoid(P, (1.45, 2.6, 7.7), (1.6, 1.8, 1.8)), 1.0); d = smin(d, ellipsoid(P, (-1.35, 2.7, 6.7), (1.45, 1.7, 1.9)), 1.0)
-        d = smin(d, ellipsoid(P, (0, 3.9, 6.6), (1.75, 1.5, 1.75)), .9); return smin(d, ellipsoid(P, (0, -.2, 5.3), (2.2, 2.5, 1.7)), 1.0)
+        d = smin(d, ellipsoid(P, (0, 3.9, 6.6), (1.75, 1.5, 1.75)), .9); return smin(d, ellipsoid(P, (0, .1, 5.35), (2.1, 2.3, 1.65)), 1.0)
     uv = lambda P: body_uv(P, 6.9, 2.7, 16, 1.9)
     cr.add("Chest", furry(chest, uv, 16, .34, 1), fur_paint(uv, 16, 1), flat=True)
 
@@ -94,11 +94,11 @@ def make():
     left = [(x - g_ * w, z) for (x, z), w in zip(zig, (.3, 1, 1.3, 1.5, 1.2, .9, .3))] + [(-.75, 1.75), (-1.30, 1.05), (-1.12, .35), (-1.55, -.35), (-1.05, -1.05), (-.62, -1.85)]; right = [(x + g_ * w, z) for (x, z), w in zip(zig, (.3, 1, 1.3, 1.5, 1.2, .9, .3))] + [(.72, 1.90), (1.12, 1.30), (1.50, .55), (1.18, -.20), (1.36, -.95), (.66, -1.60)]
     slab = lambda pts, tilt, off: mesh.plate(pts, .85, ch=.10).at(B0 + BN * off, BM @ rot(0, 0, tilt))
     cr.add("Chest", slab(left, 9, -.10) + slab(right, -9, -.10), ice_paint("#b4d9ec", "#3d72a4", seed=3), crease=1)
-    cr.add("Weak_Breast", mesh.plate([(x - .34 * w, z * .97) for (x, z), w in zip(zig, (.6, 1, 1.2, 1.4, 1.1, .9, .6))] + [(x + .34 * w, z * .97) for (x, z), w in reversed(list(zip(zig, (.6, 1, 1.2, 1.4, 1.1, .9, .6))))], .7).at(B0 + BN * -.10, BM), VIOLET, on="Chest", note="the violet crack in the ice on its breast; it can only be hit while the bear stands on its hind legs")
+    cr.add("Weak_Breast", mesh.plate([(x - .34 * w, z * .97) for (x, z), w in zip(zig, (.6, 1, 1.2, 1.4, 1.1, .9, .6))] + [(x + .34 * w, z * .97) for (x, z), w in reversed(list(zip(zig, (.6, 1, 1.2, 1.4, 1.1, .9, .6))))], .7).at(B0 + BN * -.035, BM), VIOLET, on="Chest", note="the violet crack in the ice on its breast; it can only be hit while the bear stands on its hind legs")
 
     q = np.random.default_rng(21); ic = lambda f, pts, L, r, lean=(0, -.12): join(icicle(snap(f, p).astype(float) + A(0, 0, .22), L * q.uniform(.55, 1.35), r * q.uniform(.75, 1.2), lean, 4, int(q.integers(999))) for p in pts)
     cr.add("Chest", ic(chest, [(s_ * x, y, 4.4) for s_ in (-1, 1) for x, y in ((1.55, .9), (1.7, -.1), (1.35, -1.1))], 1.15, .25), ice_paint("#c4e2f1", "#6a9cc4", seed=5), crease=1)
-    cr.add("Hips", ic(hips, [(s_ * x, y, z) for s_ in (-1, 1) for x, y, z in ((2.2, -4.7, 5.6), (2.55, -3.9, 5.5), (1.2, -1.3, 4.6))], 1.0, .24), ice_paint("#c4e2f1", "#6a9cc4", seed=6), crease=1)
+    cr.add("Hips", ic(hips, [(s_ * x, y, z) for s_ in (-1, 1) for x, y, z in ((1.2, -1.3, 4.6),)] + [(-2.6, -3.3, 5.0), (-2.55, -2.6, 5.0), (2.6, -2.7, 5.0)], 1.0, .24), ice_paint("#c4e2f1", "#6a9cc4", seed=6), crease=1)
 
     # ---- head
     H, h = A(*HJ), HD; loc = lambda P: (P - H.astype(F)) / F(h)
@@ -127,9 +127,9 @@ def make():
     cr.add("Jaw", join(icicle(H + A(x, y, -.96) * h, L, .19, (0, -.10), 4, i) for i, (x, y, L) in enumerate(((-.28, 2.35, .8), (.04, 2.50, 1.5), (.30, 2.25, .6), (-.12, 2.0, 1.1), (.24, 1.75, .9), (-.36, 1.6, .65)))), "bone", crease=1)
 
     # ---- ruff
-    cr.add("Ruff", mesh.ring(RUFF_C + A(0, -.04, 0), 1.40, .36, RUFF_AX, 14, 5), cloth_paint("#5a2a3c", "#5a2a3c", 3.0, seed=4), crease=30)
-    cr.add("Ruff", tier(5.15, .80, 15, 3, 1.7, 0, rips=((20, .42), (-62, .5), (-118, .3))), cloth_paint("#b9ada6", "#6a3148", 5.15, seed=1), crease=20)
-    cr.add("Ruff", tier(3.45, .62, 12, 8, -.55, .45, rips=((48, .4),)), cloth_paint("#7a3c52", "#b9ada6", 3.45, seed=2), crease=20)
+    cr.add("Ruff", mesh.ring(RUFF_C + A(0, -.04, 0), 1.40, .36, RUFF_AX, 14, 5), cloth_paint("#3b3564", "#3b3564", 3.0, seed=4), crease=30)
+    cr.add("Ruff", tier(5.15, .80, 15, 3, 1.7, 0, rips=((20, .42), (-62, .5), (-118, .3))), cloth_paint("#b9ada6", "#4d4686", 5.15, seed=1), crease=20)
+    cr.add("Ruff", tier(3.45, .62, 12, 8, -.55, .45, rips=((48, .4),)), cloth_paint("#5a5396", "#c2b7ae", 3.45, seed=2), crease=20)
 
     # ---- legs
     def limb(name, a, b, r0, r1, n, extra=None, amp=.24, seed=7, **kw):
