@@ -1,6 +1,6 @@
 # Blender assets
 
-55 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
+56 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
 
 | Folder | Model | KB | Saved | Preview | Older versions |
 |---|---|---|---|---|---|
@@ -29,6 +29,7 @@
 | hounds/02-clockwork-toybox/pull-along | [pull-along](hounds/02-clockwork-toybox/pull-along/glb/pull-along.glb) | 812 | 2026-12-24 22:51 | [picture](hounds/02-clockwork-toybox/pull-along/previews/hero.png) | 5 |
 | hounds/02-clockwork-toybox/springjaw | [springjaw](hounds/02-clockwork-toybox/springjaw/glb/springjaw.glb) | 757 | 2026-12-24 21:57 | [picture](hounds/02-clockwork-toybox/springjaw/previews/hero.png) | 2 |
 | hounds/03-drowned-pier/barnacle-bruiser | [barnacle-bruiser](hounds/03-drowned-pier/barnacle-bruiser/glb/barnacle-bruiser.glb) | 1900 | 2026-12-25 03:06 | [picture](hounds/03-drowned-pier/barnacle-bruiser/previews/hero.png) | 9 |
+| hounds/03-drowned-pier/kelpback | [kelpback](hounds/03-drowned-pier/kelpback/glb/kelpback.glb) | 1987 | 2026-12-25 03:28 | [picture](hounds/03-drowned-pier/kelpback/previews/hero.png) | 2 |
 | hounds/03-drowned-pier/lanternlure | [lanternlure](hounds/03-drowned-pier/lanternlure/glb/lanternlure.glb) | 796 | 2026-12-25 02:57 | [picture](hounds/03-drowned-pier/lanternlure/previews/hero.png) | 2 |
 | props | [arena_gate](props/glb/arena_gate.glb) | 467 | 2026-12-24 14:58 | [picture](props/previews/arena_gate.png) | 0 |
 | props | [barricade_frame](props/glb/barricade_frame.glb) | 120 | 2026-12-24 12:57 | [picture](props/previews/barricade_frame.png) | 0 |
