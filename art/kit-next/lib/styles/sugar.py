@@ -83,10 +83,10 @@ def swirl(cols=(PINK, CREAM, MINT, CREAM), arms=3, curl=1.6, c0=(0, 0, 0), axis=
 def candy(base=PINK, deep=BERRY, crack=BURNT, light="#ffdfdc", broken=.5, seed=0):
     """Cracked boiled sweet: cloudy, glassy colour with paler ribbons inside, whole in some places and shattered to splinters in others, under a hard white shine."""
     def paint(P, N, c):
-        w = np.stack([noise(P, 1.3, seed + 40 + i) for i in range(3)], 1) - .5; col = mix(fillcol(P, deep), H(base), step(.26, .60, fbm(P, .75, seed + 1, 3))); t = ((P[:, 0] * .55 - P[:, 1] * .4 + P[:, 2] * .73) / .62 + 1.7 * noise(P, .6, seed + 2)) % 1; col = mix(col, H(light), step(.0, .10, t) * step(.30, .20, t) * .42)
-        d0, g0, id0 = cells(P + w * .35, .52, seed + 3); hit = step(.0, .10, noise(P, .62, seed + 4) - .72 + .42 * broken); d, gap, cid = cells(P + w * .25, (1.9, 1.9, 1.3), seed + 5); col = mix(col, mix(col, H(np.where(cid > .62, 1, 0)[:, None] * hexrgb(light) + np.where(cid > .62, 0, 1)[:, None] * hexrgb(deep) * .7)[0], .60), hit * (np.abs(cid - .5) > .17))
-        whole = step(.35, .55, noise(P, .9, seed + 6)); col = mix(col, H(light), np.maximum(step(.17, .13, g0) * (id0 > .5) * whole, step(.15, .11, gap) * (cid > .55) * hit) * .8); col = mix(col, H(crack), np.maximum(step(.065, .03, g0) * whole, step(.075, .035, gap) * hit) * .95)
-        col = mix(col, H(deep) * .45, .7 * c["cav"] + .35 * (1 - c["ao"])); col = mix(col, H("#ffffff"), _gloss(P, N, seed, 1.2) * .92); return mix(col, H(crack), step(.30, .75, c["edge"]) * .75)
+        w = np.stack([noise(P, 1.3, seed + 40 + i) for i in range(3)], 1) - .5; col = mix(fillcol(P, deep), H(base), step(.26, .60, fbm(P, .75, seed + 1, 3))); t = ((P[:, 0] * .55 - P[:, 1] * .4 + P[:, 2] * .73) / .62 + 1.7 * noise(P, .6, seed + 2)) % 1; col = mix(col, H(light), step(.0, .10, t) * step(.30, .20, t) * .26)
+        d0, g0, id0 = cells(P + w * .35, .52, seed + 3); hit = step(.0, .10, noise(P, .62, seed + 4) - .72 + .42 * broken); d, gap, cid = cells(P + w * .25, (1.9, 1.9, 1.3), seed + 5); col = mix(col, mix(col, H(np.where(cid > .78, 1, 0)[:, None] * hexrgb(light) + np.where(cid > .78, 0, 1)[:, None] * hexrgb(deep) * .7)[0], .60), hit * (np.abs(cid - .5) > .17))
+        whole = step(.35, .55, noise(P, .9, seed + 6)); col = mix(col, H(light), np.maximum(step(.17, .13, g0) * (id0 > .5) * whole, step(.15, .11, gap) * (cid > .55) * hit) * .55); col = mix(col, H(crack), np.maximum(step(.065, .03, g0) * whole, step(.075, .035, gap) * hit) * .95)
+        col = mix(col, H(deep) * .45, .7 * c["cav"] + .35 * (1 - c["ao"])); col = mix(col, H("#fff4f2"), _gloss(P, N, seed, .62, .16) * .85); return mix(col, H(crack), step(.30, .75, c["edge"]) * .75)
     return paint
 
 
@@ -148,10 +148,10 @@ def glaze(base="#b01f4a", deep="#560a26", flesh="#dbe0b4", bare=.35, size=1.0, s
 
 @recipe
 def brittle(base="#c9505a", deep="#701a38", clear="#f7ab55", nut="#f0dab0", nuts=.75, seed=0):
-    """A pane of nut brittle: clear sugar that runs from rose to amber, halved nuts set close together in it, slanting lights as on glass, burnt black-brown along every broken edge."""
+    """A pane of nut brittle: clear sugar that runs from rose to amber, chopped nuts with half their brown skin on set in it (uneven and without a dark ring or slit, or they look like eyes), slanting lights as on glass, burnt black-brown along every broken edge."""
     def paint(P, N, c):
-        t = fbm(P, .70, seed, 2); col = mix(fillcol(P, deep), H(base), step(.24, .44, t)); col = mix(col, H(clear), step(.50, .66, t) * .9); w = np.stack([noise(P, .9, seed + 40 + i) for i in range(3)], 1) - .5; q = P + w * .35; d, gap, cid = cells(q, (1.05, 1.05, 1.45), seed + 5); on = cid < nuts; big = .30 + .12 * ((cid * 7.7) % 1); e = d / big; x = (d - cells(q + v(.02, .02, .0), (1.05, 1.05, 1.45), seed + 5)[0]) / .02
-        shine = _gloss(P, N, seed, 1, .8); col = mix(col, H("#fff2dc"), shine * .8); col = mix(col, H(BURNT), step(1.32, 1.08, e) * on * .8); nt = H(nut) * (.74 + .32 * step(1, .3, e))[:, None]; nt = mix(nt, H("#94552a"), step(.16, .06, np.abs(x)) * step(.12, .3, e) * step(.95, .75, e) * .8); col = mix(col, nt, step(1.02, .95, e) * on)
+        t = fbm(P, .70, seed, 2); col = mix(fillcol(P, deep), H(base), step(.24, .44, t)); col = mix(col, H(clear), step(.50, .66, t) * .9); w = np.stack([noise(P, .9, seed + 40 + i) for i in range(3)], 1) - .5; q = P + w * .35; d, gap, cid = cells(q, (1.05, 1.05, 1.45), seed + 5); on = cid < nuts; big = .30 + .12 * ((cid * 7.7) % 1); e = d / big + .85 * (noise(P, 2.3, seed + 9) - .5); x = (d - cells(q + v(.02, .02, .0), (1.05, 1.05, 1.45), seed + 5)[0]) / .02
+        shine = _gloss(P, N, seed, 1, .8); col = mix(col, H("#fff2dc"), shine * .8); col = mix(col, H(BURNT), step(1.22, .98, e) * on * .45); nt = H(nut) * (.72 + .30 * step(1, .2, e))[:, None]; nt = mix(nt, H("#8a4a22") * (.8 + .5 * noise(P, 3.4, seed + 11))[:, None], step(-.02, .16, x + .5 * (noise(P, 1.7, seed + 12) - .5)) * .92); col = mix(col, nt, step(1.02, .95, e) * on)
         return mix(col, H(BURNT), np.clip(.7 * c["cav"] + .3 * (1 - c["ao"]) + .9 * step(.25, .7, c["edge"]), 0, .93))
     return paint
 

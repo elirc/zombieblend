@@ -440,6 +440,7 @@ def wad(pts, r=.32, out=(0, 0, 0), seed=0):
 
 class burst:
     """A seam that has split.  It is f with a slit cut along the path, its lips rolled outwards and strained apart: cr.add("Chest", b, "skin"), then b.dress(cr, "Chest", "Glow_Belly") for the light deep inside, the last threads across it, and wadding pushed out of the ends.  For a second slit in the same part give burst() the first one as f.
+    On anything that stands upright run it across the body or on a slant, as in loop(f, c, (.55, 0, .84), a=(-46, 34)), never straight up and down in the middle: a pink slit low on a belly looks like anatomy.
     path: 2 or more points on f, such as loop(f, c, n, a=(60, 120)); wide: half its width in the middle; deep: how far down the light lies; lip: height of the rolled edge."""
     def __init__(self, f, path, wide=.24, deep=.26, lip=.07):
         self.f = f; self.p = np.stack([snap(f, q) for q in _even(spline(path, 6) if len(path) > 2 else path, m=max(7, min(len(path) * 2, 17))).astype(F)]); self.wide, self.deep, self.lip = wide, deep, lip; self.S = np.r_[0, np.cumsum(np.linalg.norm(self.p[1:] - self.p[:-1], axis=1))]; self.L = float(self.S[-1])

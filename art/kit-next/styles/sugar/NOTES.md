@@ -2,7 +2,7 @@
 
 Style key `sugar`, code in `art/kit-next/lib/styles/sugar.py`. Every rig, recipe and helper has its settings in its own description there. Write `S = styles.sugar` at the top of your script.
 
-Pictures: `recipes.png` (Blender, every surface on a ball and a plate), `dark.png` (the same in the dark, and as small as at 30 studs), `beside.png` (next to the earlier styles), `shapes.png`, `rigs.png` (rigs on rough stand-ins: rest, walk, attack, end of the death), `swatches.png` and `compare.png` (from `kit.sh swatches`). `example/humbug` is a finished dog: stripes that run on from part to part, a snapped shoulder with boiling sugar in it, a wrapper ear and a bitten lollipop ear.
+Pictures: `recipes.png` (Blender, every surface on a ball and a plate), `dark.png` (the same in the dark, and as small as at 30 studs), `swatches.png` (from `kit.sh swatches`), `shapes.png`, `rigs.png` (rigs on rough stand-ins: rest, walk, attack, end of the death), `beside.png` and `compare.png` (next to the earlier styles). The last four show the older `candy`, with more white shine, and the older `brittle`. `example/humbug` is a finished dog: stripes that run on from part to part, a snapped shoulder with boiling sugar in it, a wrapper ear and a bitten lollipop ear.
 
 **The look:** twisted stripes of dirty pink and mint, burnt brown only at broken edges, molten amber glow. Everything is stretched, wound, swollen or snapped off sharp. Nothing drips, or it turns into Waxworks.
 
@@ -11,7 +11,7 @@ Pictures: `recipes.png` (Blender, every surface on a ball and a plate), `dark.pn
 | role or recipe | what it is | use it for |
 |---|---|---|
 | `skin` (taffy) | pulled taffy, wide twisted stripes | bodies and limbs. Give it the `wind` of the shape, see below |
-| `skin2`, `plate` (candy) | pink or mint hard candy, chipped to burnt sugar | faces, shells, armour, ears |
+| `skin2`, `plate` (candy) | pink or mint hard candy, cracked to burnt sugar, with one small shine per bulge | faces, shells, armour, ears. Keep it glossy and mostly one colour: pink with much white and brown in it looks like bacon |
 | `rope` (cane) | red and white candy cane | canes, weapons, tails |
 | `bone` (glass) | clear amber sugar glass, burnt at the root | teeth, splinters, spines |
 | `claw` (burnt) | blistered black-brown sugar | claws, stumps, thin legs. Nearly black in the dark, so never a whole body |
@@ -23,7 +23,7 @@ Pictures: `recipes.png` (Blender, every surface on a ball and a plate), `dark.pn
 | `popcorn` | lobed kernels with butter and hulls | the Kernel. Only over `popped` lumps |
 | `floss` | spun sugar, crossing threads | Old Floss, wigs, beards. Only over `cloud` |
 | `glaze` | dark red toffee coat, broken off pale apple | the Baron's head |
-| `brittle` | red and amber sheet with nuts | the Cracknel Twins |
+| `brittle` | red and amber sheet with chopped nuts | the Cracknel Twins. Look that no two nuts sit side by side on a face like eyes; `seed` moves them |
 | `nougat` | pale slab with coloured bits | Madame Nougat's slabs |
 | `treacle` | near-black syrup with pink and mint ribbons | Slow Molasses' lump |
 | `swirl` | lollipop spiral round `c0` | discs, buttons, cheeks |

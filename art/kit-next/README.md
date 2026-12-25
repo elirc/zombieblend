@@ -157,15 +157,16 @@ What each surface is for. A name in brackets is the recipe behind the role.
 | `thornwood` | mossy bark (bark): bodies. Straw (straw): stuffing, manes | planks (wood): carts, armour. Dark iron (metal): tools. Pale bark (bark) | burlap (burlap): sacks, coats. Twine (rope) | bone: teeth. Thorn wood (wood): claws | `gourd`: heads, lanterns. `mushroom`: caps, ears |
 | `sugar` | striped taffy (taffy): bodies, limbs, with the line of the shape. Pink hard candy (candy): faces, paws | mint hard candy (candy): shells, armour. Sticky pan metal (pan): tools, stands. Pale stick wood (wetwood) | striped sweet wrapper (wrapper): ruffs, sleeves, ears. Candy cane (cane): canes, tails | amber sugar glass (glass): teeth, splinters. Burnt sugar (burnt): claws, stumps | `layers` a broken gobstopper, `popcorn`, `floss`, `glaze` toffee-apple coat, `brittle`, `nougat`, `treacle`, `swirl` lollipop |
 | `mirrors` | grey coat in bent bands (ripple): hounds, trousers. Blind silvering (foxed): faces, hands | broken mirror (mirror): panes. Chipped gilt (gilt): frames, curls. Black backing (board): backs, hair, boots | bent chessboard (check): coats. Chrome (chrome): rails, pins | clean silvering (foxed): teeth. Chrome: claws | `lens`: round, swollen parts. `putty`: work clothes |
-| `neon` | black bolted sheet (sheet): hulls, boxes. Violet black with a hard edge of pink and blue light (dusk): plain round bodies | sun-bleached sign face (signface): signs, armour. Welded steel (temper): frames, brackets. Grey timber (wood) | arcade carpet (carpet): costumes. Taped cable (cable): manes, tails | dead tubes (dead): teeth. Copper wire (copper): claws | `zinc` poles, `concrete` footings, `flashover` scorched enamel, `apron`, `lacquer` dipped bulbs, `lamp`, `arc`, `filament` |
+| `neon` | black bolted sheet (sheet): hulls, boxes. Violet black that catches a little pink light from above and blue from below (dusk): plain round bodies | sun-bleached sign face (signface): signs, armour. Welded steel (temper): frames, brackets. Grey timber (wood) | arcade carpet (carpet): costumes. Taped cable (cable): manes, tails | dead tubes (dead): teeth. Copper wire (copper): claws | `zinc` poles, `concrete` footings, `flashover` scorched enamel, `apron`, `lacquer` dipped bulbs, `lamp`, `arc`, `filament` |
 | `patchwork` | corduroy (corduroy): limbs, backs, heads. Scraps of six cloths (patchwork): one or two big parts | sewing-machine enamel (iron): machines, armour. Thimble silver (thimble): fittings. Rosewood (wood): tables | cotton print (calico): linings, shirts, patches. Cream cord (rope): stitches, piping | plain felt (felt): tusks, felt teeth, and in any colour for faces. Dull steel (metal): needles, claws | `quilt`, `plush`, `stuffing`, `knit`, `satin`, `button` |
 
 `dark` is the inside of mouths, soles and slots in every style, and `glow` and `eye` are lit.
 
 **Styles that are easy to mix up**
 
-- `sugar`, `waxworks` and `ink` all glow warm. Sugar's amber lies halfway between the other two, so show its bubbles and swirls in cracks and pools. A small, plain amber eye could be any of the three.
-- `mirrors` and `neon` are the closest of the new ones: cold greys, with magenta next to hot pink. Mirrors is silver and gilt with light only in the cracks. Neon is black with light only in lines. Keep silver away from neon creatures and thin lit lines away from mirror creatures.
+- `sugar` and `waxworks` have the two closest glows of all, and `ink` is next. Sugar's amber lies halfway between the other two, so show its bubbles and swirls in cracks and pools. A small, plain amber eye could be any of the three.
+- `mirrors` and `neon` are the closest of the new ones: magenta next to hot pink, on dark, cold bodies. Mirrors is silver and gilt with light only in the cracks. Neon is black with light only in lines. Keep silver away from neon creatures and thin lit lines away from mirror creatures.
+- `mirrors` and `patchwork` both go grey at night. The chrome and the hard black bands tell a mirror creature, the fat seams and the pale rose a stuffed one.
 - `patchwork` pink is the palest and dimmest glow. It needs a dark seam round it.
 - `pier` and `thornwood` share their browns. The glow and the moss tell them apart.
 
@@ -451,6 +452,7 @@ Without `legsGiveWay` the check goes by the moment the body starts to drop. The 
 
 ## Common mistakes
 
+- **A mark that looks like something else.** Look at every creature from the front as a player who knows nothing about it. A lit pink split running straight down a belly looked like anatomy, candy with much white and brown in it like bacon, round nuts with a slit like eyes, and dark pink light all over a black dog like bare flesh. All four are fixed in the styles, but your own settings can bring them back. Run splits across a body or on a slant.
 - **Accepting the fill.** If `silhouette.png` could be the last creature, change the rig numbers first (leg, hip, neck, head, bulk), then the chest and head.
 - **Too wide or too tall.** S, M and L dogs must fit 3.5 x 6.5 studs. Bear and sprawl stances need `width` around .7 to .85 at class L. The precheck says by how much.
 - **Shoulder out of class.** The height is measured on the chest surface, so a hump or a deep chest raises it. Lower `shoulder`.

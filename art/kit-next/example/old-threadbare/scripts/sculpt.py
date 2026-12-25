@@ -9,12 +9,12 @@ def make():
     cr = Creature("Old Threadbare", rig, st, asym="its RIGHT tusk is gone and a darning needle is stuck there; the LEFT hand is patched",
                   clips=dict(slam=dict(arm="Both", hammer=False), sweep=dict(arm="Right")), hero=dict(clip="slam", t=1.05, yaw=-30, pitch=3))
 
-    # body: one fat sack of scraps.  A seam down its belly has split and shows the night light, the weak spot
+    # body: one fat sack of scraps.  A seam that runs across its belly on a slant has split and shows the night light, the weak spot.  Two buttons still hold the end of it
     fat = shapes.torso(rig, chest=1.08, belly=1.35, deep=1.12); c = waist + v(0, 0, 1.35)
-    body = Q.tufted(fat, [c + v(1.05, 1.5, -.20), c + v(1.15, 1.5, 1.00)], .30, deep=.14)
-    b = Q.burst(body, Q.loop(body, c, (1, .10, 0), a=(-38, 40)), wide=.34, deep=.34)
+    slant = (.55, 0, .84); pins_ = list(Q.loop(fat, c, slant, m=2, a=(50, 72))); body = Q.tufted(fat, pins_, .30, deep=.14)
+    b = Q.burst(body, Q.loop(body, c, slant, a=(-46, 34)), wide=.32, deep=.34)
     cr.add("UpperTorso", b, "skin2", detail=1.4); b.dress(cr, "UpperTorso", "Weak_Seam", stuff=(0, .95), gap=.55, r=.06)
-    for i, z in enumerate((-.20, 1.00)): Q.sew_on(body, c + v(1.05 + .1 * i, 1.5, z), .30, look=i).put(cr, "UpperTorso")
+    for i, p in enumerate(pins_): Q.sew_on(body, p, .30, look=i).put(cr, "UpperTorso")
     cr.add("LowerTorso", shapes.pelvis(rig, wide=1.22), "skin")
 
     # head: plain felt, two fat whisker cushions, one stuffed tusk and one needle

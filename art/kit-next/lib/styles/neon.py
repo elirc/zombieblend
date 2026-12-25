@@ -101,10 +101,10 @@ def sheet(base="#1c1b28", lip="#8d92ad", a=PINK, b=BLUE, panel=(1.9, 1.5), glare
 @recipe
 def dusk(base="#262036", a=PINK, b=BLUE, spread=.22, seed=0):
     """A body with no light of its own: violet black, cut by one hard edge of pink light from above and one of blue from below.  Faces, hands, necks, plain round limbs.
-    spread: how much of it the light covers.  Up to .25 a body stays black and the tubes on it read; .5 suits a face or a hand by itself, but a whole body turns pink."""
+    spread: how much of it the light covers.  At .22 only the shoulders of each shape catch it, so the body stays black and the tubes on it read; .5 suits a face or a hand by itself, but a whole body turns pink."""
     def paint(P, N, c):
-        n = noise(P, .9, seed) - .5; m = noise(P, 2.6, seed + 4) - .5; col = fillcol(P, base) * (.75 + .55 * fbm(P, 1.4, seed + 2, 2))[:, None]; t = N[:, 2] * .72 + N[:, 0] * .52 + N[:, 1] * .20 + .55 * n + .14 * m + .34 * np.sin((P[:, 2] - .8 * P[:, 0] - .6 * P[:, 1]) * 1.5 + seed); e = 1 - spread
-        col = mix(col, H(a) * .42, step(e - .30, e - .26, t)); col = mix(col, H(a) * .74, step(e, e + .04, t)); col = mix(col, H("#ff9cc2"), step(e + .42, e + .46, t) * .7); t = -t + .10; col = mix(col, H(b) * .45, step(e - .12, e - .08, t)); col = mix(col, H(b) * .85, step(e + .16, e + .20, t))                # never as bright as a lit tube
+        n = noise(P, .9, seed) - .5; m = noise(P, 2.6, seed + 4) - .5; col = fillcol(P, base) * (.75 + .55 * fbm(P, 1.4, seed + 2, 2))[:, None]; t = N[:, 2] * .72 + N[:, 0] * .52 + N[:, 1] * .20 + .30 * n + .10 * m + .13 * np.sin((P[:, 2] - .8 * P[:, 0] - .6 * P[:, 1]) * 1.5 + seed); e = 1 - spread
+        col = mix(col, H(a) * .30, step(e - .17, e - .13, t)); col = mix(col, H(a) * .70, step(e, e + .04, t)); col = mix(col, H("#ff9cc2"), step(e + .42, e + .46, t) * .7); t = -t + .10; col = mix(col, H(b) * .40, step(e - .10, e - .06, t)); col = mix(col, H(b) * .80, step(e + .10, e + .14, t))                # never as bright as a lit tube
         return mix(mix(col, H(SOOT), .75 * c["cav"] + .3 * (1 - c["ao"])), H("#ff8fbb"), .5 * c["edge"])
     return paint
 

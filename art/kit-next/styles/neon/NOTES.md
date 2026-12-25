@@ -11,7 +11,7 @@ Pictures: `recipes.png` (Blender, 28 pixels per stud), `dark.png` (the same at n
 | role or recipe | what it is | use it for |
 |---|---|---|
 | `skin` (sheet) | black bolted sheet metal with pink and blue light smeared down it | bodies, boxes. On round bodies `("skin", dict(panel=None))` leaves the seams out |
-| `skin2` (dusk) | violet-black, a hard edge of pink light from above and of blue from below | plain round bodies, legs, hands. `spread` is how much the light covers: .22 keeps a body black, .5 suits a face by itself but turns a whole body pink |
+| `skin2` (dusk) | violet-black; the shoulder of each shape catches pink light from above, the underside blue | plain round bodies, legs, hands. `spread` is how much the light covers: .22 keeps a body black, .5 suits a face by itself but turns a whole body pink |
 | `plate` (signface) | sun-bleached sign panel with the tracks of torn-off tubes, peeling to black iron | sign faces, armour. `base` and `line` take `"pink"`, `"lime"`, `"blue"` or a hex colour |
 | `trim` (temper) | grey steel, silver weld seams, heat colours beside them | frames, brackets, ladders, the welder's work |
 | `zinc` | violet-grey crystals, some catching pink or blue | poles, clamps, ladders. `glint` is the share of coloured ones; at 0 it looks like the plain silver of the Hall of Mirrors |

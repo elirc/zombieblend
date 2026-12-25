@@ -68,7 +68,7 @@ for i in range(3): e = Q.strap(E[i], E[i + 1], .34 + .1 * i, .44 + .1 * i, fat=.
 - `treadle`: sculpt the four feet down to the floor. The filler stops 0.23 studs above it, and the precheck says so.
 - `sitter`: in the walk the motion check also measures how far its bottom slides. Up to 0.35 studs of rocking is allowed; the filler gives 0.24.
 
-`example/old-threadbare` is a finished boss: a split belly, tied-off arms and legs, felt face, needle, patch and buttons.
+`example/old-threadbare` is a finished boss: a split that runs across the belly on a slant, tied-off arms and legs, felt face, needle, patch and buttons.
 
 ## Who needs what
 
@@ -76,15 +76,16 @@ for i in range(3): e = Q.strap(E[i], E[i + 1], .34 + .1 * i, .44 + .1 * i, fat=.
 |---|---|
 | Buttonjaw | `gullet(long_ears(quadruped(...)))`, `strap` ears, a row of `sew_on` down one edge of the throat, `Glow_` on Neck behind it |
 | Slackstitch | `slack`; `seamed` and `tufted` front half, `strap(..., face=(0, 0, 1), slack=1)` pads with two flat hind feet sewn on |
-| Grand Prize | `sitter`, `plush` or `corduroy`, a `rosette` on the chest, one `burst` down the belly |
+| Grand Prize | `sitter`, `plush` or `corduroy`, a `rosette` on the chest, one `burst` on a slant over one side of the belly |
 | Pincushion | `quadruped` with a high `leg` and a small `paw`, one ball for Chest and Hips in `satin`, `pins(..., long=(1, 2))` |
 | Aunt Treadle | `treadle`, `quilted` with `quilt`, thimble head, `needle` on `RightHand` about 4 studs past the wrist so that the slam reaches the floor |
 | Top Shelf | `humanoid(shoulders=1.3)`, `prize` in crowds, sunk into each other by a quarter; vary `kind` and size |
-| Uncle Stuffing | `flails`, `patchwork` body, `link` and `tie` sleeves, `burst` on the belly |
+| Uncle Stuffing | `flails`, `patchwork` body, `link` and `tie` sleeves, `burst` across the belly |
 | Slipgrip | `crane`, `plush` in grey-rose or lilac, `pad` ears, corduroy boom |
 
 ## Watch out
 
+- **Splits on a belly:** run them across or on a slant, with buttons or stitches still holding one end, never straight up and down in the middle. A pink slit low on an upright body looks like anatomy. The first test boss had one. For an upright body: `Q.loop(f, c, (.55, 0, .84), a=(-46, 34))`. This goes for Uncle Stuffing, Grand Prize, Blast and Hard-Luck Lop's hip. Look at it from the front.
 - No doll face and no button eyes on Aunt Treadle, and no button eyes on any person. Slipgrip is not blue and has neither a zip nor a wide empty grin.
 - No round head with two round ears on top of it, or it looks like a famous mouse. `prize("bear")` is kept small, with ears low on the sides.
 - Two buttons above a third make a face. Sew them on in a row or a slant.

@@ -2,7 +2,7 @@
 
 Style key `mirrors`, code in `art/kit-next/lib/styles/mirrors.py`. Every helper below has its settings in its own description there. Write `M = styles.mirrors` at the top of your script.
 
-Pictures: `swatches.png` (Blender, boss scale, with earlier styles in the bottom row), `dark.png` (26 pixels per stud, about 30 studs away), `shapes.png`, `rigs.png`, `board.png` (all roles, dog scale). `example/cloakroom` is a finished boss: chessboard tail coat, a splintered pane as the weak spot, squeezed limbs, a chrome and gilt hat stand.
+Pictures: `swatches.png` (Blender, every surface on a ball and a plate, dog scale), `dark.png` (the same in the dark, and as small as at 30 studs), `board.png` (all roles, from `kit.sh swatches`), `shapes.png`, `rigs.png`. The last two were made when the cracks were a little wider. `example/cloakroom` is a finished boss: chessboard tail coat, a splintered pane as the weak spot, squeezed limbs, a chrome and gilt hat stand.
 
 **The look:** warped, cracked glass in curving gilt; cold silver and black; magenta only where light leaks out. Outlines sway, swell and pinch. No spikes and no blue, or it turns into Frostbite. One big mirror per creature says more than ten small ones.
 
@@ -10,7 +10,7 @@ Pictures: `swatches.png` (Blender, boss scale, with earlier styles in the bottom
 
 | role or recipe | what it is | use it for |
 |---|---|---|
-| `plate` (mirror) | glass with swimming bands, cracks with magenta in them | flat or gently curved panes. Always give `hits=[(x, y, z)]` on the surface. `broken=0` is whole glass |
+| `plate` (mirror) | glass with swimming bands, thin black cracks with magenta deep in them. The glass must stay silver: with a bigger `width` the magenta takes over and it looks like neon tubes | flat or gently curved panes. Always give `hits=[(x, y, z)]` on the surface. `broken=0` is whole glass |
 | `lens` | the room squeezed into a round mirror | swollen, round things: foreheads, bellies, weak spots. On something flat give `at=(x, y, z)` and the radius `r` |
 | `rope`, `claw` (chrome) | white sky over a black horizon | tubes, rails, pins, claws. Weak on flat sides |
 | `trim` (gilt) | gold leaf chipped to red clay and white plaster | frames, curls, collars. `chip=.2` for small carvings |

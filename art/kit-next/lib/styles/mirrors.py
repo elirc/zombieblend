@@ -42,7 +42,7 @@ def mirror(base="#a4aebb", pale="#f4f8fc", deep="#2b303c", crack="#08090c", leak
         if pattern: col = pattern(Q, N, col)
         col = col * (1 + .26 * jump)[:, None]
         w = np.minimum(.5 * width * broken * near ** .5, .2 * width + .16 * r); col = mix(col, H("#ffffff"), step(w + .75 * width, w + .45 * width, gap) * (near > .05) * .8); col = mix(col, H(crack), step(w + .12 * width, w - .05 * width, gap) * (near > .01))
-        if leak: col = mix(col, H(leak), np.maximum(step(.55, .82, near) * step(w * .75 + .001, w * .5, gap), step(1.1 * width, .8 * width, r) * (whole > .5)))
+        if leak: col = mix(col, H(leak), np.maximum(step(.60, .92, near) * step(w * .55 + .001, w * .34, gap), step(.75 * width, .45 * width, r) * (whole > .5)))
         return mix(col, H(crack), .5 * c["cav"])
     return paint
 
@@ -150,7 +150,7 @@ STYLE = Style("mirrors",
     dict(
         skin=("ripple", {}),
         skin2=("foxed", {}),
-        plate=("mirror", dict(base="silver", pale="white", deep="steel", leak="mid", width=.13, spread=2.2)),
+        plate=("mirror", dict(base="silver", pale="white", deep="steel", leak="mid", width=.12, spread=2.2)),
         trim=("gilt", dict(base="gold")),
         cloth=("check", dict(base="plum")),
         wood=("board", dict(base="black")),
