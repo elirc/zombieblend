@@ -1,6 +1,6 @@
 # Blender assets
 
-66 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
+67 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
 
 | Folder | Model | KB | Saved | Preview | Older versions |
 |---|---|---|---|---|---|
@@ -17,9 +17,9 @@
 | bosses/03-drowned-pier/the-capsized-belle | [the-capsized-belle](bosses/03-drowned-pier/the-capsized-belle/glb/the-capsized-belle.glb) | 2261 | 2026-12-25 02:34 | [picture](bosses/03-drowned-pier/the-capsized-belle/previews/hero.png) | 5 |
 | bosses/03-drowned-pier/the-lamprey-queen | [the-lamprey-queen](bosses/03-drowned-pier/the-lamprey-queen/glb/the-lamprey-queen.glb) | 2497 | 2026-12-25 05:10 | [picture](bosses/03-drowned-pier/the-lamprey-queen/previews/hero.png) | 4 |
 | bosses/03-drowned-pier/the-pier-king | [the-pier-king](bosses/03-drowned-pier/the-pier-king/glb/the-pier-king.glb) | 2627 | 2026-12-25 03:10 | [picture](bosses/03-drowned-pier/the-pier-king/previews/hero.png) | 4 |
-| bosses/04-ink-show/handshadow | [handshadow](bosses/04-ink-show/handshadow/glb/handshadow.glb) | 2022 | 2026-12-25 05:54 | [picture](bosses/04-ink-show/handshadow/previews/hero.png) | 2 |
+| bosses/04-ink-show/handshadow | [handshadow](bosses/04-ink-show/handshadow/glb/handshadow.glb) | 2048 | 2026-12-25 06:00 | [picture](bosses/04-ink-show/handshadow/previews/hero.png) | 3 |
 | bosses/04-ink-show/ten-in-one | [ten-in-one](bosses/04-ink-show/ten-in-one/glb/ten-in-one.glb) | 1987 | 2026-12-25 05:39 | [picture](bosses/04-ink-show/ten-in-one/previews/hero.png) | 1 |
-| bosses/04-ink-show/the-paper-ringmaster | [the-paper-ringmaster](bosses/04-ink-show/the-paper-ringmaster/glb/the-paper-ringmaster.glb) | 1916 | 2026-12-25 05:20 | [picture](bosses/04-ink-show/the-paper-ringmaster/previews/hero.png) | 1 |
+| bosses/04-ink-show/the-paper-ringmaster | [the-paper-ringmaster](bosses/04-ink-show/the-paper-ringmaster/glb/the-paper-ringmaster.glb) | 1916 | 2026-12-25 05:20 | [picture](bosses/04-ink-show/the-paper-ringmaster/previews/hero.png) | 2 |
 | bosses/04-ink-show/the-walking-mural | [the-walking-mural](bosses/04-ink-show/the-walking-mural/glb/the-walking-mural.glb) | 1988 | 2026-12-25 05:02 | [picture](bosses/04-ink-show/the-walking-mural/previews/hero.png) | 4 |
 | bosses/humanoid | [boss_ottokar](bosses/humanoid/glb/boss_ottokar.glb) | 2274 | 2026-12-24 15:55 | [picture](bosses/humanoid/previews/boss_ottokar_hero.png) | 1 |
 | bosses/machine | [grand_cacophony](bosses/machine/glb/grand_cacophony.glb) | 1927 | 2026-12-24 15:14 | [picture](bosses/machine/previews/grand_cacophony_hero.png) | 0 |
@@ -41,6 +41,7 @@
 | hounds/04-ink-show/broadstroke | [broadstroke](hounds/04-ink-show/broadstroke/glb/broadstroke.glb) | 1214 | 2026-12-25 05:20 | [picture](hounds/04-ink-show/broadstroke/previews/hero.png) | 4 |
 | hounds/04-ink-show/longshade | [longshade](hounds/04-ink-show/longshade/glb/longshade.glb) | 1426 | 2026-12-25 05:43 | [picture](hounds/04-ink-show/longshade/previews/hero.png) | 1 |
 | hounds/04-ink-show/posterhound | [posterhound](hounds/04-ink-show/posterhound/glb/posterhound.glb) | 539 | 2026-12-25 04:34 | [picture](hounds/04-ink-show/posterhound/previews/hero.png) | 4 |
+| hounds/04-ink-show/snipper | [snipper](hounds/04-ink-show/snipper/glb/snipper.glb) | 649 | 2026-12-25 06:07 | [picture](hounds/04-ink-show/snipper/previews/hero.png) | 1 |
 | props | [arena_gate](props/glb/arena_gate.glb) | 467 | 2026-12-24 14:58 | [picture](props/previews/arena_gate.png) | 0 |
 | props | [barricade_frame](props/glb/barricade_frame.glb) | 120 | 2026-12-24 12:57 | [picture](props/previews/barricade_frame.png) | 0 |
 | props | [board_a](props/glb/board_a.glb) | 49 | 2026-12-24 12:57 | [picture](props/previews/board_a.png) | 0 |
