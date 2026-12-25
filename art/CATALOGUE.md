@@ -1,6 +1,6 @@
 # Blender assets
 
-80 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
+81 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
 
 | Folder | Model | KB | Saved | Preview | Older versions |
 |---|---|---|---|---|---|
@@ -11,8 +11,8 @@
 | bosses/01-waxworks/the-candlewright | [the-candlewright](bosses/01-waxworks/the-candlewright/glb/the-candlewright.glb) | 2205 | 2026-12-25 05:20 | [picture](bosses/01-waxworks/the-candlewright/previews/hero.png) | 10 |
 | bosses/01-waxworks/the-chandelier-king | [the-chandelier-king](bosses/01-waxworks/the-chandelier-king/glb/the-chandelier-king.glb) | 2683 | 2026-12-25 05:14 | [picture](bosses/01-waxworks/the-chandelier-king/previews/hero.png) | 4 |
 | bosses/01-waxworks/the-unfinished | [the-unfinished](bosses/01-waxworks/the-unfinished/glb/the-unfinished.glb) | 2248 | 2026-12-25 05:30 | [picture](bosses/01-waxworks/the-unfinished/previews/hero.png) | 5 |
-| bosses/02-clockwork-toybox/grim-lullaby | [grim-lullaby](bosses/02-clockwork-toybox/grim-lullaby/glb/grim-lullaby.glb) | 2133 | 2026-12-25 09:14 | [picture](bosses/02-clockwork-toybox/grim-lullaby/previews/hero.png) | 0 |
-| bosses/02-clockwork-toybox/hickory-clamp | [hickory-clamp](bosses/02-clockwork-toybox/hickory-clamp/glb/hickory-clamp.glb) | 2121 | 2026-12-25 09:12 | [picture](bosses/02-clockwork-toybox/hickory-clamp/previews/hero.png) | 0 |
+| bosses/02-clockwork-toybox/grim-lullaby | [grim-lullaby](bosses/02-clockwork-toybox/grim-lullaby/glb/grim-lullaby.glb) | 2193 | 2026-12-25 09:20 | [picture](bosses/02-clockwork-toybox/grim-lullaby/previews/hero.png) | 1 |
+| bosses/02-clockwork-toybox/hickory-clamp | [hickory-clamp](bosses/02-clockwork-toybox/hickory-clamp/glb/hickory-clamp.glb) | 2148 | 2026-12-25 09:17 | [picture](bosses/02-clockwork-toybox/hickory-clamp/previews/hero.png) | 1 |
 | bosses/02-clockwork-toybox/jack-colossus | [jack-colossus](bosses/02-clockwork-toybox/jack-colossus/glb/jack-colossus.glb) | 2640 | 2026-12-24 23:53 | [picture](bosses/02-clockwork-toybox/jack-colossus/previews/hero.png) | 6 |
 | bosses/02-clockwork-toybox/old-crossbar | [old-crossbar](bosses/02-clockwork-toybox/old-crossbar/glb/old-crossbar.glb) | 2372 | 2026-12-24 22:26 | [picture](bosses/02-clockwork-toybox/old-crossbar/previews/hero.png) | 3 |
 | bosses/02-clockwork-toybox/old-sunup | [old-sunup](bosses/02-clockwork-toybox/old-sunup/glb/old-sunup.glb) | 2094 | 2026-12-25 08:54 | [picture](bosses/02-clockwork-toybox/old-sunup/previews/hero.png) | 2 |
@@ -21,7 +21,7 @@
 | bosses/02-clockwork-toybox/the-main-attraction | [the-main-attraction](bosses/02-clockwork-toybox/the-main-attraction/glb/the-main-attraction.glb) | 2304 | 2026-12-25 09:08 | [picture](bosses/02-clockwork-toybox/the-main-attraction/previews/hero.png) | 3 |
 | bosses/03-drowned-pier/captain-undertow | [captain-undertow](bosses/03-drowned-pier/captain-undertow/glb/captain-undertow.glb) | 2330 | 2026-12-25 03:42 | [picture](bosses/03-drowned-pier/captain-undertow/previews/hero.png) | 3 |
 | bosses/03-drowned-pier/penny-turnstile | [penny-turnstile](bosses/03-drowned-pier/penny-turnstile/glb/penny-turnstile.glb) | 2663 | 2026-12-25 09:14 | [picture](bosses/03-drowned-pier/penny-turnstile/previews/hero.png) | 3 |
-| bosses/03-drowned-pier/skiffbill | [skiffbill](bosses/03-drowned-pier/skiffbill/glb/skiffbill.glb) | 2326 | 2026-12-25 09:12 | [picture](bosses/03-drowned-pier/skiffbill/previews/hero.png) | 0 |
+| bosses/03-drowned-pier/skiffbill | [skiffbill](bosses/03-drowned-pier/skiffbill/glb/skiffbill.glb) | 2329 | 2026-12-25 09:22 | [picture](bosses/03-drowned-pier/skiffbill/previews/hero.png) | 2 |
 | bosses/03-drowned-pier/the-capsized-belle | [the-capsized-belle](bosses/03-drowned-pier/the-capsized-belle/glb/the-capsized-belle.glb) | 2261 | 2026-12-25 02:34 | [picture](bosses/03-drowned-pier/the-capsized-belle/previews/hero.png) | 5 |
 | bosses/03-drowned-pier/the-lamprey-queen | [the-lamprey-queen](bosses/03-drowned-pier/the-lamprey-queen/glb/the-lamprey-queen.glb) | 2497 | 2026-12-25 05:10 | [picture](bosses/03-drowned-pier/the-lamprey-queen/previews/hero.png) | 4 |
 | bosses/03-drowned-pier/the-pier-king | [the-pier-king](bosses/03-drowned-pier/the-pier-king/glb/the-pier-king.glb) | 2627 | 2026-12-25 03:10 | [picture](bosses/03-drowned-pier/the-pier-king/previews/hero.png) | 4 |
@@ -54,6 +54,7 @@
 | hounds/04-ink-show/posterhound | [posterhound](hounds/04-ink-show/posterhound/glb/posterhound.glb) | 539 | 2026-12-25 04:34 | [picture](hounds/04-ink-show/posterhound/previews/hero.png) | 4 |
 | hounds/04-ink-show/snipper | [snipper](hounds/04-ink-show/snipper/glb/snipper.glb) | 651 | 2026-12-25 08:27 | [picture](hounds/04-ink-show/snipper/previews/hero.png) | 6 |
 | hounds/05-frostbite-menagerie/cagebreaker | [cagebreaker](hounds/05-frostbite-menagerie/cagebreaker/glb/cagebreaker.glb) | 866 | 2026-12-25 08:59 | [picture](hounds/05-frostbite-menagerie/cagebreaker/previews/hero.png) | 5 |
+| hounds/05-frostbite-menagerie/glacier | [glacier](hounds/05-frostbite-menagerie/glacier/glb/glacier.glb) | 1954 | 2026-12-25 09:19 | [picture](hounds/05-frostbite-menagerie/glacier/previews/hero.png) | 0 |
 | hounds/05-frostbite-menagerie/rimeback | [rimeback](hounds/05-frostbite-menagerie/rimeback/glb/rimeback.glb) | 1903 | 2026-12-25 08:53 | [picture](hounds/05-frostbite-menagerie/rimeback/previews/hero.png) | 5 |
 | props | [arena_gate](props/glb/arena_gate.glb) | 467 | 2026-12-24 14:58 | [picture](props/previews/arena_gate.png) | 0 |
 | props | [barricade_frame](props/glb/barricade_frame.glb) | 120 | 2026-12-24 12:57 | [picture](props/previews/barricade_frame.png) | 0 |
