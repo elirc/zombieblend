@@ -4,7 +4,7 @@ Three original show dogs from the abandoned midway, built to look heavy and slow
 
 ## Files
 
-Folder: `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\hounds\`
+Folder: `art\hounds\`
 
 | | Cinderjowl | Stakejaw | Double Bill (alpha) |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Folder: `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\hounds\`
 | Atlas copy | `blend\hound_cinderjowl_atlas.png` | `blend\hound_stakejaw_atlas.png` | `blend\hound_doublebill_atlas.png` |
 | Previews | `previews\hound_cinderjowl_*.png` | `previews\hound_stakejaw_*.png` | `previews\hound_doublebill_*.png` |
 
-Previews per dog: `hero, front, side, walk, bite, howl, death` (Double Bill also has `side2`, its other flank). The last four are contact sheets rendered from the exported GLB with the JSON keyframes. `previews\silhouette_40_studs.png` shows plain outlines at the size a 1080p player sees from 40 studs. The size comparison with a zombie, a 5-stud player and the boss is `C:\Users\elirc\OneDrive\Pictures\robloxxombie\art\bosses\humanoid\previews\size_comparison.png`.
+Previews per dog: `hero, front, side, walk, bite, howl, death` (Double Bill also has `side2`, its other flank). The last four are contact sheets rendered from the exported GLB with the JSON keyframes. `previews\silhouette_40_studs.png` shows plain outlines at the size a 1080p player sees from 40 studs. The size comparison with a zombie, a 5-stud player and the boss is `art\bosses\humanoid\previews\size_comparison.png`.
 
 ## The dogs
 
