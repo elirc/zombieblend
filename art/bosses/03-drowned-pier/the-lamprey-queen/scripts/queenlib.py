@@ -107,7 +107,7 @@ def stump(a, b, prof, n=8, keel=.13, seed=0, front=(0, 1, 0)):
 
 class Apron:
     """What hangs from her belt in front and at the sides: weed that has matted into one ragged skirt, with torn net over it.  at(a, t, out): a degrees from straight ahead towards her right, t 0 at the belt to 1 at the hem."""
-    TOP, HEM = 3.10, 1.30
+    TOP, HEM = 3.20, 1.30
 
     def __init__(self, seed=3): self.rnd = np.random.default_rng(seed)
 
@@ -134,13 +134,13 @@ class Apron:
         return M.sheet(rows, [.06, .06, .05, .04])
 
 
-def weed(ap, n=11, base="#3a4722", light="#7f8440", dark="#12170d", rust="#6b5426", seed=0):
+def weed(ap, n=11, base="#313d25", light="#676a38", dark="#11160f", rust="#5d4527", seed=0):
     """Paint for the matted weed: long fronds side by side with dark gaps, a pale rib down each one, yellowing towards the torn ends."""
     H = lambda h: hexrgb(h)[None]
 
     def paint(P, N, c):
         z = P[:, 2]; k = np.clip((ap.TOP - z) / (ap.TOP - ap.HEM), 0, 1.2); a = np.degrees(np.arctan2(P[:, 0], P[:, 1] - (-.53 + .56 * k ** .85))) / 180 * n + .35 * (fbm(P, (1.2, 1.2, .7), seed, 2) - .5) * 2; i = np.floor(a); u = np.abs(a - i - .5) * 2; tone = noise(np.stack([i * 3.7, i * 0, i * 0 + z * .15], 1).astype(F), 1.0, seed + 3)
-        col = mix(fillcol(P, base), H(rust), step(.55, .78, tone) * .75); col = mix(col, H(light), step(.36, .16, tone) * .55); col = col * (.72 + .56 * fbm(P, (4.5, 4.5, .9), seed + 5, 2))[:, None]; col = mix(col, H(light), step(.14, .05, u) * .55); col = mix(col, H("#a08f45"), step(.62, 1.0, k + .3 * (fbm(P, 2.0, seed + 8, 2) - .5)) * .45); col = mix(col, H(dark), step(.78, .97, u) * .85); return mix(mix(col, H(dark), .55 * c["cav"]), H(light), .5 * c["edge"])
+        col = mix(fillcol(P, base), H(rust), step(.55, .78, tone) * .75); col = mix(col, H(light), step(.36, .16, tone) * .55); col = col * (.72 + .56 * fbm(P, (4.5, 4.5, .9), seed + 5, 2))[:, None]; col = mix(col, H(light), step(.14, .05, u) * .55); col = mix(col, H("#877743"), step(.62, 1.0, k + .3 * (fbm(P, 2.0, seed + 8, 2) - .5)) * .45); col = mix(col, H(dark), step(.78, .97, u) * .85); return mix(mix(col, H(dark), .55 * c["cav"]), H(light), .5 * c["edge"])
     return paint
 
 

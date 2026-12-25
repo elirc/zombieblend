@@ -32,7 +32,7 @@ REST = dict(w=(3.66, .12, 3.05), e=(.55, -.55, .9), p=(.06, .36, -.92), n=(-1, .
 
 
 def make_clips(rig, tip, palm, axis):
-    Q = Queen(rig, tip, palm, axis); P = lambda **k: k
+    Q = Queen(rig, tip, palm, axis); train = lambda *dock: rig.ropes[-1].update(dock=dock or None)          # when the net is flicked back to where the walk starts
 
     def walk(rig):
         """She sways: hips over the standing foot, the stem follows, the bell last of all.  The feet hardly leave the floor."""
@@ -49,7 +49,7 @@ def make_clips(rig, tip, palm, axis):
                 u = (t / T - l["phase"]) % 1; z0 = -s / 2 + .10; o = lambda y, z: (0, y, z)
                 if u < duty: w = u / duty; return motion.roll(rig, l, o(0, z0 + s * w), 20 * ease(w, .72, 1))
                 w = (u - duty) / (1 - duty); g = ease(w, .10, .92); o1, p1 = motion.roll(rig, l, o(0, z0 + s * (1 - g)), 20 * (1 - ease(w, 0, .35))); return o1 + [l["side"] * .10 * sn(pi * w), .60 * sn(pi * w) ** .8, 0], p1 - 9 * sn(pi * ease(w, .05, .8)) + 8 * sn(pi * ease(w, .6, 1.0))
-            return bake(rig, "walk", T, np.linspace(0, T, 41), body, feet, True, groundSpeed=round(s / (duty * T), 3), stridePerCycle=round(s / duty, 3), dutyFactor=duty, events=motion._steps(rig, T))
+            train(); return bake(rig, "walk", T, np.linspace(0, T, 41), body, feet, True, groundSpeed=round(s / (duty * T), 3), stridePerCycle=round(s / duty, 3), dutyFactor=duty, events=motion._steps(rig, T))
         return unwind(motion.fit(make, rig, "walk"))
 
     def engulf(rig):
@@ -59,10 +59,10 @@ def make_clips(rig, tip, palm, axis):
         def body(t):
             q = tracks(t, pos=[(0, (0, -.16, 0)), (.55, (0, -.42, -.12)), (up, (0, -.18, .34)), (hold, (0, -.22, .40)), (hit, (0, -.34, -.90), "in"), (rel, (0, -.33, -.88)), (3.7, (0, -.30, -.52)), (4.3, (0, -.24, -.10)), (T, (0, -.16, 0))], rot=[(0, -3), (.55, -9), (up, 9), (hold, 11), (hit, -30, "in"), (rel, -30), (T, -3)], Waist=[(0, -6), (.55, -10), (up, 17), (hold, 21), (hit, -36, "in"), (rel, -36), (4.2, -18), (T, -6)], Neck=[(0, -8), (.55, -12), (up, 18), (hold, 24), (hit, -36, "in"), (rel, -36), (4.2, -14), (T, -8)], Head=[(0, -20), (.55, -14), (up, 22), (hold, 28), (hit - .09, -8), (hit, -44, "in"), (rel, -44), (3.62, -40), (4.3, 6), (T, -20)])
             shake = ease(t, up - .3, up) * (1 - ease(t, hold, hold + .1)); gulp = ease(t, hit + .05, hit + .2) * (1 - ease(t, rel - .15, rel)); q["Head"] = q["Head"] + [1.6 * sn(t * 31) * shake, 0, 1.4 * sn(t * 27) * shake]; q["Neck"] = q["Neck"] + [1.8 * sn((t - hit) * 13) * gulp, 0, 0]; q["Waist"] = q["Waist"] + [-1.3 * sn((t - hit) * 13) * gulp, 0, 0]
-            q["RingA"] = Q.ring(float(key(t, [(0, 0), (.8, 0), (hold, 200, "in"), (rel, 700), (4.4, 800, "out"), (T, 800)])[0]) % 360); q["RingB"] = Q.ring(-float(key(t, [(0, 0), (.8, 0), (hold, 240, "in"), (rel, 840), (4.4, 960, "out"), (T, 960)])[0]) % 360)
+            q["RingA"] = Q.ring(float(key(t, [(0, 0), (.8, 0), (hold, 200, "in"), (rel, 640), (4.4, 720, "out"), (T, 720)])[0]) % 360); q["RingB"] = Q.ring(-float(key(t, [(0, 0), (.8, 0), (hold, 240, "in"), (rel, 940), (4.4, 1080, "out"), (T, 1080)])[0]) % 360)
             h = lambda m: hand(t, w=[(0, REST["w"]), (.55, (3.5, .2, 2.0)), (up, (4.15, -.4, 8.8)), (hold, (4.25, -.8, 9.3)), (hit, (4.1, 3.0, 2.02), "in"), (rel, (4.1, 3.0, 2.00)), (4.2, (4.0, 2.4, 3.2)), (T, REST["w"])], e=[(0, REST["e"]), (up, (1, -.7, -.5)), (hit, (.9, -.5, .6)), (T, REST["e"])], p=[(0, REST["p"]), (up, (.35, .25, .9)), (hold, (.4, -.1, .9)), (hit, (-.05, .75, -.62), "in"), (rel, (-.05, .75, -.62)), (T, REST["p"])], n=[(0, REST["n"]), (up, (-.5, .9, .1)), (hit, (-.1, -.6, -.8)), (rel, (-.1, -.6, -.8)), (T, REST["n"])])
             return Q.arms(q, h(1), h(-1))
-        A_, miss = bake(rig, "engulf", T, motion.grid(T, (.6, up), (hold, hit + .12), (hit, rel), hit, n=48), body, planted, guard="trunk", windUpEnds=hold, hitTime=hit, hitWindow=[hit - .05, hit + .30], events=[dict(t=0.0, name="WindUp"), dict(t=.8, name="RingsGrind"), dict(t=hold, name="Swing"), dict(t=hit, name="Slam"), dict(t=rel, name="Release"), dict(t=T, name="Recovered")])
+        train(3.70, T - .06); A_, miss = bake(rig, "engulf", T, motion.grid(T, (.6, up), (hold, hit + .12), (hit, rel), (3.7, T), hit, n=48), body, planted, guard="trunk", windUpEnds=hold, hitTime=hit, hitWindow=[hit - .05, hit + .30], events=[dict(t=0.0, name="WindUp"), dict(t=.8, name="RingsGrind"), dict(t=hold, name="Swing"), dict(t=hit, name="Slam"), dict(t=rel, name="Release"), dict(t=T, name="Recovered")])
         if miss > .02: print("   note: engulf: a leg is %.2f short" % miss)
         return motion.mark_hit(rig, unwind(A_), hit, ["Head"])
 
@@ -72,10 +72,10 @@ def make_clips(rig, tip, palm, axis):
 
         def body(t):
             q = tracks(t, pos=[(0, (0, -.16, 0)), (up, (0, -.35, .30)), (hit, (0, -.62, -.55)), (b, (0, -.64, -.62)), (3.2, (0, -.55, -.5)), (T, (0, -.16, 0))], rot=[(0, -3), (up, 5), (hit, -17), (b, -20), (3.2, -17), (T, -3)], Waist=[(0, -6), (up, 9), (hit, -26), (b, -32), (3.2, -26), (T, -6)], Neck=[(0, -8), (up, 12), (hit, 4), (b, 10), (3.2, 14), (T, -8)], Head=[(0, -20), (up, 10), (hit, -2), (b, 6), (3.2, 16), (3.8, -12), (T, -20)])
-            q["RingA"] = Q.ring(float(key(t, [(0, 0), (1, 0), (3.2, 260), (T, 280)])[0])); q["RingB"] = Q.ring(-float(key(t, [(0, 0), (1, 0), (3.2, 300), (T, 330)])[0]))
+            q["RingA"] = Q.ring(float(key(t, [(0, 0), (1, 0), (3.2, 300), (4.2, 360, "out"), (T, 360)])[0])); q["RingB"] = Q.ring(-float(key(t, [(0, 0), (1, 0), (3.2, 300), (4.2, 360, "out"), (T, 360)])[0]))
             h = lambda m: hand(t, w=[(0, REST["w"]), (.7, (4.0, -.4, 3.2)), (up, (5.3, -1.6, 3.6)), (a, (5.5, -1.2, 2.6)), (2.08, (5.6, 1.6, 1.35)), (hit, (4.7, 3.6, 1.05)), (2.40, (3.0, 5.0, 1.05)), (b, (1.25, 5.3, 1.25)), (3.2, (1.0, 4.9, 1.7)), (3.9, (2.6, 2.6, 2.6)), (T, REST["w"])], e=[(0, REST["e"]), (up, (.4, -.6, .8)), (hit, (.7, -.3, .8)), (b, (.9, -.2, .5)), (T, REST["e"])], p=[(0, REST["p"]), (up, (.9, .1, -.35)), (2.08, (.75, .55, -.38)), (hit, (.1, .92, -.40)), (b, (-.75, .5, -.40)), (3.2, (-.8, .4, -.3)), (T, REST["p"])], n=[(0, REST["n"]), (up, (.1, .9, -.3)), (2.08, (-.5, .8, -.2)), (hit, (-1, .1, -.2)), (b, (-.4, -.9, 0)), (3.2, (-.4, -.9, .1)), (T, REST["n"])])
             return Q.arms(q, h(1), h(-1))
-        A_, miss = bake(rig, "trawl", T, motion.grid(T, (up, b + .1), hit, n=46), body, planted, windUpEnds=a, hitTime=hit, hitWindow=[2.02, b], events=[dict(t=0.0, name="WindUp"), dict(t=a, name="Swing"), dict(t=b, name="SwingEnd"), dict(t=T, name="Recovered")])
+        train(3.25, T - .06); A_, miss = bake(rig, "trawl", T, motion.grid(T, (up, b + .1), (3.25, T), hit, n=46), body, planted, windUpEnds=a, hitTime=hit, hitWindow=[2.02, b], events=[dict(t=0.0, name="WindUp"), dict(t=a, name="Swing"), dict(t=b, name="SwingEnd"), dict(t=T, name="Recovered")])
         if miss > .02: print("   note: trawl: a leg is %.2f short" % miss)
         return motion.mark_hit(rig, unwind(A_), hit, ["RightHand", "LeftHand"], path=True)
 
@@ -90,7 +90,7 @@ def make_clips(rig, tip, palm, axis):
 
         def feet(l, t):
             d = 0 if l["side"] > 0 else .28; g = float(key(t, [(.28 + d, 0), (.62 + d, 1), (3.5 + d, 1), (3.95 + d, 0)])[0]); return np.array([l["side"] * .30 * g, .34 * (bump(t, .28 + d, .62 + d) + bump(t, 3.5 + d, 3.95 + d)), (.35 if l["side"] > 0 else -.05) * g]), 0, -12 * l["side"] * g
-        A_, _ = bake(rig, "stagger", T, motion.grid(T, (0, 1.5), n=46), body, feet, weakSpotOpen=[a, b], events=[dict(t=0.0, name="Hit"), dict(t=a, name="WeakSpotOpen"), dict(t=b, name="WeakSpotClosing"), dict(t=T, name="Recovered")]); return unwind(A_)
+        train(3.40, T - .06); A_, _ = bake(rig, "stagger", T, motion.grid(T, (0, 1.5), (3.4, T), n=46), body, feet, weakSpotOpen=[a, b], events=[dict(t=0.0, name="Hit"), dict(t=a, name="WeakSpotOpen"), dict(t=b, name="WeakSpotClosing"), dict(t=T, name="Recovered")]); return unwind(A_)
 
     def death(rig):
         """A court swoon: up on her toes with one hand at her brow, a long sway, and down on her face at the players' feet with the mouth still open."""
@@ -103,5 +103,5 @@ def make_clips(rig, tip, palm, axis):
             l = hand(t, w=[(0, REST["w"]), (.45, (4.3, .6, 3.4)), (1.0, (4.5, -.4, 4.0)), (f0, (4.4, .4, 3.4)), (2.2, (4.3, 2.4, 3.2)), (f1, (4.4, 4.6, 1.05), "in"), (T, (4.4, 4.6, 1.02))], e=[(0, REST["e"]), (f1, (1, -.4, .6)), (T, (1, -.4, .5))], p=[(0, REST["p"]), (1.0, (.7, .2, -.4)), (f1, (.8, .55, -.14)), (T, (.8, .56, -.12))], n=[(0, REST["n"]), (f1, (0, -.1, -1)), (T, (0, -.1, -1))]); return Q.arms(q, r, l)
 
         def feet(l, t): h = float(key(t, [(.1, 0), (.45, 14), (1.2, 0), (f0, 0), (f1, 26, "in")])[0]); return motion.roll(rig, l, np.zeros(3), h if l["side"] > 0 or t > f0 else h)
-        A_, _ = bake(rig, "death", T, motion.grid(T, (0, 1.2), (f0, 3.2), n=44), body, feet, guard="trunk", down=lambda t: float(ease(t, 2.45, f1)), holds=True, legsGiveWay=f0, events=[dict(t=f0, name="KneesDown"), dict(t=f1, name="BodyDown"), dict(t=3.3, name="FadeGlow"), dict(t=T, name="End")]); return unwind(A_)
+        train(); A_, _ = bake(rig, "death", T, motion.grid(T, (0, 1.2), (f0, 3.2), n=44), body, feet, guard="trunk", down=lambda t: float(ease(t, 2.45, f1)), holds=True, legsGiveWay=f0, events=[dict(t=f0, name="KneesDown"), dict(t=f1, name="BodyDown"), dict(t=3.3, name="FadeGlow"), dict(t=T, name="End")]); return unwind(A_)
     return dict(walk=walk, slam=None, sweep=None, engulf=engulf, trawl=trawl, stagger=stagger, death=death)

@@ -58,7 +58,7 @@ def paints():
     st = style("pier", k=1.5, look=Look(ao=.66, cav=.46, edge=.40, top=.16, cool=(.84, .95, 1.12), relief=.60)); bk = dict(k=1.35, middle=middle)
     front = lambda P: .34 + .34 * step(8.2, 5.2, P[:, 2]).astype(F)          # the lower on her body, the further the dark back reaches round to the front
     p = dict(skin=eel(seed=4, crust=.45, reach=.53, belly="#a7a27c", wrap=front, **bk), crust=eel(seed=4, crust=.60, reach=.47, belly="#8f8d68", wrap=.80, **bk), limb=eel(back="#2f383b", flank="#66623f", belly="#b9ab86", seed=9, k=1.0, crust=.35, reach=.55, tide=1.7), leg=eel(back="#253030", flank="#465038", belly="#6d6c48", spot="#10181a", seed=9, k=.9, crust=.70, reach=.50, wrap=.55, middle=lambda P: np.stack([np.sign(P[:, 0]) * F(.62), P[:, 0] * 0 - F(.12), P[:, 2]], 1)), brass=st("verdigris", 4, base="#a27a34", amount=.42, green="#5f8f86", dark="#2c2210", shine="#e9cc86"), horn=st("bone", 5, base="#d69a45", root="#5a3216"), shell=st("bone", 3, base="#c9bd9f", root="#4a4637"),
-             barn=st("bone", 7, base="#c6bca0", root="#3c3a30"), mussel=st("plain", 2, base="#1f2634", var=.6), rope=st("rope", 2, base="#93815a", dark="#2b241a", twist=2.4), cork=st("plain", 3, base="#a5673a", var=.5), kelp=st("kelp", 3, base="#3d4a24", light="#8a8c44", dark="#161a0f"), weed=weed(APRON), glow=st("glow", 2, hot="#8cc4ff", mid="#3f9bff", cool="#1a4fd0", freq=.9), lamp=st("glow", 5, hot="#a6d0ff", mid="#4fa3ff", cool="#1d5ae0", freq=.8), gill=st("glow", 3, hot="#7dbbff", mid="#3f9bff", cool="#1a50cc", freq=1.2), pupil=st("plain", 1, base="#0b1016"), net=st("rope", 6, base="#8d8364", dark="#3a3528", twist=2.0))
+             barn=st("bone", 7, base="#c6bca0", root="#3c3a30"), mussel=st("plain", 2, base="#1f2634", var=.6), rope=st("rope", 2, base="#93815a", dark="#2b241a", twist=2.4), cork=st("plain", 3, base="#a5673a", var=.5), kelp=st("kelp", 3, base="#3d4a24", light="#8a8c44", dark="#161a0f"), weed=weed(APRON), frond=st("kelp", 7, base="#34391f", light="#6c6a35", dark="#14170e"), cord=st("rope", 6, base="#a3966f", dark="#40392a", twist=2.0), glow=st("glow", 2, hot="#8cc4ff", mid="#3f9bff", cool="#1a4fd0", freq=.9), lamp=st("glow", 5, hot="#a6d0ff", mid="#4fa3ff", cool="#1d5ae0", freq=.8), gill=st("glow", 3, hot="#7dbbff", mid="#3f9bff", cool="#1a50cc", freq=1.2), pupil=st("plain", 1, base="#0b1016"), net=st("rope", 6, base="#8d8364", dark="#3a3528", twist=2.0))
     return st, p
 
 
@@ -83,14 +83,14 @@ def head(cr, p, st):
 
     def shape(P):
         d = bell(P)
-        for s in (-1, 1): e = eye(s).astype(F); o = eo(s).astype(F); d = smin(d, sphere(P, e - o * .16, .58), .34); d = sub(d, sphere(P, e + o * .46, .38), .07); d = smin(d, torus(P, e + o * .30, .46, .14, frame(o)), .06)
+        for s in (-1, 1): e = eye(s).astype(F); o = eo(s).astype(F); d = smin(d, sphere(P, e - o * .16, .58), .34); d = sub(d, sphere(P, e + o * .46, .38), .07)
         return d - warts(P, 1.7, .09, 9, .47) * step(3.3, 2.7, bellspace(P)[1]) * step(.25, .0, np.abs(d))
     lip, deep = hexrgb("#a59a92"), hexrgb("#111c36")
 
     def skin(P, N, c):
         col = p["skin"](P, N, c); r, h, a = bellspace(P); inner = r < np.interp(h, [q[0] for q in OUT[1:]], [q[1] - .30 for q in OUT[1:]]) + .16 * step(3.8, 4.15, h); t = step(4.2, 2.6, h)[:, None]; g = lip * (1 - t) + deep * t; g = g * (.72 + .5 * fbm(np.stack([a * 5, h * .8, r * .3], 1).astype(F), 1.0, 7, 3))[:, None]; g = mix(g, hexrgb("#2a3048")[None], step(.35, .85, np.abs(np.sin(a * 13.5))) * .5); g = mix(g, hexrgb("#0c1220")[None], .6 * c["cav"])
         return np.where((inner & (h > .1))[:, None], g, col)
-    cr.add("Head", shape, skin, tris=1260, voxel=.075)
+    cr.add("Head", shape, skin, tris=1170, voxel=.075); cr.add("Head", sum((M.ring(eye(s) + eo(s) * .15, .45, .165, eo(s), 12, 4) for s in (-1, 1)), None), p["skin"], crease=70)
     T = []; rnd = np.random.default_rng(5)                                               # outer tooth ring: long and short in turn, hooked inwards
     for i in range(24):
         a = 2 * pi * (i + .3) / 24 + rnd.normal() * .03; L = (1.02 if i % 2 == 0 else .62) * rnd.uniform(.86, 1.12); r0 = 2.82; w = .20 if i % 2 == 0 else .15; b0 = rim(r0 + .08, a, 3.70); b1 = rim(r0 - .20 * L, a, 3.76 + .40 * L); b2 = rim(r0 - .78 * L, a, 3.80 + .68 * L)
@@ -107,11 +107,11 @@ def head(cr, p, st):
     # a mooring ring through the lip on her right, with three links of chain
     a = np.radians(112); c = rim(3.44, a, 3.86); m = M.ring(c + A(.06, 0, -.34), .42, .085, (.9, .45, 0), 11, 4); q = c + A(.06, .0, -.98); m = m + M.chain_links([q, q + A(.02, .03, -.42), q + A(.0, .05, -.84)], .28, .16, .065, True, nu=8, nv=3); cr.add("Head", m, p["brass"], crease=45)
     where = lambda P, N: (bellspace(P)[1] < 3.3) & (N @ AX.astype(F) < .15) & (np.abs(np.degrees(bellspace(P)[2])) > 20)
-    cr.add("Head", *barnacles(bell, (-3.4, -3.4, 7.2), (3.4, 2.8, 12.4), 11, (.17, .34), 11, where, .5), crease=62)
+    cr.add("Head", *barnacles(bell, (-3.4, -3.4, 7.2), (3.4, 2.8, 12.4), 8, (.18, .34), 11, where, .5, 8), crease=62)
     cr.add("Glow_BackEyes", sum((M.ball(eye(s) + eo(s) * .13, .41, 9, 5) for s in (-1, 1)), None), over(p["lamp"], lambda P, N, c, col: mix(col, hexrgb("#07101f")[None], step(.17, .13, np.min([np.hypot((P - eye(s).astype(F)) @ AX.astype(F), .42 * ((P - eye(s).astype(F)) @ np.cross(AX, eo(s)).astype(F))) for s in (-1, 1)], 0)))), on="Head")
     # inside: a glow that shows only between the rings, two rings that turn against each other, and the bulb at the bottom of the throat
     f = HEAD; ax = lambda h: f + AX * h
-    cup = [(.42, .30), (.42, .58), (1.80, 1.00), (2.70, 1.50), (3.06, 1.79), (3.32, 2.10), (3.32, 1.94), (2.70, 1.33), (1.80, .86), (.62, .36)]
+    cup = [(.42, .30), (.42, .58), (2.70, 1.50), (3.32, 2.10), (3.32, 1.94), (2.70, 1.33), (1.80, .86), (.62, .36)]
     cup = M.lathe(ax(0), ax(1), cup, 18, UPV); V = np.asarray(cup.V, float); q = V - HEAD; h = q @ AX; x, u = q @ XV, q @ UPV; k = ripple(np.arctan2(x, u), h) * .985; cup.V = np.asarray(HEAD + np.outer(h, AX) + np.outer(x * k, XV) + np.outer(u * k, UPV), np.asarray(cup.V).dtype)
     cr.add("Glow_Throat", cup, p["glow"], on="Head", crease=60)
     for n, h0, h1, k, L, w, off in (("RingA", 2.50, 3.26, 19, .60, .15, .0), ("RingB", 1.50, 2.26, 12, .46, .13, .2)):
@@ -127,7 +127,7 @@ folds = lambda P: .034 * np.sin(P[:, 2] * 8.6 + .5 * np.sin(P[:, 0] * 2.5)) * st
 def stem(cr, p, st):
     def part(i, j, extra=None):
         pts = _S[i * 8:j * 8 + 1:2]; z = np.linspace(i, j, len(pts)); rs = np.interp(z, range(5), STEM_R); g = lambda P: curve(P, pts, list(rs), 2); return (lambda P: extra(P, g(P))) if extra else g
-    low = part(0, 1); cr.add("LowerTorso", lambda P: smin(low(P), ellipsoid(sym(P), (.40, -.16, 1.98), (.46, .56, .46)), .30) + lumps(P, 3, .06, 1.3) - warts(P, 2.0, .10, 3, .42), p["crust"], tris=300, voxel=.075)          # nearly all of it is behind the apron
+    low = part(0, 1); cr.add("LowerTorso", lambda P: smin(low(P), ellipsoid(sym(P), (.40, -.16, 1.98), (.46, .56, .46)), .30) + lumps(P, 3, .06, 1.3) - warts(P, 2.0, .10, 3, .42), p["crust"], tris=200, voxel=.075)          # nearly all of it is behind the apron
     mid = part(1, 3); sh = SH.astype(F); cr.add("UpperTorso", lambda P: smin(mid(P), ellipsoid(sym(P), sh + v(-.12, .02, .02), (.52, .50, .50)), .40) + lumps(P, 6, .06, 1.2) - warts(P, 2.0, .10, 5, .44), p["crust"], tris=350, voxel=.08, focus=lambda P: .25 + .75 * step(4.7, 5.0, P[:, 2]))          # the corset hides the lower half
     G = [(z, ang) for z, ang in zip(np.linspace(6.06, 7.86, 7), np.linspace(33, 22, 7))]; pts = []                  # seven gill ports a side
     up_ = part(3, 4)
@@ -138,9 +138,9 @@ def stem(cr, p, st):
         q = sym(P)
         for c, n in pts: d = smin(d, torus(q, c + n.astype(F) * .02, .19, .07, frame(n)), .06); d = sub(d, sphere(q, c + n.astype(F) * .05, .15), .03)
         return d
-    cr.add("Neck", lambda P: gills(P, up_(P) + folds(P)) - warts(P, 2.2, .08, 8, .47), p["skin"], tris=760, voxel=.06)
-    cr.add("Glow_Gills", sum((M.lathe((c - n * .10) * A(s, 1, 1), (c + n * .07) * A(s, 1, 1), [(0, .13), (.55, .17), (1, 0)], 7) for c, n in pts for s in (-1, 1)), None), p["gill"], on="Neck")
-    cr.add("LowerTorso", *barnacles(low, (-1.4, -1.8, 1.3), (1.4, .2, 3.2), 3, (.16, .28), 21, lambda P, N: (P[:, 2] > 1.5) & (N[:, 1] < -.3), .30), crease=62)
+    cr.add("Neck", lambda P: gills(P, up_(P) + folds(P)) - warts(P, 2.2, .08, 8, .47), p["skin"], tris=650, voxel=.06)
+    cr.add("Glow_Gills", sum((M.lathe((c - n * .10) * A(s, 1, 1), (c + n * .11) * A(s, 1, 1), [(0, .14), (.60, .20), (1, 0)], 5) for c, n in pts for s in (-1, 1)), None), p["gill"], on="Neck")
+    cr.add("LowerTorso", *barnacles(low, (-1.4, -1.8, 1.3), (1.4, .2, 3.2), 2, (.16, .28), 21, lambda P, N: (P[:, 2] > 1.5) & (N[:, 1] < -.3), .30), crease=62)
     # a double belt of mooring rope over the waist joint; the apron hangs from it
     d = unit(WAIST - HIP); path = coil(WAIST + d * .02, d, .97, .97, .16, 2.0, 12, 5, .02, 3); cr.add("LowerTorso", ropemesh(path, .16, 4), twisted(st, path, twist=1.7), crease=60)
     return mid, up_
@@ -162,7 +162,7 @@ def corset(cr, p, st, mid):
 def jewels(cr, p, st, mid, up_):
     # necklace of net floats: one glass ball that has kept its light, cork and brass on either side
     c, d = NECK + A(0, .02, -.18), unit(A(0, -.12, 1)); R = 1.13; F_ = np.asarray(frame(d), float); at = lambda a, r=R, z=0: c + F_ @ A(r * sn(a), r * cs(a), z - .34 * (1 + cs(a)) / 2)
-    path = np.array([at(a) for a in np.linspace(0, 2 * pi, 17)]); cr.add("Neck", M.sweep(path[:-1], .115, 4, True), twisted(st, path, twist=2.2), crease=60)
+    path = np.array([at(a) for a in np.linspace(0, 2 * pi, 17)]); cr.add("Neck", M.sweep(path[:-1], .115, 3, True), twisted(st, path, twist=2.2), crease=60)
     g = at(0, R + .24, -.32); cr.add("Glow_Pendant", M.ball(g, .42, 10, 6), p["lamp"], on="Neck")
     cage = sum((M.ring(g, .435, .045, x, 9, 3) for x in ((1, 0, 0), (.5, .87, 0), (-.5, .87, 0))), None) + M.rod(g + A(0, 0, .36), at(0) + A(0, .02, .05), .10, .14, 6); cr.add("Neck", cage, p["net"], crease=60)
     for a, r, k in ((.42, .24, "cork"), (-.42, .24, "cork"), (.78, .20, "brass"), (-.78, .20, "brass"), (1.10, .19, "cork"), (-1.10, .19, "cork")): cr.add("Neck", M.ball(at(a, R + .10, -.10), (r, r, r * 1.06), 6, 4), p[k], crease=70)
@@ -176,7 +176,7 @@ def jewels(cr, p, st, mid, up_):
     ringed = blend(blend(st("bone", 3, base="#8b6a55", root="#3c2c25"), p["shell"], rib), st("plain", 6, base="#55474a", var=.5), lambda P, N, c: step(.62, .9, np.sin(np.linalg.norm(P - s0.astype(F), axis=1) * 9.5)) * .55)
     cr.add("Armor_Scallop", M.sheet(rows, .12), ringed, on="LeftUpperArm", crease=30); cr.add("Armor_Scallop", M.ball(s0 + up * .06, (.36, .30, .26), 7, 4), p["shell"], crease=40)
     # barnacles and mussels on the other shoulder
-    f = lambda P: smin(mid(P), ellipsoid(sym(P), SH.astype(F) + v(-.12, .02, .02), (.52, .50, .50)), .40); cr.add("UpperTorso", *barnacles(f, (.5, -2.4, 4.7), (1.8, -.3, 5.8), 6, (.16, .29), 31, lambda P, N: N[:, 2] > -.1, .28), crease=62)
+    f = lambda P: smin(mid(P), ellipsoid(sym(P), SH.astype(F) + v(-.12, .02, .02), (.52, .50, .50)), .40); cr.add("UpperTorso", *barnacles(f, (.5, -2.4, 4.7), (1.8, -.3, 5.8), 4, (.18, .29), 31, lambda P, N: N[:, 2] > -.1, .28), crease=62)
 
 
 # ---------------------------------------------------------------- limbs
@@ -205,14 +205,14 @@ def legs(cr, p, st):
     d, e = unit(K_ - H), unit(N_ - K_); u, l = np.linalg.norm(K_ - H), np.linalg.norm(N_ - K_)
     cr.pair("*UpperLeg", stump(H - d * .30, K_ + d * .30, [(0, .26), (.10, .44), (.40, .56), (.44, .44), (.76, .55), (.80, .42), (1, .26)], 8, .11, 4), p["leg"], crease=32)
     cr.pair("*LowerLeg", stump(K_ - e * .34, N_ + e * .22, [(0, .24), (.10, .42), (.32, .56), (.36, .44), (.60, .53), (.64, .41), (.86, .50), (.90, .38), (1, .26)], 8, .13, 6), p["leg"], crease=32)
-    shin = lambda P: capsule(P, K_, N_, .50, .46); cr.pair("*LowerLeg", *barnacles(shin, (.2, -.6, .55), (1.4, .9, 1.35), 3, (.13, .21), 17, lambda P, N: N[:, 1] > .1, .34), crease=62)
+    shin = lambda P: capsule(P, K_, N_, .50, .46); cr.pair("*LowerLeg", *barnacles(shin, (.2, -.6, .55), (1.4, .9, 1.35), 2, (.15, .22), 17, lambda P, N: N[:, 1] > .1, .34), crease=62)
     toes = [(-.52, .98, .20), (-.02, 1.30, .22), (.50, 1.02, .20)]
 
     def foot(P):
         q = P - v(N_[0], N_[1], 0); d = capsule(q, (0, 0, .46), (0, .20, .26), .38, .34); d = smin(d, ellipsoid(q, (0, .22, .16), (.52, .62, .26)), .2)
         for x_, y_, r_ in toes: d = smin(d, chain(q, [(x_ * .45, .28, .24), (x_ * .85, y_ * .68, .23), (x_, y_, .13)], [.24, r_, r_ * .85], .05), .09)
         web = smax(poly2(q[:, :2], [(-.30, .1), (-.58, .82), (-.30, .74), (-.02, 1.02), (.28, .76), (.56, .86), (.30, .1)]), np.abs(q[:, 2] - .13) - .06, .03); return smin(d, web, .05) - .035 * np.abs(np.sin(np.arctan2(q[:, 0], q[:, 1] + .3) * 5)) * step(.2, .5, q[:, 2])
-    cr.pair("*Foot", foot, p["leg"], tris=320, voxel=.05)
+    cr.pair("*Foot", foot, p["leg"], tris=290, voxel=.05)
     cr.pair("*Foot", sum((M.spike(A(N_[0] + x_, N_[1] + y_ + r_ * .55, .17), A(N_[0] + x_ * 1.06, N_[1] + y_ + r_ + .22, .04), .10, 5) for x_, y_, r_ in toes), None), "claw", crease=50)
 
 
@@ -220,12 +220,12 @@ def apron(cr, p, st):
     """Weed and torn net from the belt to the knees, in three panels that swing: one across the front, one over each hip.  At the back the train takes over."""
     ap = APRON; J = [ap.at(a, .04, -.04) for a in (0, 88)]
     cr.add("Apron", ap.cloth(-57, 57, 11), p["weed"], crease=40, ball=False); cr.add("Apron", M.ball(J[0], .13, 6, 3), p["rope"], ball=False)
-    cr.add("Apron", ap.net(-50, 50, 6), p["net"], crease=70, ball=False)
-    for i, (a, L, w) in enumerate(((-39, .98, .20), (8, .84, .22), (41, 1.04, .19))): cr.add("Apron", ap.frond(a, L, w, seed=i + 2), p["kelp"], crease=60, ball=False)
-    for i, (a, t, k) in enumerate(((-48, .80, "cork"), (-17, .92, "brass"), (24, .82, "cork"), (52, .90, "cork"))): cr.add("Apron", M.ball(ap.at(a, t, .16), (.15, .15, .17), 6, 4), p[k], crease=70, ball=False)
-    for a, t, L in ((-6, .47, .40), (-1, .53, .34), (3, .45, .36)): c = ap.at(a, t, .13); n = unit(A(sn(np.radians(a)), cs(np.radians(a)), .1)); cr.add("Apron", mussel(c, A(.25 * a / 6, .25, -1), n, L, .13), p["mussel"], crease=50, ball=False)
+    cr.add("Apron", ap.net(-52, 52, 6, .90, .20, r=.058), p["cord"], crease=70, ball=False)
+    for i, (a, L, w) in enumerate(((-41, 1.02, .30), (9, .74, .34), (36, 1.10, .27))): cr.add("Apron", ap.frond(a, L, w, .08, seed=i + 2), p["frond"], crease=60, ball=False)
+    for i, (a, t, k) in enumerate(((-48, .80, "cork"), (-17, .92, "brass"), (24, .82, "cork"), (52, .90, "cork"))): cr.add("Apron", M.ball(ap.at(a, t, .16), (.15, .15, .17), 6, 3), p[k], crease=70, ball=False)
+    for a, t, L in ((-6, .47, .42), (0, .53, .36)): c = ap.at(a, t, .13); n = unit(A(sn(np.radians(a)), cs(np.radians(a)), .1)); cr.add("Apron", mussel(c, A(.25 * a / 6, .25, -1), n, L, .13), p["mussel"], crease=50, ball=False)
     cr.pair("*Apron", ap.cloth(47, 142, 8, -.06, (1.22, 1.80)), p["weed"], crease=40, ball=False); cr.pair("*Apron", M.ball(J[1], .13, 6, 3), p["rope"], ball=False)
-    cr.pair("*Apron", ap.net(62, 136, 4, .80, .07), p["net"], crease=70, ball=False); cr.pair("*Apron", ap.frond(84, .96, .21, .08, 9), p["kelp"], crease=60, ball=False)
+    cr.pair("*Apron", ap.net(62, 136, 4, .84, .11, r=.056), p["cord"], crease=70, ball=False); cr.pair("*Apron", ap.frond(84, .98, .30, .05, 9), p["frond"], crease=60, ball=False)
 
 
 def train(cr, p, st):
@@ -237,13 +237,13 @@ def train(cr, p, st):
         for e in (L_, R_): x = unit(e[-1] - e[0]); cr.add(n, M.sweep([e[0] - x * .05, e[1], e[2] + x * .05], .11, 5), p["rope"], crease=70, ball=False)
         cr.add(n, M.rod(a - XV * NW[i], a + XV * NW[i], .10, n=4), p["rope"], ball=False)
         [cr.add(n, M.ball(b + XV * x, .15, 5, 3), p["rope"], ball=False) for x in ((0,) if i < 3 else (0, -.9, .9) if i == 3 else ())]
-        if i == 0: cr.add(n, M.rod(a - XV * (NW[0] + .22), a + XV * (NW[0] + .22), .15, n=6, ch=.04) + sum((M.ball(a + XV * s * (NW[0] + .24), .21, 6, 4) for s in (-1, 1)), None), p["brass"], ball=False)
+        if i == 0: cr.add(n, M.rod(a - XV * (NW[0] + .22), a + XV * (NW[0] + .22), .15, n=6, ch=.04) + sum((M.ball(a + XV * s * (NW[0] + .24), .21, 5, 3) for s in (-1, 1)), None), p["brass"], ball=False)
     f = lambda i, t, x, z=.0: NET[i] + (NET[i + 1] - NET[i]) * t + A(x * (NW[i] + (NW[i + 1] - NW[i]) * t), 0, z)
     end = NET[5]; cr.add("Net5", M.sweep([end + A(x * NW[5], -.10 * cs(x * 7), .02) for x in np.linspace(-1, 1, 7)], .115, 4), p["rope"], crease=70, ball=False)
     for k, x in enumerate((-.92, -.55, -.12, .30, .70, .98)): cr.add("Net5", M.ball(end + A(x * NW[5], -.10, .10), (.23, .17, .20), 5, 3), p["cork" if k % 3 else "brass"], crease=70, ball=False)
-    for i, xs in ((1, (1,)), (2, (-1, 1)), (3, (-1, 1))): [cr.add("Net%d" % (i + 1), M.ball(f(i, .5, x, .06), (.18, .22, .18), 6, 4), p["cork"], crease=70, ball=False) for x in xs]
+    for i, xs in ((1, (1,)), (2, (-1, 1)), (3, (-1, 1))): [cr.add("Net%d" % (i + 1), M.ball(f(i, .5, x, .06), (.18, .22, .18), 6, 3), p["cork"], crease=70, ball=False) for x in xs]
     # lifebuoy, its paint nearly gone
-    c = f(3, .50, .28, .22); R = np.asarray(rot(7, -8, 20), float); cr.add("Net4", M.ring((0, 0, 0), .78, .22, (0, 0, 1), 14, 6).at(c, R), over(st("plain", 3, base="#cbbf9f", var=.5), lambda P, N, c_, col: mix(mix(col, hexrgb("#9c4433")[None], step(-.1, .1, np.sin(4 * np.arctan2(*(((P - c.astype(F)) @ R.astype(F))[:, [1, 0]].T)) + .4)) * .85), hexrgb("#4a4632")[None], step(.52, .68, fbm(P, 2.2, 3, 3)) * .7)), crease=60, ball=False)
+    c = f(3, .50, .28, .22); R = np.asarray(rot(7, -8, 20), float); cr.add("Net4", M.ring((0, 0, 0), .78, .22, (0, 0, 1), 13, 5).at(c, R), over(st("plain", 3, base="#cbbf9f", var=.5), lambda P, N, c_, col: mix(mix(col, hexrgb("#9c4433")[None], step(-.1, .1, np.sin(4 * np.arctan2(*(((P - c.astype(F)) @ R.astype(F))[:, [1, 0]].T)) + .4)) * .85), hexrgb("#4a4632")[None], step(.52, .68, fbm(P, 2.2, 3, 3)) * .7)), crease=60, ball=False)
     # a rotten board, a starfish, a crab's shell, weed
     a, b = f(2, .10, -.70, .16), f(2, .85, -.10, .24); cr.add("Net3", M.plank(a, b, .46, .14, (0, 0, 1), .22, 4), st("wetwood", 9, base="#6d5a44", axis=tuple(unit(b - a)), k=1.0), crease=40, ball=False)
     s = M.plate(M.star(5, .52, .18), .13, ch=.03).at((0, 0, 0), rot(90, 0, 0)); cr.add("Net3", s.at(f(2, .62, .55, .14), rot(20, 6, 30)), st("plain", 5, base="#b2603c", var=.7), crease=30, ball=False)
