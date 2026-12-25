@@ -7,13 +7,13 @@
 | bosses/01-waxworks/mother-tallow | [mother-tallow](bosses/01-waxworks/mother-tallow/glb/mother-tallow.glb) | 2179 | 2026-12-25 05:36 | [picture](bosses/01-waxworks/mother-tallow/previews/hero.png) | 8 |
 | bosses/01-waxworks/oxbow | [oxbow](bosses/01-waxworks/oxbow/glb/oxbow.glb) | 2054 | 2026-12-25 05:53 | [picture](bosses/01-waxworks/oxbow/previews/hero.png) | 4 |
 | bosses/01-waxworks/snuffwing | [snuffwing](bosses/01-waxworks/snuffwing/glb/snuffwing.glb) | 2282 | 2026-12-25 08:02 | [picture](bosses/01-waxworks/snuffwing/previews/hero.png) | 3 |
-| bosses/01-waxworks/taperback | [taperback](bosses/01-waxworks/taperback/glb/taperback.glb) | 2191 | 2026-12-25 08:49 | [picture](bosses/01-waxworks/taperback/previews/hero.png) | 1 |
+| bosses/01-waxworks/taperback | [taperback](bosses/01-waxworks/taperback/glb/taperback.glb) | 2179 | 2026-12-25 08:52 | [picture](bosses/01-waxworks/taperback/previews/hero.png) | 2 |
 | bosses/01-waxworks/the-candlewright | [the-candlewright](bosses/01-waxworks/the-candlewright/glb/the-candlewright.glb) | 2205 | 2026-12-25 05:20 | [picture](bosses/01-waxworks/the-candlewright/previews/hero.png) | 10 |
 | bosses/01-waxworks/the-chandelier-king | [the-chandelier-king](bosses/01-waxworks/the-chandelier-king/glb/the-chandelier-king.glb) | 2683 | 2026-12-25 05:14 | [picture](bosses/01-waxworks/the-chandelier-king/previews/hero.png) | 4 |
 | bosses/01-waxworks/the-unfinished | [the-unfinished](bosses/01-waxworks/the-unfinished/glb/the-unfinished.glb) | 2248 | 2026-12-25 05:30 | [picture](bosses/01-waxworks/the-unfinished/previews/hero.png) | 5 |
 | bosses/02-clockwork-toybox/jack-colossus | [jack-colossus](bosses/02-clockwork-toybox/jack-colossus/glb/jack-colossus.glb) | 2640 | 2026-12-24 23:53 | [picture](bosses/02-clockwork-toybox/jack-colossus/previews/hero.png) | 6 |
 | bosses/02-clockwork-toybox/old-crossbar | [old-crossbar](bosses/02-clockwork-toybox/old-crossbar/glb/old-crossbar.glb) | 2372 | 2026-12-24 22:26 | [picture](bosses/02-clockwork-toybox/old-crossbar/previews/hero.png) | 3 |
-| bosses/02-clockwork-toybox/old-sunup | [old-sunup](bosses/02-clockwork-toybox/old-sunup/glb/old-sunup.glb) | 2094 | 2026-12-25 08:45 | [picture](bosses/02-clockwork-toybox/old-sunup/previews/hero.png) | 1 |
+| bosses/02-clockwork-toybox/old-sunup | [old-sunup](bosses/02-clockwork-toybox/old-sunup/glb/old-sunup.glb) | 2094 | 2026-12-25 08:54 | [picture](bosses/02-clockwork-toybox/old-sunup/previews/hero.png) | 2 |
 | bosses/02-clockwork-toybox/the-brass-rider | [the-brass-rider](bosses/02-clockwork-toybox/the-brass-rider/glb/the-brass-rider.glb) | 2612 | 2026-12-24 23:21 | [picture](bosses/02-clockwork-toybox/the-brass-rider/previews/hero.png) | 6 |
 | bosses/02-clockwork-toybox/the-drum-major | [the-drum-major](bosses/02-clockwork-toybox/the-drum-major/glb/the-drum-major.glb) | 2397 | 2026-12-24 23:55 | [picture](bosses/02-clockwork-toybox/the-drum-major/previews/hero.png) | 4 |
 | bosses/02-clockwork-toybox/the-main-attraction | [the-main-attraction](bosses/02-clockwork-toybox/the-main-attraction/glb/the-main-attraction.glb) | 2484 | 2026-12-25 08:47 | [picture](bosses/02-clockwork-toybox/the-main-attraction/previews/hero.png) | 0 |
@@ -49,7 +49,7 @@
 | hounds/04-ink-show/posterhound | [posterhound](hounds/04-ink-show/posterhound/glb/posterhound.glb) | 539 | 2026-12-25 04:34 | [picture](hounds/04-ink-show/posterhound/previews/hero.png) | 4 |
 | hounds/04-ink-show/snipper | [snipper](hounds/04-ink-show/snipper/glb/snipper.glb) | 651 | 2026-12-25 08:27 | [picture](hounds/04-ink-show/snipper/previews/hero.png) | 6 |
 | hounds/05-frostbite-menagerie/cagebreaker | [cagebreaker](hounds/05-frostbite-menagerie/cagebreaker/glb/cagebreaker.glb) | 865 | 2026-12-25 08:50 | [picture](hounds/05-frostbite-menagerie/cagebreaker/previews/hero.png) | 3 |
-| hounds/05-frostbite-menagerie/rimeback | [rimeback](hounds/05-frostbite-menagerie/rimeback/glb/rimeback.glb) | 1903 | 2026-12-25 08:27 | [picture](hounds/05-frostbite-menagerie/rimeback/previews/hero.png) | 4 |
+| hounds/05-frostbite-menagerie/rimeback | [rimeback](hounds/05-frostbite-menagerie/rimeback/glb/rimeback.glb) | 1903 | 2026-12-25 08:53 | [picture](hounds/05-frostbite-menagerie/rimeback/previews/hero.png) | 5 |
 | props | [arena_gate](props/glb/arena_gate.glb) | 467 | 2026-12-24 14:58 | [picture](props/previews/arena_gate.png) | 0 |
 | props | [barricade_frame](props/glb/barricade_frame.glb) | 120 | 2026-12-24 12:57 | [picture](props/previews/barricade_frame.png) | 0 |
 | props | [board_a](props/glb/board_a.glb) | 49 | 2026-12-24 12:57 | [picture](props/previews/board_a.png) | 0 |
