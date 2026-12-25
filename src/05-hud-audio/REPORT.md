@@ -117,7 +117,7 @@ Checks 1, 2, 4 and 5 were rerun on the installed code after the post-playtest fi
 - `StarterPlayer.StarterPlayerScripts.MM_UIClient` with `Await`, `HudController`, `AudioController`
 - `SoundService.MM_Audio`: `Output`, `Limiter`, `Bus`, `Ambience`, `Voices`, `Emitters`, `BusToLimiter`, `AmbienceToLimiter`, `LimiterToOutput`
 
-## Files in `c:\Users\elirc\OneDrive\Pictures\robloxxombie\src\05-hud-audio\`
+## Files in `src\05-hud-audio\`
 - `Theme.luau`, `Format.luau`, `HudLayout.luau`, `HudView.luau`, `AudioManifest.luau`, `AudioLogic.luau`, `AudioEngine.luau`
 - `MM_UIClient\`: `init.client.luau`, `Await.luau`, `HudController.luau`, `AudioController.luau`
 - `Tests\`: `Format_Test.luau`, `AudioLogic_Test.luau`, `PreviewHud.luau` (layout preview; usage is in its header)

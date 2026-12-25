@@ -81,7 +81,7 @@ This is now a permanent unit test. `KillAll` awards no points on my side either:
 
 **Changed:** `Players.CharacterAutoLoads`, old value **true**, now **false**.
 
-**Files in `c:\Users\elirc\OneDrive\Pictures\robloxxombie\src\03-economy\`**
+**Files in `src\03-economy\`**
 - `EconomyConfig.luau`, `DownedPose.luau`, `Interact.luau`, `Points.luau`, `PlayerLife.luau`, `Barricades.luau`, `Doors.luau`, `WallBuys.luau`, `LuckyDip.luau`, `Perks.luau`, `Power.luau`
 - `Main.server.luau`, `Health.server.luau`, `MM_EconomyClient.client.luau`, `REPORT.md`
 - `Tests\`: `FixtureKit.luau`, `EconomyRules_Test.luau`, `Points_Test.luau`, `PlayerLife_Test.luau`, `Interactables_Test.luau`, `DownedPose_Test.luau`

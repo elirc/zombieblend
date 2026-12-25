@@ -161,5 +161,5 @@ Nothing new beyond section 13: `PlayerScriptsUseInputActionSystem`, max players 
 
 - The Studio window was minimized, which made every capture pure white. I restored it, and it is still open.
 - My last changes are unsaved. Please save the place.
-- Build code is in `c:\Users\elirc\OneDrive\Pictures\robloxxombie\src\04-map\build\`: `00`-`07` build the map; `90`, `91` and `92` are the checks. Late fixes were run as snippets and copied into those files, so a full rebuild from the files is untested.
+- Build code is in `src\04-map\build\`: `00`-`07` build the map; `90`, `91` and `92` are the checks. Late fixes were run as snippets and copied into those files, so a full rebuild from the files is untested.
 - Temporary dummies, helper modules and preview attributes are removed.

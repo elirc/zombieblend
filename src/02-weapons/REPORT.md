@@ -214,7 +214,7 @@ end
 
 To swap in a Blender weapon, replace the contents of that asset's `Visual`; `WeaponModels` handles welds and collision flags.
 
-## Files in `c:\Users\elirc\OneDrive\Pictures\robloxxombie\src\02-weapons\`
+## Files in `src\02-weapons\`
 - `shared\`: `WeaponConfig.luau`, `WeaponMath.luau`, `WeaponModels.luau`, `BulletCast.luau`, `PlayerRules.luau`
 - `server\`: `Main.server.luau`, `WeaponService.luau`, `CombatCore.luau`, `LoadoutState.luau`, `ShotRules.luau`, `ThirdPersonWeapon.luau`, `MovementLock.luau`
 - `client\`: `MM_WeaponsClient.client.luau`, `Combat.luau`, `Effects.luau`, `HoldPose.luau`, `HudState.luau`, `Input.luau`, `Loadout.luau`, `Movement.luau`, `Viewmodel.luau`

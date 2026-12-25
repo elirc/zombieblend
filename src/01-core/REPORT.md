@@ -176,7 +176,7 @@ A MicroProfiler capture during a round would settle it.
 - `StarterPlayerScripts.MM_CoreClient`: corpse topple and fade only
 - `Workspace.MM_Zombies` (empty)
 
-**Backup**, in `c:\Users\elirc\OneDrive\Pictures\robloxxombie\src\01-core\` (the brief's folder name):
+**Backup**, in `src\01-core\` (the brief's folder name):
 - One `.luau` per script; `Main` and `MM_CoreClient` are saved as `Main.server.luau` and `MM_CoreClient.client.luau`.
 - `tests\offline\` runs `ZombieAI` and `HitTurns` without Studio: `python run.py <luau.exe>`, with the official Luau command-line tool.
 - `tests\` holds the six test modules, plus `breach_edit_check.luau`, which is not in Studio: its text is run through `execute_luau` in Edit mode.
