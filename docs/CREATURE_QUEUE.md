@@ -18,7 +18,7 @@ The queue runs in waves. Each wave has its own art style, 4 dogs and 8 bosses. F
 - 1 Blender unit = 1 stud, +Z up, faces +Y (Roblox -Z), feet at z = 0, centred on x = y = 0. One material and one embedded texture per asset.
 - Dogs: at most 4,500 triangles (XL 6,000), texture 512 for S and M, 1024 for L and XL (Pull-Along was only 16 pixels per stud at 512). Bosses: at most 15,000 triangles and 3,000 per mesh, texture 1024.
 - Rigid named parts, watertight, with rounded overlaps at joints. Separate objects for each moving part, each breakable armour piece, any weapon, each glowing area (`Glow_<name>`) and each weak spot (`Weak_<name>`).
-- JSON sidecar: joints (name, parent, position in Roblox axes and studs, safe rotation limits), sizes, triangle counts, size class, weak spots, one asymmetric feature for checking orientation, and keyframe clips that game code can play directly. Dogs: `walk`, `bite`, `howl`, `death`. Bosses: `walk`, two attacks, `stagger`, `death`. Every attack needs `hitTime`, `hitPoint` and `hitRadius` (the radius around `hitPoint` in which a player is hurt). A second blow in the same clip is listed the same way. `hitReach` is only the forward distance from the centre, so game code must not use it as a radius. The Waxworks creatures have no `hitRadius` yet.
+- JSON sidecar: joints (name, parent, position in Roblox axes and studs, safe rotation limits), sizes, triangle counts, size class, weak spots, one asymmetric feature for checking orientation, and keyframe clips that game code can play directly. Dogs: `walk`, `bite`, `howl`, `death`. Bosses: `walk`, two attacks, `stagger`, `death`. Every attack needs `hitTime`, `hitPoint` and `hitRadius` (the radius around `hitPoint` in which a player is hurt). A second blow in the same clip is listed the same way. `hitReach` is only the forward distance from the centre, so game code must not use it as a radius.
 - Movement is heavy and slow, with long wind-ups that players can read.
 
 **Size classes.** Shoulder height for dogs: S 2 to 3 studs, M 3.5 to 4.5, L 5 to 5.5, XL 6.5 to 9. S, M and L must fit a 7 x 7 opening (at most 3.5 wide and 6.5 tall overall). XL is arena only. Bosses are 9 to 14 studs tall and at most 9 wide, because the gates are 12 wide.
@@ -28,6 +28,7 @@ The queue runs in waves. Each wave has its own art style, 4 dogs and 8 bosses. F
 - Dogs must still read as dogs: muzzle, ears, paws and canine posture.
 - Original designs and names only. Nothing that resembles Call of Duty or any other game, film or real person. Keep horror within Roblox's rules: no exposed organs, no realistic gore, no real religious symbols.
 - Follow the wave's style in shape, material and palette, not only in colour.
+- A creature with a human shape needs its hips and thighs covered by cloth, armour or a clearly non-human surface.
 - Look at every clip from the front and from below too, and check large plain surfaces for paint marks that happen to look like a symbol. Both slipped through in wave 2.
 
 **Checks before an asset counts as done**
@@ -213,7 +214,7 @@ The user asked for the queue to keep running indefinitely, so it goes on until t
 |---|---|---|
 | 1 | Waxworks | done: 8 of 8, sheet at `art/sheets/01-waxworks.png` |
 | 2 | Clockwork Toybox | done: 8 of 8, sheet at `art/sheets/02-clockwork-toybox.png` |
-| 3 | Drowned Pier | built, in review |
+| 3 | Drowned Pier | done: 8 of 8, sheet at `art/sheets/03-drowned-pier.png` |
 | 4 | Ink Show | building |
 | 5 | Frostbite Menagerie | queued |
 | 6 | Thornwood Harvest | queued |
