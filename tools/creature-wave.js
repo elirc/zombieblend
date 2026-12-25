@@ -5,12 +5,12 @@ export const meta = {
     { title: 'Kit', detail: 'build the shared kit, or fix the faults the last wave reported in it' },
     { title: 'Build', detail: 'a few lanes, each building two creatures at a time' },
     { title: 'Review', detail: 'one art and technical review of the whole wave' },
-    { title: 'Fix', detail: 'rework whatever the review sends back' },
+    { title: 'Fix', detail: 'rework whatever the review sends back, and refresh older creatures' },
   ],
 }
 
-const ROOT = 'c:\\Users\\elirc\\OneDrive\\Pictures\\robloxxombie'
-const { wave, style, folder, lanes, buildKit, kitIssuesFile, newStyle } = args
+// root: the project folder. refresh: finished creatures from earlier waves to rebuild with the improved kit, or nothing.
+const { root: ROOT, wave, style, folder, lanes, buildKit, kitIssuesFile, newStyle, refresh } = args
 
 const COMMON = `Project folder: ${ROOT}
 You are helping build "Midnight Midway", a Roblox co-op zombies game set in an abandoned carnival. The user asked for dozens of bosses and demon dogs in different sizes, shapes and art styles, large and slow-moving, built in Blender.
@@ -96,12 +96,12 @@ if (kitIssuesFile) {
   const upkeep = await agent(`${COMMON}
 
 You maintain the shared kit in art\\kit\\. No creature is being built right now, so you are the one agent allowed to edit it. The rule in the queue document against editing the kit is for creature builders.
-The last wave's builders listed its faults in ${kitIssuesFile}. Several of them wrote working fixes in their own asset folders, which the file names. Fix the faults in the kit so that the next builders don't meet them again.
+The last wave's builders listed its faults in ${kitIssuesFile}. Several of them wrote working fixes in their own asset folders. Fix the faults in the kit so that the next builders don't meet them again.
 
 1. First copy the whole art\\kit folder to art\\kit-versions\\before-wave-${wave}\\. Never delete that copy.
-2. Order: anything that spoils every creature first (dark specks and overlapping texture patches, sliding or sinking deaths, checks that pass without saying what they skipped, stale previews, versions that leave out helper modules), then what costs builders time, then small traps. If something is not worth fixing, document it in the README instead.
-3. Glows: flames and eyes come out pale pink or washed out in the renders, although the textures are candle yellow or orange. Find out whether that is the render's colour handling or the texture, and correct whichever it is.
-4. Make the kit agree with the rules in docs\\CREATURE_QUEUE.md, including the death-clip rule and hitRadius.
+2. Order: follow the file's own list of what to do first. After that, anything that spoils every creature or lets a check pass when it should not, then what costs builders time, then small traps. If something is not worth fixing, document it in the README instead.
+3. Read the notes for "${style}" in the queue document and make any change to the kit that they ask for, such as a glow colour. Look at it in a render, next to the earlier styles.
+4. Make the kit agree with the rules in docs\\CREATURE_QUEUE.md, including the texture sizes, the death-clip rule and hitRadius.
 5. Keep existing sculpt.py files working. Changing a default is fine if an old script still builds.
 6. Prove it: rebuild both creatures in art\\kit\\example\\ end to end and look at the renders. Copy two finished creatures from the last wave, one dog and one boss, to art\\kit-versions\\trial-wave-${wave}\\, rebuild those copies with the new kit, and compare them with the originals by eye and by number. Never write into the original asset folders. Run verify and motion on every creature of the last wave without changing its files.
 7. Update art\\kit\\README.md so it describes the kit as it is now.
@@ -138,6 +138,18 @@ const built = done.filter(d => d.result && d.result.assets.length)
 const unfinished = done.filter(d => !d.result || !d.result.assets.length).map(d => d.job.names).flat()
 if (!built.length) return { wave, style, error: 'Nothing was built', unfinished }
 
+// Runs beside the review and the fixes, because the kit no longer changes once the builders have finished with it.
+const refreshing = refresh ? agent(`${COMMON}
+
+The shared kit in art\\kit\\ has improved since these finished creatures were built. Rebuild them with it, one at a time, so that they meet the rules as they are now. Their designs were approved, so keep every shape, colour and move that works.
+${refresh}
+
+For each creature:
+1. Copy what is there into its next free versions\\vN folder first, as the rules say. Never touch an older version.
+2. Rebuild it from its own scripts, then run verify and motion. Fix what fails, in that creature's own folder.
+3. Compare the old and the new hero and clips pictures side by side. If the new one looks worse and you can't put that right, bring the old files back from the version you saved and say so.
+When all are done, rebuild the contact sheet and the silhouette sheet of each wave you touched in art\\sheets\\, with the same layout. The kit guide is art\\kit\\README.md.`, { label: 'refresh earlier creatures', phase: 'Fix', schema: BUILD_SCHEMA }).catch(e => { log('Refresh failed: ' + e.message); return null }) : null
+
 phase('Review')
 const allAssets = built.flatMap(d => d.result.assets)
 const review = await agent(`${COMMON}
@@ -148,12 +160,12 @@ ${JSON.stringify(allAssets, null, 1)}
 1. Open each hero, silhouette and motion image. Judge the quality against art\\hounds\\previews\\hound_cinderjowl_hero.png and art\\bosses\\machine\\previews\\grand_cacophony_tq.png.
 2. Ask of each: is the silhouette recognisable and different from every other creature so far, including earlier waves? Does a dog read as a dog? Is the style in the shapes, not just the colours? Does it look heavy and menacing? Is it original, and within Roblox's content rules?
 3. Run the kit's checks on the exported GLB files yourself, and compare the results with the builders' numbers.
-4. Look at the motion of every clip, including howl, stagger and death, as rendered from the exported GLB.
+4. Look at the motion of every clip, including howl, stagger and death, as rendered from the exported GLB, from the side, the front and below. Check large plain surfaces for paint marks that happen to look like a symbol.
 5. Join the hero images into one labelled contact sheet at art\\sheets\\${folder}.png, and the silhouettes into art\\sheets\\${folder}_silhouettes.png. Plain Python is fine for this.
 
 Give each creature one verdict. "fix" is for real problems a player would notice or that would break the game, with exact, actionable changes. "keep" may still list small notes. Don't edit the assets.`, { label: 'review ' + style, phase: 'Review', schema: REVIEW_SCHEMA })
 
-if (!review) return { wave, style, assets: allAssets, unfinished, reviewed: false }
+if (!review) return { wave, style, assets: allAssets, unfinished, reviewed: false, refreshed: await refreshing }
 
 const toFix = new Map(review.verdicts.filter(v => v.verdict === 'fix').map(v => [v.name.toLowerCase(), v]))
 const unreviewed = allAssets.filter(a => !review.verdicts.some(v => v.name.toLowerCase() === a.name.toLowerCase())).map(a => a.name)
@@ -179,10 +191,11 @@ When you finish, rebuild art\\sheets\\${folder}.png and art\\sheets\\${folder}_s
   return out
 }))).filter(Boolean).flat()
 
+const refreshed = await refreshing
 const byName = new Map(allAssets.map(a => [a.name.toLowerCase(), a]))
 fixed.forEach(a => byName.set(a.name.toLowerCase(), a))
 return {
   wave, style, sheet: review.sheet, reviewSummary: review.summary,
-  assets: [...byName.values()], fixed: fixed.map(a => a.name), unfinished, unreviewed, kitUpkeep,
+  assets: [...byName.values()], fixed: fixed.map(a => a.name), unfinished, unreviewed, kitUpkeep, refreshed,
   kitIssues: [...new Set(built.flatMap(d => d.result.kitIssues))],
 }

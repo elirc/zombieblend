@@ -1,4 +1,4 @@
-"""Publishes finished work to GitHub.
+"""Publishes finished work to GitHub. Needs Python 3.14 (py -3.14), because .blend files are packed with zstd.
 
   python tools/publish.py              finished creatures, kit, sheets and docs that have not changed for 10 minutes
   python tools/publish.py --all        everything, including game scripts, whatever its age
@@ -8,8 +8,11 @@
 A creature counts as finished when it has a .blend, a .glb with its JSON, and a hero picture.
 Before each commit the new files are scanned. A private email address, a key, an unexpected file type or a very large
 file stops the script with exit code 2, and nothing from that folder is committed. Exit code 1: git or the network failed.
+Blender writes this PC's folder paths into every .blend; they are taken out first (tools/clean_blend.py).
 """
 import argparse, glob, os, re, shutil, subprocess, sys, time
+
+import clean_blend
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUIET = 600
@@ -87,6 +90,10 @@ def scan(paths):
         if os.path.getsize(full) > MAX_MB * 1048576:
             raise Blocked("%s: larger than %d MB" % (n, MAX_MB))
         data = open(full, "rb").read()
+        if kind == ".blend":
+            data = clean_blend.unpack(data)
+            if clean_blend.HOME.search(data):
+                raise Blocked("%s: still contains a folder path from this PC" % n)
         if own and b"noreply" not in own and own.lower() in data.lower():
             raise Blocked("%s: contains the owner's email address" % n)
         if any(p.search(data) for p in SECRETS):
@@ -100,6 +107,12 @@ def commit(paths, what, quiet):
         return False
     if not git("status", "--porcelain", "--", *paths):
         return False
+    for n in git("ls-files", "-m", "-o", "-z", "--exclude-standard", "--", *paths).split("\0"):
+        if n.endswith(".blend") and os.path.exists(os.path.join(ROOT, n)):
+            try:
+                clean_blend.clean(os.path.join(ROOT, n))
+            except ValueError as e:
+                raise Blocked(str(e))
     known = bool(git("ls-files", "--", *paths))
     git("add", "-A", "--", *paths)
     try:

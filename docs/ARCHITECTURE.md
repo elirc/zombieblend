@@ -12,7 +12,7 @@ Section map: 0 standing rules, 1 scope, 2 ownership, 3 instance tree, 4 shared s
 
 Environment
 - Studio instance id `1697cb36-5a13-4ab5-976e-481297c2f740` ("Place1", Edit mode, never saved, never published). Tools are `mcp__Roblox_Studio__*`; some are deferred, load them with ToolSearch.
-- Project folder: `c:\Users\elirc\OneDrive\Pictures\robloxxombie`.
+- Project folder: the folder that holds `docs`, `art`, `src` and `tools`.
 - The PC is short on memory (about 1.7 GB free of 31 GB) and Studio runs on integrated graphics (AMD Radeon 880M). Integrated graphics is also the game's performance target (section 11).
 
 Shared Studio
