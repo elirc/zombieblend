@@ -1,6 +1,6 @@
 # Blender assets
 
-45 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
+46 models. Made by `tools/catalogue_assets.py`, so don't edit this by hand.
 
 | Folder | Model | KB | Saved | Preview | Older versions |
 |---|---|---|---|---|---|
@@ -20,6 +20,7 @@
 | hounds/01-waxworks/twinwick | [twinwick](hounds/01-waxworks/twinwick/glb/twinwick.glb) | 741 | 2026-12-24 19:07 | [picture](hounds/01-waxworks/twinwick/previews/hero.png) | 8 |
 | hounds/01-waxworks/wickling | [wickling](hounds/01-waxworks/wickling/glb/wickling.glb) | 627 | 2026-12-24 17:05 | [picture](hounds/01-waxworks/wickling/previews/hero.png) | 4 |
 | hounds/02-clockwork-toybox/keywound | [keywound](hounds/02-clockwork-toybox/keywound/glb/keywound.glb) | 721 | 2026-12-24 21:41 | [picture](hounds/02-clockwork-toybox/keywound/previews/hero.png) | 3 |
+| hounds/02-clockwork-toybox/springjaw | [springjaw](hounds/02-clockwork-toybox/springjaw/glb/springjaw.glb) | 757 | 2026-12-24 21:57 | [picture](hounds/02-clockwork-toybox/springjaw/previews/hero.png) | 2 |
 | props | [arena_gate](props/glb/arena_gate.glb) | 467 | 2026-12-24 14:58 | [picture](props/previews/arena_gate.png) | 0 |
 | props | [barricade_frame](props/glb/barricade_frame.glb) | 120 | 2026-12-24 12:57 | [picture](props/previews/barricade_frame.png) | 0 |
 | props | [board_a](props/glb/board_a.glb) | 49 | 2026-12-24 12:57 | [picture](props/previews/board_a.png) | 0 |
