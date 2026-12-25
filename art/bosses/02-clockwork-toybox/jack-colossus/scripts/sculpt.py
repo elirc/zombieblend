@@ -87,18 +87,18 @@ def crank(cr):
 
 def springs(cr):
     st = steel("#6f716e", seed=1, rusty=.45); parts = ("SpringLow", "SpringMid", "SpringTop"); full = spline(LINE, 6); part = lambda i: [tuple(p) for p in full[6 * i:6 * i + 7]]
-    cr.add("SpringLow", coil(part(0), (1.52, 1.52), .21, 1, ext=.02) + coil(part(1), (1.52, 1.52), .22, 1, ext=0), st); w = turned(seed=8, k=1.1)
-    hoop = lambda i, R, r: mesh.ring(LINE[i], R, r, axis=(0, 0, 1), n=12, m=4)                                       # the coils end exactly at the joints, and a closed level hoop hides both cut ends however the spring bends or twists
-    cr.add("SpringMid", coil(part(2), (1.52, 1.38), .215, 1, ext=0) + hoop(2, 1.52, .27), st); cr.add("SpringTop", coil(part(3), (1.38, 1.15), .20, 2, ext=.06) + hoop(3, 1.38, .26), st)
+    r, h = .175, .24; hoop = lambda i, R: mesh.ring(LINE[i], R, h, axis=(0, 0, 1), n=14, m=5)                       # the coils end exactly at the joints; a closed, level hoop hides the cut ends there however the spring bends or twists.  Thicker rods would hide the glowing drum
+    cr.add("SpringLow", coil(part(0) + part(1)[1:], (1.52, 1.52), r, 2, per=14, ext=0, tip=.5), st); cr.add("SpringMid", coil(part(2), (1.52, 1.38), r, 1, per=14, ext=0, tip=.5) + hoop(2, 1.52), st)
+    cr.add("SpringTop", coil(part(3), (1.38, 1.32, 1.26, 1.20, .74), r, 2, per=14, ext=0, tip=.5) + hoop(3, 1.38), st); w = turned(seed=8, k=1.1)      # its upper end winds inwards and stops inside the chest
     for i, n in enumerate(parts): a, b = np.array(LINE[i + 1], float), np.array(LINE[i + 2], float); cr.add(n, mesh.lathe(a, b, [(-.30, .22), (-.16, .42), (0, .50), (.16, .42), (.30, .26), (.50, .34 if i != 1 else .26), (.70, .24), (.86, .36), (1.0, .43), (1.14, .36), (1.24, .2)], 9), w)
 
 
 def heart(cr):
     """The music drum: a pinned barrel that glows inside the coils."""
     a, b = np.array(LINE[2], float), np.array(LINE[3], float); d = b - a; a, b = a + d * .06, b - d * .06
-    cr.add("Weak_MusicDrum", mesh.rod(a, b, .86, .80, n=12, ch=.12), "glow", on="SpringMid", note="the pinned drum of the music box, inside the coils: open to hits while it staggers")
+    cr.add("Weak_MusicDrum", mesh.rod(a, b, 1.0, .94, n=12, ch=.12), "glow", on="SpringMid", note="the pinned drum of the music box, inside the coils: open to hits while it staggers")
     M = frame(d); pins = [(ang, t) for i, ang in enumerate(np.arange(9) * 2 * np.pi / 9) for t in ((.25, .7) if i % 2 else (.48,))]
-    cr.add("SpringMid", mesh.ring(a, .86, .10, axis=d, n=12, m=4) + mesh.ring(b, .81, .10, axis=d, n=12, m=4), brass(9)); cr.add("SpringMid", sum((mesh.box(a + (b - a) * t + M @ v(.86 * np.cos(q), .86 * np.sin(q), 0), (.10, .10, .13)) for q, t in pins), None), steel(seed=3, base="#3a3634"))
+    cr.add("SpringMid", mesh.ring(a, 1.0, .10, axis=d, n=12, m=4) + mesh.ring(b, .95, .10, axis=d, n=12, m=4), brass(9)); cr.add("SpringMid", sum((mesh.box(a + (b - a) * t + M @ v(1.0 * np.cos(q), 1.0 * np.sin(q), 0), (.10, .10, .13)) for q, t in pins), None), steel(seed=3, base="#3a3634"))
 
 
 def chest(cr):

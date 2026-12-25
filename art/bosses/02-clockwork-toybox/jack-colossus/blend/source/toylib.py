@@ -62,14 +62,16 @@ def brass(seed=0, amount=.12, base=BRASS, k=2.0): return RECIPES["verdigris"](ba
 
 
 # ---------------------------------------------------------------- shapes
-def coil(path, R, r, turns, per=11, m=5, ext=.10, start=0.0):
+def coil(path, R, r, turns, per=11, m=5, ext=.10, start=0.0, tip=None):
     """Coil round a centre line that lies in the YZ plane; it starts and ends at the creature's RIGHT side, so bending forwards or back does not open a gap between two coils.
-    path: spline points.  R: (first, last) coil radius.  ext: extra turns at both ends, slightly thinner, to hide the joint."""
+    path: spline points.  R: (first, last) coil radius, or more radii evenly spaced along the coil.  ext: extra turns at both ends, slightly thinner, to hide the joint.
+    tip: the last .3 studs narrow to this share of r, so that the cut end stays buried in a hoop that tilts against it."""
     s = spline(path, 8); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(s, axis=0), axis=1))]; L = d[-1]; at = lambda q: np.array([np.interp(q, d, s[:, i]) for i in range(3)]); n = int(round((turns + 2 * ext) * per)); pts, rs = [], []
     x = np.array([1.0, 0, 0])
     for i in range(n + 1):
         a = -ext + (turns + 2 * ext) * i / n; q = L * a / turns; m0 = float(np.clip(q, .02, L - .02)); tg = at(m0 + .02) - at(m0 - .02); tg = tg / np.linalg.norm(tg); e = float(np.clip(q, 0, L)); c = at(e) + tg * (q - e)
-        y = np.cross(tg, x); th = 2 * np.pi * (a + start); Rq = R[0] + (R[1] - R[0]) * e / L; pts.append(c + x * Rq * math.cos(th) + y * Rq * math.sin(th)); rs.append(r * (.86 if a < 0 or a > turns else 1))
+        y = np.cross(tg, x); th = 2 * np.pi * (a + start); Rq = float(np.interp(e / L, np.linspace(0, 1, len(R)), R)); pts.append(c + x * Rq * math.cos(th) + y * Rq * math.sin(th)); rs.append(r * (.86 if a < 0 or a > turns else 1))
+    if tip: e = pts[-2] - pts[-1]; pts.insert(-1, pts[-1] + e * min(.3 / np.linalg.norm(e), .9)); rs[-1:] = [r, r * tip]
     return mesh.sweep(pts, rs, m, ref=(0, 0, 1))
 
 

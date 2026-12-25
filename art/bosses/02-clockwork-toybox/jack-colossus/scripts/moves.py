@@ -28,7 +28,7 @@ def walk(rig):
         def body(t):
             a = 2 * np.pi * t / T; s = np.sin(a - .35); c2 = np.cos(2 * (a - .60)); q = dict(pos=(-.34 * s, -(.16 + sink) - .10 * c2, 0), rot=(-3 + 1.5 * c2, 8 * np.cos(a), 6.5 * s), Neck=(6 + 5 * np.cos(2 * a - 3.4), 6 * np.cos(a - .8), 7 * np.sin(a - 1.9)), Jaw=(-9 - 7 * np.sin(2 * a - 1.2), 0, 0), Crank=(-360 * t / T, 0, 0))
             q.update(spring(lambda u: (lambda b: (-2 - 11 * np.cos(2 * b - 1.5), -20 * np.cos(b - .2), -21 * np.sin(b - .75)))(2 * np.pi * u / T), t, .07, T))
-            for sd, ph in (("R", 0), ("L", np.pi)): b = a + ph; q["Arm" + sd] = (-14 + 17 * np.cos(b - .5), 0, 10 + 4 * np.sin(2 * a)); q["Elbow" + sd] = (56 + 13 * np.cos(b - 1.1), 0, 0); q["Wrist" + sd] = (-14 + 12 * np.cos(b - 1.7), 0, 0)
+            for sd, ph in (("R", 0), ("L", np.pi)): b = a + ph; q["Arm" + sd] = (-14 + 17 * np.cos(b - .5), 0, 10 + 4 * np.sin(2 * a) + 11 * (.5 - .5 * np.cos(b)) ** 4); q["Elbow" + sd] = (56 + 13 * np.cos(b - 1.1), 0, 0); q["Wrist" + sd] = (-14 + 12 * np.cos(b - 1.7), 0, 0)
             return q
         return bake(rig, "walk", T, np.linspace(0, T, 41), body, lambda l, t: motion._step(rig, l, t, T, sw, duty, .62, 24, .12, .05), True, groundSpeed=round(sw / (duty * T), 3), stridePerCycle=round(sw / duty, 3), dutyFactor=duty, events=motion._steps(rig, T))
     return motion.fit(make, rig, "walk")
