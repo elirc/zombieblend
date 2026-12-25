@@ -11,11 +11,11 @@ The kit as it was before is kept in `art/kit-versions/before-wave-2/`. Never del
 
 ## Quick start
 
-Use Git Bash. `K` is the kit folder; paths may be relative or absolute.
+Use Git Bash, starting in the project folder. `K` is the kit folder; paths may be relative or absolute.
 
 ```bash
-K=/c/Users/elirc/OneDrive/Pictures/robloxxombie/art/kit/kit.sh
-A=/c/Users/elirc/OneDrive/Pictures/robloxxombie/art/hounds/wave-x/my-dog      # art/bosses/<wave>/<asset> for a boss
+K=$PWD/art/kit/kit.sh
+A=$PWD/art/hounds/wave-x/my-dog      # art/bosses/<wave>/<asset> for a boss
 
 $K new $A dog --style pier --title "My Dog"     # rigs: dog twohead humanoid skirt multileg
 $K look $A                                      # sculpt, look, sculpt again        -> previews/draft/look.png
