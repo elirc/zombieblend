@@ -25,7 +25,12 @@
  "orientationCheck": "the second ice blade on its RIGHT shoulder is snapped off short; the left one is whole",
  "notes": [],
  "problems": [],
- "weakSpots": [],
+ "weakSpots": [
+  "Glow_LeftShoulderRoot",
+  "Glow_LeftHaunchRoot",
+  "Glow_RightShoulderRoot",
+  "Glow_RightHaunchRoot"
+ ],
  "feet": [
   "LeftFrontPaw",
   "LeftHindPaw",
@@ -186,25 +191,27 @@
    "role": "glow",
    "ridesOn": "Glow_LeftShoulderRoot",
    "breakable": false,
-   "weakSpot": false,
+   "weakSpot": true,
    "glow": true,
    "triangles": 28,
    "min": [-0.6879, -1.15, 4.1762],
    "max": [-0.1751, 1.074, 4.7364],
    "centerRoblox": [-0.4315, 4.4563, 0.038],
-   "sizeRoblox": [0.5128, 0.5602, 2.224]
+   "sizeRoblox": [0.5128, 0.5602, 2.224],
+   "note": "the violet root of the ice, bare once the blades have broken off"
   },
   "Glow_LeftHaunchRoot": {
    "role": "glow",
    "ridesOn": "Glow_LeftHaunchRoot",
    "breakable": false,
-   "weakSpot": false,
+   "weakSpot": true,
    "glow": true,
    "triangles": 28,
    "min": [-0.6497, -2.95, 2.9818],
    "max": [-0.1663, -1.1852, 3.4372],
    "centerRoblox": [-0.408, 3.2095, 2.0676],
-   "sizeRoblox": [0.4835, 0.4554, 1.7648]
+   "sizeRoblox": [0.4835, 0.4554, 1.7648],
+   "note": "the violet root of the ice, bare once the blades have broken off"
   },
   "RightFrontUpper": {
    "role": "body",
@@ -282,25 +289,27 @@
    "role": "glow",
    "ridesOn": "Glow_RightShoulderRoot",
    "breakable": false,
-   "weakSpot": false,
+   "weakSpot": true,
    "glow": true,
    "triangles": 28,
    "min": [0.1751, -1.15, 4.1762],
    "max": [0.6879, 1.074, 4.7364],
    "centerRoblox": [0.4315, 4.4563, 0.038],
-   "sizeRoblox": [0.5128, 0.5602, 2.224]
+   "sizeRoblox": [0.5128, 0.5602, 2.224],
+   "note": "the violet root of the ice, bare once the blades have broken off"
   },
   "Glow_RightHaunchRoot": {
    "role": "glow",
    "ridesOn": "Glow_RightHaunchRoot",
    "breakable": false,
-   "weakSpot": false,
+   "weakSpot": true,
    "glow": true,
    "triangles": 28,
    "min": [0.1663, -2.95, 2.9818],
    "max": [0.6497, -1.1852, 3.4372],
    "centerRoblox": [0.408, 3.2095, 2.0676],
-   "sizeRoblox": [0.4835, 0.4554, 1.7648]
+   "sizeRoblox": [0.4835, 0.4554, 1.7648],
+   "note": "the violet root of the ice, bare once the blades have broken off"
   },
   "Lead": {
    "role": "body",

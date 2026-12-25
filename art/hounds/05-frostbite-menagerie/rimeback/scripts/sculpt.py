@@ -100,7 +100,7 @@ def make():
     L_, R2 = orb(eye[0] + v(-.05, .05, 0), (-.7, .7, 0), .20), orb(eye[1] + v(.05, .05, 0), (.7, .7, 0), .20); ep = lambda P, N, c: np.where(P[:, :1] < 0, L_(P, N, c), R2(P, N, c)); ep.lit = 1.0; cr.pieces["Glow_Eyes"].groups[0].layers = [(None, ep)]
 
     # ---- ice: three long blades and a sliver on each shoulder, three on each haunch.  One on the right has snapped off.
-    for part, a_, b_, r_ in (("Glow_*ShoulderRoot", (.40, 1.05, 4.30), (.52, -1.15, 4.66), .27), ("Glow_*HaunchRoot", (.36, -1.20, 3.20), (.52, -2.95, 3.32), .25)): cr.pair(part, mesh.lathe(a_, b_, [(0, r_ * .55), (.26, r_), (.62, r_ * .80), (1, 0)], 5), glow_ice(seed=4))      # violet light in the roots of the ice; it stays when the blades break off
+    for part, a_, b_, r_ in (("Glow_*ShoulderRoot", (.40, 1.05, 4.30), (.52, -1.15, 4.66), .27), ("Glow_*HaunchRoot", (.36, -1.20, 3.20), (.52, -2.95, 3.32), .25)): cr.pair(part, mesh.lathe(a_, b_, [(0, r_ * .55), (.26, r_), (.62, r_ * .80), (1, 0)], 5), glow_ice(seed=4), weak=True, note="the violet root of the ice, bare once the blades have broken off")      # violet light in the roots of the ice; it stays when the blades break off
     crust = sheet_ice(seed=5); plates = lambda Q: [slab(poly(k, r, s, 1.0), t, c, n, (0, -1, .1)) for c, n, r, k, s, t in Q]
     P1 = plates((((.48, 1.02, 4.70), (.75, .30, .70), .56, 6, 1, .22), ((.88, 1.12, 4.06), (1, .30, .35), .60, 6, 2, .22), ((.98, 1.46, 3.40), (1, .50, .05), .54, 5, 3, .20), ((.76, .28, 4.34), (.85, -.1, .6), .42, 5, 4, .18)))
     P2 = plates((((.44, -1.25, 3.50), (.6, .35, .8), .46, 6, 5, .20), ((.76, -1.32, 2.96), (1, .35, .35), .50, 6, 6, .20)))
